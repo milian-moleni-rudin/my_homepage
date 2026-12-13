@@ -18,7 +18,7 @@ nav{display:flex;gap:3px;padding:5px;border:1px solid var(--line);border-radius:
 nav button{border:0;background:none;color:var(--muted);padding:10px 12px;border-radius:999px;font-size:11px;white-space:nowrap;cursor:pointer;transition:background .25s,color .25s}
 nav button:hover,nav button.active{background:var(--paper);color:var(--ink)}
 section{position:relative;min-height:100svh;display:flex;align-items:center;padding:130px 0 82px;scroll-margin-top:0}
-.hero{padding-top:120px}.hero-grid{display:grid;grid-template-columns:1.04fr .96fr;align-items:center;gap:30px;width:100%}
+.hero{padding-top:120px}.hero-grid{display:grid;grid-template-columns:1.04fr .96fr;align-items:center;gap:30px;width:min(var(--max),calc(100% - 64px));margin-inline:auto}
 .hero-copy{position:relative;z-index:2}.hero h1{font-family:Georgia,"Times New Roman",serif;font-weight:500;font-size:clamp(72px,9vw,142px);line-height:.91;letter-spacing:-.075em;margin:0;max-width:760px}
 .hero h1 span{display:block;color:var(--pink);font-style:italic;font-weight:400}.hero h1 .last{color:var(--paper);font-style:normal}
 .hero-links{display:flex;gap:22px;align-items:center;margin-top:45px}.text-link{color:var(--paper);font-size:13px;text-decoration:none;border-bottom:1px solid rgba(229,228,210,.45);padding-bottom:7px;transition:color .2s,border .2s}.text-link:hover{color:var(--pink);border-color:var(--pink)}
@@ -184,7 +184,7 @@ let lastPointer=0;window.addEventListener("pointermove",e=>{if(reduceMotion||per
 const canvas=document.getElementById("atom"),ctx=canvas.getContext("2d",{alpha:true});let W=0,H=0,dpr=1,particles=[],pointer={x:0,y:0,active:false},raf=0;
 function makeParticles(){particles=[];const count=innerWidth<700?520:820;for(let i=0;i<count;i++){let mu;do{mu=rand()*2-1;}while(rand()>mu*mu);const phi=rand()*Math.PI*2;let gamma=0;for(let k=0;k<5;k++)gamma-=Math.log(Math.max(rand(),1e-8));const radius=gamma*1.05;const radial=Math.sqrt(Math.max(0,1-mu*mu));particles.push({x:radius*radial*Math.cos(phi),y:radius*mu,z:radius*radial*Math.sin(phi),size:.42+rand()*1.25,alpha:.13+rand()*.36,phase:rand()*Math.PI*2,heat:rand()});}}
 function resize(){const rect=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,1.6);W=rect.width;H=rect.height;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);makeParticles();}
-function draw(t){ctx.clearRect(0,0,W,H);const time=reduceMotion?0:t*.00012,hover=pointer.active?1:0,rot=time+hover*.18,cos=Math.cos(rot),sin=Math.sin(rot),scale=Math.min(W,H)*.0135;
+function draw(t){ctx.clearRect(0,0,W,H);const time=reduceMotion?0:t*.00012,hover=pointer.active?1:0,rot=time+hover*.18,cos=Math.cos(rot),sin=Math.sin(rot),scale=Math.min(W,H)*.04;
 const cx=W/2,cy=H/2;
 const ordered=particles.map(p=>{const x=p.x*cos-p.z*sin,z=p.x*sin+p.z*cos;const y=p.y*Math.cos(.22+Math.sin(time)*.08)-z*Math.sin(.22+Math.sin(time)*.08);const depth=1/(1.1+(z+4)/34);return{x:cx+x*scale*depth+pointer.x*hover*9,y:cy+y*scale*depth+pointer.y*hover*7,z,size:p.size*depth,alpha:p.alpha*depth,heat:p.heat};}).sort((a,b)=>a.z-b.z);
 const glow=ctx.createRadialGradient(cx,cy,2,cx,cy,Math.min(W,H)*.48);glow.addColorStop(0,"rgba(230,141,238,.12)");glow.addColorStop(.42,"rgba(103,92,201,.09)");glow.addColorStop(1,"rgba(19,0,54,0)");ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
