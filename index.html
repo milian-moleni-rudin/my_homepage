@@ -5,39 +5,64 @@
 @media(max-width:900px){header{flex-wrap:wrap;padding:16px 0}nav{order:3;width:100%;overflow:auto}.hero{grid-template-columns:1fr;padding:20px 0}.art{height:310px;grid-row:1}.orb{width:160px;height:160px}.ring{width:275px}main{padding-top:5px}}@media(max-width:620px){.shell{width:calc(100% - 28px)}.cards{grid-template-columns:1fr}.skills{grid-template-columns:repeat(2,minmax(0,1fr))}.pagehead{align-items:start;flex-direction:column}h1{font-size:clamp(58px,16vw,90px)}.lead{font-size:15px}}@media(max-width:420px){.skills{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
 
-/* Calm space background with pointer-reactive stars */
-body{background:radial-gradient(ellipse at 74% 48%,rgba(51,39,125,.3),transparent 40%),radial-gradient(ellipse at 18% 82%,rgba(22,31,201,.12),transparent 35%),linear-gradient(125deg,#10002e 0%,#130036 48%,#10002c 100%);position:relative}
-#starfield{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-.star{position:absolute;border-radius:50%;background:#e5e4d2;opacity:var(--opacity,.5);width:var(--size,2px);height:var(--size,2px);transform:translate3d(0,0,0);transition:transform .32s cubic-bezier(.2,.7,.2,1),opacity .3s ease;will-change:transform}
-.star:nth-child(5n){background:#e68dee}.star:nth-child(7n){background:#9da8ff}
+
+/* Portfolio visual language: deep violet atmosphere, calm reactive stars, sculptural atom knot */
+body{background:radial-gradient(ellipse at 76% 45%,rgba(103,92,201,.24) 0%,rgba(19,0,54,0) 39%),radial-gradient(ellipse at 24% 76%,rgba(22,31,201,.2) 0%,transparent 38%),radial-gradient(ellipse at 50% 5%,rgba(230,141,238,.075),transparent 40%),linear-gradient(132deg,#100026 0%,#130036 48%,#10002c 100%);position:relative}
+#starfield{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;background:radial-gradient(ellipse at 50% 52%,transparent 30%,rgba(8,0,27,.12) 100%)}
+.star{position:absolute;border-radius:50%;background:#E5E4D2;opacity:var(--opacity,.5);width:var(--size,2px);height:var(--size,2px);transform:translate3d(0,0,0);transition:transform .32s cubic-bezier(.2,.7,.2,1),opacity .3s ease;will-change:transform;box-shadow:0 0 5px rgba(229,228,210,.35)}
+.star:nth-child(5n){background:#E68DEE;box-shadow:0 0 7px rgba(230,141,238,.45)}
+.star:nth-child(7n){background:#9DA8FF;box-shadow:0 0 7px rgba(157,168,255,.4)}
 .shell{position:relative;z-index:1}
-.hero{min-height:590px}
-.hero>div:first-child{position:relative;z-index:2}
-.art{height:510px;overflow:visible;perspective:1000px}
-.atom-system{position:relative;width:min(100%,490px);aspect-ratio:1;display:grid;place-items:center;filter:drop-shadow(0 22px 48px rgba(22,31,201,.18));isolation:isolate}
-.atom-orbit{position:absolute;width:86%;height:43%;border:5px solid transparent;border-radius:50%;background:linear-gradient(120deg,#e68dee,#675cc9 42%,#9aa4ff 70%,#e68dee) border-box;-webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;transform-style:preserve-3d;will-change:transform}
-.orbit-a{transform:rotate(0deg) rotateX(66deg);animation:atom-a 13s linear infinite}
-.orbit-b{width:88%;height:40%;transform:rotate(60deg) rotateX(66deg);background:linear-gradient(100deg,#675cc9,#e68dee,#b3baff);animation:atom-b 17s linear infinite}
-.orbit-c{width:83%;height:48%;transform:rotate(-60deg) rotateX(66deg);background:linear-gradient(100deg,#b3baff,#675cc9,#e68dee);animation:atom-c 21s linear infinite}
-.electron{position:absolute;display:block;width:17px;height:17px;border-radius:50%;top:50%;left:-8px;transform:translateY(-50%);background:radial-gradient(circle at 32% 28%,#fff,#e68dee 35%,#675cc9 78%);box-shadow:0 0 17px rgba(230,141,238,.8),0 0 34px rgba(103,92,201,.35)}
-.electron-b{background:radial-gradient(circle at 32% 28%,#fff,#9daeff 36%,#3944b8 80%);box-shadow:0 0 17px rgba(157,174,255,.8)}
-.electron-c{background:radial-gradient(circle at 32% 28%,#fff,#f2c5ef 36%,#9c56c5 80%)}
-.nucleus{position:relative;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,rgba(230,141,238,.2),rgba(103,92,201,.09) 60%,transparent 72%);filter:drop-shadow(0 0 20px rgba(230,141,238,.28));z-index:3}
-.nucleus i{position:absolute;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff2ff,#e68dee 43%,#675cc9 85%);box-shadow:0 0 18px rgba(230,141,238,.6)}
-.nucleus i:nth-child(1){left:34px;top:3px}.nucleus i:nth-child(2){left:9px;top:20px;background:radial-gradient(circle at 32% 28%,#f4f4ff,#a5aaff 45%,#4a45ad)}
-.nucleus i:nth-child(3){right:7px;top:22px}.nucleus i:nth-child(4){left:19px;bottom:7px;background:radial-gradient(circle at 32% 28%,#fff,#9daeff 45%,#4a45ad)}
-.nucleus i:nth-child(5){right:15px;bottom:5px}.nucleus i:nth-child(6){left:34px;top:34px;width:25px;height:25px;background:radial-gradient(circle at 32% 28%,#fff,#f3b2ed 45%,#8650bd)}
-.nucleus i:nth-child(7){left:0;top:48px;width:15px;height:15px}
-@keyframes atom-a{to{transform:rotate(360deg) rotateX(66deg)}}
-@keyframes atom-b{to{transform:rotate(420deg) rotateX(66deg)}}
-@keyframes atom-c{to{transform:rotate(300deg) rotateX(66deg)}}
-@media(max-width:900px){.art{height:340px}.atom-system{width:min(90vw,370px)}}
-@media(max-width:620px){.art{height:300px}.atom-system{width:min(88vw,330px)}.atom-orbit{border-width:4px}.nucleus{transform:scale(.82)}}
-@media(prefers-reduced-motion:reduce){.atom-orbit{animation:none!important}.star{transition:none!important}}
+.art{height:510px;display:grid;place-items:center;position:relative;overflow:visible;perspective:1000px}
+.atom-art{width:min(100%,470px);height:auto;overflow:visible;filter:drop-shadow(0 28px 42px rgba(22,31,201,.25));animation:knot-float 8s ease-in-out infinite;transform-origin:50% 50%}
+.ribbon{filter:drop-shadow(0 0 8px rgba(230,141,238,.14));transform-origin:260px 260px}
+.ribbon-one{animation:ribbon-drift-a 18s ease-in-out infinite alternate}
+.ribbon-two{animation:ribbon-drift-b 22s ease-in-out infinite alternate}
+.ribbon-three{animation:ribbon-drift-c 20s ease-in-out infinite alternate}
+.ribbon-highlights{pointer-events:none}
+.atom-core{transform-origin:260px 260px;animation:core-pulse 5s ease-in-out infinite}
+@keyframes knot-float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-9px) rotate(2deg)}}
+@keyframes ribbon-drift-a{from{transform:rotate(-1.3deg)}to{transform:rotate(1.3deg)}}
+@keyframes ribbon-drift-b{from{transform:rotate(1deg) scale(1)}to{transform:rotate(-1deg) scale(1.012)}}
+@keyframes ribbon-drift-c{from{transform:rotate(-.8deg)}to{transform:rotate(.8deg)}}
+@keyframes core-pulse{0%,100%{opacity:.55;transform:scale(.92)}50%{opacity:.95;transform:scale(1.08)}}
+@media(max-width:900px){.art{height:350px}.atom-art{width:min(88vw,370px)}}
+@media(max-width:620px){.art{height:300px}.atom-art{width:min(88vw,330px)}}
+@media(prefers-reduced-motion:reduce){.atom-art,.ribbon,.atom-core{animation:none!important}.star{transition:none!important}}
 </style></head><body><div class="shell">
 <header><div class="brand">MMR <span style="color:var(--pink)">/</span> PORTFOLIO</div><nav aria-label="Huvudmeny"><button class="active" data-view="home" data-key="home">Hem</button><button data-view="about" data-key="about">Om mig</button><button data-view="experience" data-key="experience">Erfarenhet</button><button data-view="education" data-key="education">Utbildning</button><button data-view="skills" data-key="skills">Kompetenser</button><button data-view="projects" data-key="projects">Projekt</button><button data-view="contact" data-key="contact">Kontakt</button></nav></header>
 <main>
-<section class="view active" id="home"><div class="hero"><div><h1>Milian <span>Moléni</span> Rudin.</h1><div class="actions"><button class="primary" data-go="about" data-t="cta1">Lär känna mig</button><button class="secondary" data-go="experience" data-t="cta2">Mina erfarenheter</button></div></div><div class="art" aria-label="Abstrakt CSS-form"><div class="atom-system" aria-hidden="true"><div class="atom-orbit orbit-a"><i class="electron electron-a"></i></div><div class="atom-orbit orbit-b"><i class="electron electron-b"></i></div><div class="atom-orbit orbit-c"><i class="electron electron-c"></i></div><div class="nucleus"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div></div></section>
+<section class="view active" id="home"><div class="hero"><div><h1>Milian <span>Moléni</span> Rudin.</h1><div class="actions"><button class="primary" data-go="about" data-t="cta1">Lär känna mig</button><button class="secondary" data-go="experience" data-t="cta2">Mina erfarenheter</button></div></div><div class="art" aria-label="Abstrakt sammanhängande atomform">
+<svg class="atom-art" viewBox="0 0 520 520" role="img" aria-label="Tre sammanflätade gradientfärgade atomringar">
+<defs>
+ <linearGradient id="ribbonA" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#E68DEE"/><stop offset="48%" stop-color="#675CC9"/><stop offset="100%" stop-color="#161FC9"/></linearGradient>
+ <linearGradient id="ribbonB" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#161FC9"/><stop offset="48%" stop-color="#675CC9"/><stop offset="100%" stop-color="#E68DEE"/></linearGradient>
+ <linearGradient id="ribbonC" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#675CC9"/><stop offset="50%" stop-color="#E68DEE"/><stop offset="100%" stop-color="#A7A2FF"/></linearGradient>
+ <radialGradient id="atomCore"><stop offset="0%" stop-color="#F7DDF8"/><stop offset="42%" stop-color="#E68DEE"/><stop offset="100%" stop-color="#675CC9" stop-opacity="0"/></radialGradient>
+ <filter id="softGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="9" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<!-- A single visual knot made from three continuous, interwoven orbital ribbons -->
+<g class="knot-shadow" fill="none" stroke="#08001D" stroke-width="31" stroke-linecap="round" opacity=".8">
+ <path d="M260 62 C370 65 437 177 390 260 C345 340 177 437 103 350 C30 264 133 96 260 62Z"/>
+ <path d="M105 155 C177 45 339 80 401 174 C466 273 354 427 251 421 C143 414 47 256 105 155Z"/>
+ <path d="M417 154 C460 267 348 430 247 416 C143 402 61 249 111 157 C164 61 367 57 417 154Z"/>
+</g>
+<g class="ribbon ribbon-one" fill="none" stroke="url(#ribbonA)" stroke-width="23" stroke-linecap="round">
+ <path d="M260 62 C370 65 437 177 390 260 C345 340 177 437 103 350 C30 264 133 96 260 62Z"/>
+</g>
+<g class="ribbon ribbon-two" fill="none" stroke="url(#ribbonB)" stroke-width="23" stroke-linecap="round">
+ <path d="M105 155 C177 45 339 80 401 174 C466 273 354 427 251 421 C143 414 47 256 105 155Z"/>
+</g>
+<g class="ribbon ribbon-three" fill="none" stroke="url(#ribbonC)" stroke-width="23" stroke-linecap="round">
+ <path d="M417 154 C460 267 348 430 247 416 C143 402 61 249 111 157 C164 61 367 57 417 154Z"/>
+</g>
+<g class="ribbon-highlights" fill="none" stroke="#F5DDF7" stroke-width="2.2" stroke-linecap="round" opacity=".42">
+ <path d="M260 62 C370 65 437 177 390 260"/><path d="M105 155 C177 45 339 80 401 174"/><path d="M417 154 C460 267 348 430 247 416"/>
+</g>
+<circle class="atom-core" cx="260" cy="260" r="52" fill="url(#atomCore)" filter="url(#softGlow)"/>
+<circle cx="260" cy="260" r="7" fill="#F5DDF7" opacity=".9"/>
+</svg>
+</div></div></section>
 <section class="view" id="about"><div class="pagehead"><div><div class="eyebrow">01 / PROFILE</div><h2 data-t="aboutTitle">Om mig</h2></div><div class="idx">01 — 07</div></div><div class="content"><p data-t="about1">Jag är en ansvarstagande och nyfiken person som gillar att tänka, utforska nya ämnen och förstå hur saker fungerar. Jag är självständig, kreativ och motiverad, med intressen inom naturvetenskap, rymden, teknik och sport.</p><p data-t="about2">I framtiden vill jag arbeta inom ett område jag tycker om och använda mina kunskaper för att bidra till utveckling och förbättring.</p><div class="tags"><span class="tag">Science</span><span class="tag">Space</span><span class="tag">Technology</span><span class="tag">Design</span><span class="tag">Sport</span></div></div></section>
 <section class="view" id="experience"><div class="pagehead"><div><div class="eyebrow">02 / EXPERIENCE</div><h2 data-t="expTitle">Erfarenheter</h2></div><div class="idx">02 — 07</div></div><div class="timeline">
 <article class="card"><small>PRAO</small><h3>Coop Högdalen</h3><p data-t="coop">Kundbemötande, varuplock, lager- och postuppgifter samt kommunikation med personal.</p></article>
