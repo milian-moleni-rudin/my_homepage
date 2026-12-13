@@ -42,7 +42,7 @@ h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(5
 .skill{border:1px solid var(--line);border-radius:17px;background:rgba(229,228,210,.035);overflow:hidden}
 .skill button{width:100%;min-height:78px;padding:19px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;border:0;background:none;color:var(--paper);font:600 16px Inter,ui-sans-serif,system-ui,sans-serif;text-align:left;cursor:pointer}
 .skill button span:last-child{font-size:21px;color:var(--pink);font-weight:300}.skill p{display:none;margin:0;padding:0 20px 20px;color:var(--muted);font-size:13px;line-height:1.75}.skill.open p{display:block}
-.skill.open{background:rgba(103,92,201,.12)}.project-note{max-width:800px;border-left:2px solid var(--pink);padding:8px 0 8px 24px;font-family:Georgia,serif;font-size:clamp(26px,3.8vw,48px);line-height:1.3}
+.skill.open{background:rgba(103,92,201,.12)}.project-note{max-width:800px;border-left:2px solid var(--pink);padding:8px 0 8px 24px;font-family:Georgia,serif;font-size:clamp(26px,3.8vw,48px);line-height:1.3}.project-subnote{max-width:620px;margin:26px 0 0 26px;color:var(--muted);font-size:13px;line-height:1.8}.skill button:focus-visible,nav button:focus-visible,.language-control button:focus-visible,.text-link:focus-visible{outline:2px solid var(--pink);outline-offset:4px}.experience-card:before{content:"";position:absolute;top:24px;right:24px;width:7px;height:7px;border-radius:50%;background:var(--violet);box-shadow:0 0 15px rgba(230,141,238,.5)}.experience-card{padding-right:40px}.language-control button[aria-pressed="true"]{background:var(--paper);color:var(--ink);border-color:var(--paper)}
 .contact-layout{display:grid;grid-template-columns:1fr .8fr;gap:40px;align-items:end}.contact-email{display:inline-block;margin-top:24px;color:var(--paper);font-family:Georgia,serif;font-size:clamp(25px,4vw,48px);text-decoration:none;border-bottom:1px solid var(--pink);padding-bottom:8px;overflow-wrap:anywhere}.contact-meta{color:var(--muted);font-size:14px;line-height:2}.contact-meta a{color:var(--paper);text-underline-offset:4px}
 .language-control{display:flex;align-items:center;gap:10px;margin-top:30px;color:var(--muted);font:11px ui-monospace,monospace}.language-control button{border:1px solid var(--line);border-radius:99px;background:transparent;color:var(--paper);padding:8px 13px;cursor:pointer}.language-control button:hover{border-color:var(--pink);color:var(--pink)}
 @media(max-width:900px){.shell{width:calc(100% - 42px)}header{width:calc(100% - 28px);top:10px;flex-direction:column;gap:8px}.brand{display:none}nav{max-width:100%;overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav button{padding:9px 11px}.hero-grid{grid-template-columns:1fr;gap:0}.hero-copy{order:1}.atom-wrap{order:0;min-height:360px}.hero h1{font-size:clamp(68px,13vw,112px)}.hero-links{margin-top:30px}.info-grid{grid-template-columns:1fr 1fr}.skills-grid{grid-template-columns:1fr 1fr}}
@@ -82,7 +82,7 @@ h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(5
 </section>
 <section id="about">
 <div class="shell section-inner">
-<div class="section-top"><div><div class="kicker">01 / PROFILE</div><h2 data-i18n="aboutTitle">Om mig</h2></div><div class="section-number">01 — 06</div></div>
+<div class="section-top"><div><div class="kicker" data-i18n="aboutKicker">01 / PROFIL</div><h2 data-i18n="aboutTitle">Om mig</h2></div><div class="section-number">01 — 06</div></div>
 <p class="intro" data-i18n="aboutIntro">Jag gillar att tänka, utforska och förstå hur saker fungerar.</p>
 <div class="body-copy"><p data-i18n="aboutText1">Jag är en ansvarstagande och nyfiken person som gillar att tänka och förstå hur saker fungerar. Jag är motiverad, självständig och kreativ, med intressen inom naturvetenskap, rymden, teknik och sport.</p><p data-i18n="aboutText2">Jag talar flera språk och tycker om att utforska nya ämnen och länder. I framtiden vill jag arbeta med något jag tycker om och använda mina kompetenser för att bidra till utveckling och förbättring.</p></div>
 <div class="info-grid">
@@ -94,7 +94,7 @@ h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(5
 </section>
 <section id="experience">
 <div class="shell section-inner">
-<div class="section-top"><div><div class="kicker">02 / EXPERIENCE</div><h2 data-i18n="experienceTitle">Erfarenhet</h2></div><div class="section-number">02 — 06</div></div>
+<div class="section-top"><div><div class="kicker" data-i18n="experienceKicker">02 / ERFARENHET</div><h2 data-i18n="experienceTitle">Erfarenhet</h2></div><div class="section-number">02 — 06</div></div>
 <div class="experience-list">
 <article class="experience-card"><div class="meta">PRAO</div><h3>Coop Högdalen</h3><p data-i18n="coopText">Kundbemötande, varuplock, kommunikation med anställda samt uppgifter inom lager och post.</p></article>
 <article class="experience-card"><div class="meta" data-i18n="functionary">Funktionär</div><h3>Enskede IP</h3><p data-i18n="ipText">Undervisa och hålla i friluftsgrenar, ställa fram, städa samt planera och hålla i ett event.</p></article>
@@ -106,7 +106,7 @@ h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(5
 </section>
 <section id="education">
 <div class="shell section-inner">
-<div class="section-top"><div><div class="kicker">03 / EDUCATION</div><h2 data-i18n="educationTitle">Utbildning</h2></div><div class="section-number">03 — 06</div></div>
+<div class="section-top"><div><div class="kicker" data-i18n="educationKicker">03 / UTBILDNING</div><h2 data-i18n="educationTitle">Utbildning</h2></div><div class="section-number">03 — 06</div></div>
 <div class="education-grid">
 <article class="education-card"><div class="meta" data-i18n="currentSchool">NUVARANDE SKOLA</div><div><div class="big">Bäckahagens<br>skola</div><p data-i18n="grade9">Årskurs 9</p></div></article>
 <article class="education-card"><div class="meta" data-i18n="planned">PLANERAD FORTSÄTTNING</div><div><div class="big" data-i18n="scienceProgram">Naturvetenskaps-<br>programmet</div><p data-i18n="schoolInterests">Ämnesintressen: naturvetenskap, matematik och teknik.</p></div></article>
@@ -115,7 +115,7 @@ h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(5
 </section>
 <section id="skills">
 <div class="shell section-inner">
-<div class="section-top"><div><div class="kicker">04 / SKILLS</div><h2 data-i18n="skillsTitle">Kompetenser</h2></div><div class="section-number">04 — 06</div></div>
+<div class="section-top"><div><div class="kicker" data-i18n="skillsKicker">04 / KOMPETENSER</div><h2 data-i18n="skillsTitle">Kompetenser</h2></div><div class="section-number">04 — 06</div></div>
 <div class="skills-grid">
 <article class="skill"><button aria-expanded="false"><span data-i18n="techTitle">Programmering & teknik</span><span>+</span></button><p data-i18n="techText">AI-verktyg samt Python och JavaScript på en grundläggande nivå med begränsade kunskaper.</p></article>
 <article class="skill"><button aria-expanded="false"><span data-i18n="toolsTitle">Digitala verktyg</span><span>+</span></button><p>ChatGPT · Canva</p></article>
@@ -128,14 +128,14 @@ h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(5
 </section>
 <section id="projects">
 <div class="shell section-inner">
-<div class="section-top"><div><div class="kicker">05 / EXPLORATION</div><h2 data-i18n="projectsTitle">Projekt</h2></div><div class="section-number">05 — 06</div></div>
-<div class="project-note" data-i18n="projectsText">Jag utforskar idéer genom webbprojekt, hemsidor och grafisk design. Den här delen får växa i takt med att jag skapar mer.</div>
+<div class="section-top"><div><div class="kicker" data-i18n="projectsKicker">05 / UTFORSKANDE</div><h2 data-i18n="projectsTitle">Projekt</h2></div><div class="section-number">05 — 06</div></div>
+<div class="project-note" data-i18n="projectsText">Jag är intresserad av webbprojekt och grafisk design. Här kommer konkreta arbeten att visas när det finns projekt att presentera.</div><p class="project-subnote" data-i18n="projectsSubtext">Projektsektionen hålls medvetet enkel tills vidare – inga idéer presenteras som färdiga projekt.</p>
 </div>
 </section>
 <section id="contact">
 <div class="shell section-inner">
-<div class="section-top"><div><div class="kicker">06 / CONTACT</div><h2 data-i18n="contactTitle">Kontakt</h2></div><div class="section-number">06 — 06</div></div>
-<div class="contact-layout"><div><p class="meta" data-i18n="sayHello">HÖR GÄRNA AV DIG</p><a class="contact-email" href="mailto:milian.rudin@gmail.com">milian.rudin@gmail.com</a></div><div class="contact-meta"><p data-i18n="location">Stockholm, Sverige</p><p><a href="https://github.com/milian-moleni-rudin" target="_blank" rel="noopener noreferrer">GitHub ↗</a></p><div class="language-control"><span data-i18n="languageLabel">Språk</span><button id="languageToggle" type="button">Svenska / English</button></div></div></div>
+<div class="section-top"><div><div class="kicker" data-i18n="contactKicker">06 / KONTAKT</div><h2 data-i18n="contactTitle">Kontakt</h2></div><div class="section-number">06 — 06</div></div>
+<div class="contact-layout"><div><p class="meta" data-i18n="sayHello">HÖR GÄRNA AV DIG</p><a class="contact-email" href="mailto:milian.rudin@gmail.com">milian.rudin@gmail.com</a></div><div class="contact-meta"><p data-i18n="location">Stockholm, Sverige</p><p><a href="https://github.com/milian-moleni-rudin" target="_blank" rel="noopener noreferrer">GitHub ↗</a></p><div class="language-control" aria-label="Välj språk"><span data-i18n="languageLabel">Språk</span><button id="langSv" type="button" aria-pressed="true">SV</button><button id="langEn" type="button" aria-pressed="false">EN</button></div></div></div>
 </div>
 </section>
 </main>
@@ -144,30 +144,32 @@ const translations={
 sv:{
 navHome:"Hem",navAbout:"Om mig",navExperience:"Erfarenhet",navEducation:"Utbildning",navSkills:"Kompetenser",navProjects:"Projekt",navContact:"Kontakt",
 heroLinkAbout:"Lär känna mig",heroLinkExperience:"Erfarenheter",atomCaption:"VÄTEATOM · ORBITALFÄLT",
-aboutTitle:"Om mig",aboutIntro:"Jag gillar att tänka, utforska och förstå hur saker fungerar.",
+aboutKicker:"01 / PROFIL",experienceKicker:"02 / ERFARENHET",educationKicker:"03 / UTBILDNING",skillsKicker:"04 / KOMPETENSER",projectsKicker:"05 / UTFORSKANDE",contactKicker:"06 / KONTAKT",aboutTitle:"Om mig",aboutIntro:"Jag gillar att tänka, utforska och förstå hur saker fungerar.",
 aboutText1:"Jag är en ansvarstagande och nyfiken person som gillar att tänka och förstå hur saker fungerar. Jag är motiverad, självständig och kreativ, med intressen inom naturvetenskap, rymden, teknik och sport.",
 aboutText2:"Jag talar flera språk och tycker om att utforska nya ämnen och länder. I framtiden vill jag arbeta med något jag tycker om och använda mina kompetenser för att bidra till utveckling och förbättring.",
 aboutCard1Label:"INTRESSEN",aboutCard1Title:"Utforska",aboutCard1Text:"Naturvetenskap, rymden, teknik och sport.",aboutCard2Label:"DRIVKRAFT",aboutCard2Title:"Förstå",aboutCard2Text:"Nyfikenhet på hur världen och saker omkring oss fungerar.",aboutCard3Label:"FRAMÅT",aboutCard3Title:"Utvecklas",aboutCard3Text:"Lära mig mer och använda mina kompetenser i framtiden.",
 experienceTitle:"Erfarenhet",functionary:"Funktionär",youngLeader:"Ung ledare",eventWork:"Evenemangsarbete",coopText:"Kundbemötande, varuplock, kommunikation med anställda samt uppgifter inom lager och post.",ipText:"Undervisa och hålla i friluftsgrenar, ställa fram, städa samt planera och hålla i ett event.",leaderText:"Lära ut hur man instruerar och undervisar, till exempel genom att hålla i ett idrottspass.",valborgText:"Kassa, betalning och kundbemötande samt ansvar för försäljningen av en specifik produkt.",switzerlandTitle:"Schweiz",switzerlandText:"Vid ett fotbollscupevent tog jag emot beställningar och kommunicerade med köket på ett annat språk.",
 educationTitle:"Utbildning",currentSchool:"NUVARANDE SKOLA",planned:"PLANERAD FORTSÄTTNING",grade9:"Årskurs 9",scienceProgram:"Naturvetenskaps-<br>programmet",schoolInterests:"Ämnesintressen: naturvetenskap, matematik och teknik.",
 skillsTitle:"Kompetenser",techTitle:"Programmering & teknik",techText:"AI-verktyg samt Python och JavaScript på en grundläggande nivå med begränsade kunskaper.",toolsTitle:"Digitala verktyg",designTitle:"Design",designText:"Blandad erfarenhet genom intresse, projekt och egna försök inom visuellt skapande.",languagesTitle:"Språk",languagesText:"Svenska – modersmål. Schweizertyska – modersmål, vardagliga och relativt goda kunskaper. Engelska – goda kunskaper. Franska – studerar, begränsade kunskaper.",subjectsTitle:"Ämneskunskaper",subjectsText:"NO, SO, svenska, matematik, teknik och idrott.",strengthsTitle:"Personliga kompetenser",strengthsText:"Självständig, ansvarstagande, nyfiken, kreativ, problemlösande, initiativtagande, analytisk, strukturerad och motiverad.",
-projectsTitle:"Projekt",projectsText:"Jag utforskar idéer genom webbprojekt, hemsidor och grafisk design. Den här delen får växa i takt med att jag skapar mer.",contactTitle:"Kontakt",sayHello:"HÖR GÄRNA AV DIG",location:"Stockholm, Sverige",languageLabel:"Språk"
+projectsTitle:"Projekt",projectsText:"Jag är intresserad av webbprojekt och grafisk design. Här kommer konkreta arbeten att visas när det finns projekt att presentera.",projectsSubtext:"Projektsektionen hålls medvetet enkel tills vidare – inga idéer presenteras som färdiga projekt.",contactTitle:"Kontakt",sayHello:"HÖR GÄRNA AV DIG",location:"Stockholm, Sverige",languageLabel:"Språk"
 },
 en:{
 navHome:"Home",navAbout:"About",navExperience:"Experience",navEducation:"Education",navSkills:"Skills",navProjects:"Projects",navContact:"Contact",
 heroLinkAbout:"Get to know me",heroLinkExperience:"My experience",atomCaption:"HYDROGEN · ORBITAL FIELD",
-aboutTitle:"About me",aboutIntro:"I like to think, explore and understand how things work.",
+aboutKicker:"01 / PROFILE",experienceKicker:"02 / EXPERIENCE",educationKicker:"03 / EDUCATION",skillsKicker:"04 / SKILLS",projectsKicker:"05 / EXPLORATION",contactKicker:"06 / CONTACT",aboutTitle:"About me",aboutIntro:"I like to think, explore and understand how things work.",
 aboutText1:"I am a curious and responsible person who enjoys thinking and understanding how things work. I am motivated, independent and creative, with interests in science, space, technology and sports.",
 aboutText2:"I speak several languages and enjoy exploring new subjects and countries. In the future, I want to work with something I find meaningful and use my skills to contribute to progress and improvement.",
 aboutCard1Label:"INTERESTS",aboutCard1Title:"Explore",aboutCard1Text:"Science, space, technology and sports.",aboutCard2Label:"MOTIVATION",aboutCard2Title:"Understand",aboutCard2Text:"Curiosity about how the world and things around us work.",aboutCard3Label:"LOOKING AHEAD",aboutCard3Title:"Develop",aboutCard3Text:"Keep learning and use my skills in the future.",
 experienceTitle:"Experience",functionary:"Event staff",youngLeader:"Youth leader",eventWork:"Event work",coopText:"Customer service, stocking shelves, communicating with employees, and tasks involving storage and postal services.",ipText:"Teaching and leading outdoor activities, setting up and cleaning, as well as planning and running an event.",leaderText:"Learning how to instruct and teach, for example by leading a sports session.",valborgText:"Cash register, payments and customer service, with responsibility for selling a specific product.",switzerlandTitle:"Switzerland",switzerlandText:"At a football tournament event, I took orders and communicated with the kitchen in another language.",
 educationTitle:"Education",currentSchool:"CURRENT SCHOOL",planned:"PLANNED NEXT STEP",grade9:"Grade 9",scienceProgram:"Natural Science<br>Programme",schoolInterests:"Subject interests: science, mathematics and technology.",
 skillsTitle:"Skills",techTitle:"Programming & technology",techText:"AI tools, and beginner-level, limited knowledge of Python and JavaScript.",toolsTitle:"Digital tools",designTitle:"Design",designText:"A mix of experience through interests, projects and personal experiments in visual creation.",languagesTitle:"Languages",languagesText:"Swedish – native. Swiss German – native, with everyday and fairly good practical knowledge. English – good knowledge. French – currently studying, limited knowledge.",subjectsTitle:"School subjects",subjectsText:"Science, social studies, Swedish, mathematics, technology and sports.",strengthsTitle:"Personal strengths",strengthsText:"Independent, responsible, curious, creative, problem-solving, proactive, analytical, structured and motivated.",
-projectsTitle:"Projects",projectsText:"I explore ideas through web projects, websites and graphic design. This section can grow as I create more.",contactTitle:"Contact",sayHello:"GET IN TOUCH",location:"Stockholm, Sweden",languageLabel:"Language"
+projectsTitle:"Projects",projectsText:"I am interested in web projects and graphic design. Concrete work will appear here when there are projects ready to present.",projectsSubtext:"This section is intentionally kept simple for now – ideas are not presented as completed projects.",contactTitle:"Contact",sayHello:"GET IN TOUCH",location:"Stockholm, Sweden",languageLabel:"Language"
 }};
 let language="sv";
-function setLanguage(next){language=next;document.documentElement.lang=next;document.querySelectorAll("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;if(translations[next][key])el.innerHTML=translations[next][key]});}
-document.getElementById("languageToggle").addEventListener("click",()=>setLanguage(language==="sv"?"en":"sv"));
+function setLanguage(next,save=true){if(!translations[next])return;language=next;document.documentElement.lang=next;document.querySelectorAll("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;if(translations[next][key])el.innerHTML=translations[next][key]});document.getElementById("langSv").setAttribute("aria-pressed",String(next==="sv"));document.getElementById("langEn").setAttribute("aria-pressed",String(next==="en"));if(save){try{localStorage.setItem("portfolio-language",next)}catch(e){}}}
+document.getElementById("langSv").addEventListener("click",()=>setLanguage("sv"));
+document.getElementById("langEn").addEventListener("click",()=>setLanguage("en"));
+try{const saved=localStorage.getItem("portfolio-language");if(saved==="sv"||saved==="en")setLanguage(saved,false)}catch(e){}
 document.querySelectorAll("nav button[data-target]").forEach(btn=>btn.addEventListener("click",()=>document.getElementById(btn.dataset.target).scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})));
 document.querySelector(".brand").addEventListener("click",e=>{e.preventDefault();document.getElementById("home").scrollIntoView({behavior:"smooth"})});
 const sections=[...document.querySelectorAll("main section")],navButtons=[...document.querySelectorAll("nav button")];
@@ -180,15 +182,14 @@ let seed=731;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294
 for(let i=0;i<105;i++){const node=document.createElement("i");node.className="star";const size=1+rand()*2.1;node.style.cssText="left:"+(rand()*100)+"%;top:"+(rand()*100)+"%;width:"+size+"px;height:"+size+"px;opacity:"+(0.14+rand()*.36);starRoot.appendChild(node);starNodes.push(node);}
 let lastPointer=0;window.addEventListener("pointermove",e=>{if(reduceMotion||performance.now()-lastPointer<32)return;lastPointer=performance.now();for(const node of starNodes){const rect=node.getBoundingClientRect(),dx=rect.left-e.clientX,dy=rect.top-e.clientY,d=Math.hypot(dx,dy);if(d<115){const push=(115-d)/115*6;node.style.transform="translate3d("+(-dx/(d||1)*push)+"px,"+(-dy/(d||1)*push)+"px,0)";node.style.opacity=".82"}else{node.style.transform="translate3d(0,0,0)";}}},{passive:true});
 const canvas=document.getElementById("atom"),ctx=canvas.getContext("2d",{alpha:true});let W=0,H=0,dpr=1,particles=[],pointer={x:0,y:0,active:false},raf=0;
-function normal(){let u=0,v=0;while(u===0)u=rand();while(v===0)v=rand();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
-function makeParticles(){particles=[];const count=innerWidth<700?580:980;for(let i=0;i<count;i++){let x,y,z,tries=0;do{x=normal();y=normal();z=normal();tries++;}while(rand()>Math.pow(y*y/(x*x+y*y+z*z+1e-6),1.25)&&tries<40);const r=Math.sqrt(x*x+y*y+z*z);const scale=22+rand()*3;particles.push({x:x/r*(Math.pow(rand(),.48)*scale),y:y/r*(Math.pow(rand(),.48)*scale),z:z/r*(Math.pow(rand(),.48)*scale),size:.45+rand()*1.45,alpha:.18+rand()*.48,phase:rand()*Math.PI*2,heat:rand()});}}
+function makeParticles(){particles=[];const count=innerWidth<700?520:820;for(let i=0;i<count;i++){let mu;do{mu=rand()*2-1;}while(rand()>mu*mu);const phi=rand()*Math.PI*2;let gamma=0;for(let k=0;k<5;k++)gamma-=Math.log(Math.max(rand(),1e-8));const radius=gamma*1.05;const radial=Math.sqrt(Math.max(0,1-mu*mu));particles.push({x:radius*radial*Math.cos(phi),y:radius*mu,z:radius*radial*Math.sin(phi),size:.42+rand()*1.25,alpha:.13+rand()*.36,phase:rand()*Math.PI*2,heat:rand()});}}
 function resize(){const rect=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,1.6);W=rect.width;H=rect.height;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);makeParticles();}
-function draw(t){ctx.clearRect(0,0,W,H);const time=reduceMotion?0:t*.00012,hover=pointer.active?1:0,rot=time+hover*.18,cos=Math.cos(rot),sin=Math.sin(rot),scale=Math.min(W,H)*.018;
+function draw(t){ctx.clearRect(0,0,W,H);const time=reduceMotion?0:t*.00012,hover=pointer.active?1:0,rot=time+hover*.18,cos=Math.cos(rot),sin=Math.sin(rot),scale=Math.min(W,H)*.0135;
 const cx=W/2,cy=H/2;
 const ordered=particles.map(p=>{const x=p.x*cos-p.z*sin,z=p.x*sin+p.z*cos;const y=p.y*Math.cos(.22+Math.sin(time)*.08)-z*Math.sin(.22+Math.sin(time)*.08);const depth=1/(1.1+(z+4)/34);return{x:cx+x*scale*depth+pointer.x*hover*9,y:cy+y*scale*depth+pointer.y*hover*7,z,size:p.size*depth,alpha:p.alpha*depth,heat:p.heat};}).sort((a,b)=>a.z-b.z);
 const glow=ctx.createRadialGradient(cx,cy,2,cx,cy,Math.min(W,H)*.48);glow.addColorStop(0,"rgba(230,141,238,.12)");glow.addColorStop(.42,"rgba(103,92,201,.09)");glow.addColorStop(1,"rgba(19,0,54,0)");ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
 for(const p of ordered){const warm=p.heat>.54;const hue=warm?(p.heat>.83?"255,179,73":"255,112,32"):(p.heat>.25?"178,91,224":"105,79,210");ctx.beginPath();ctx.fillStyle="rgba("+hue+","+(p.alpha*(hover?1.18:1))+")";ctx.arc(p.x,p.y,p.size*(hover?1.12:1),0,Math.PI*2);ctx.fill();}
-const core=ctx.createRadialGradient(cx,cy,0,cx,cy,Math.min(W,H)*.11);core.addColorStop(0,"rgba(255,230,190,.34)");core.addColorStop(.22,"rgba(230,141,238,.16)");core.addColorStop(1,"rgba(103,92,201,0)");ctx.fillStyle=core;ctx.beginPath();ctx.arc(cx,cy,Math.min(W,H)*.11,0,Math.PI*2);ctx.fill();
+const core=ctx.createRadialGradient(cx,cy,0,cx,cy,Math.min(W,H)*.085);core.addColorStop(0,"rgba(255,240,210,.62)");core.addColorStop(.12,"rgba(230,141,238,.28)");core.addColorStop(1,"rgba(103,92,201,0)");ctx.fillStyle=core;ctx.beginPath();ctx.arc(cx,cy,Math.min(W,H)*.085,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.fillStyle="rgba(245,231,204,.92)";ctx.arc(cx,cy,Math.max(1.7,Math.min(W,H)*.006),0,Math.PI*2);ctx.fill();
 if(!reduceMotion)raf=requestAnimationFrame(draw);}
 canvas.addEventListener("pointermove",e=>{const r=canvas.getBoundingClientRect();pointer.x=(e.clientX-r.left-r.width/2)/r.width;pointer.y=(e.clientY-r.top-r.height/2)/r.height;pointer.active=true;});
 canvas.addEventListener("pointerleave",()=>{pointer.active=false;pointer.x=0;pointer.y=0;});
