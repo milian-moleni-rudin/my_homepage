@@ -69,6 +69,7 @@ function makeCore():THREE.Group{
     addGlow(electron,item.c,.9,.8);orbitGroup.add(electron);group.add(orbitGroup);
     moving.push({object:electron,speed:item.s,phase:i*2.1,radius:item.r});
   });
+  if(small){group.scale.setScalar(.78);nucleus.scale.setScalar(1.28);}
   return group;
 }
 function makePlace(id:Id,index:string,name:string,copy:string,caption:string,xyz:[number,number,number],color:THREE.Color,radius:number):Place{
