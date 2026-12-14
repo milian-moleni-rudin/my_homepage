@@ -117,7 +117,7 @@ async function verifyViewport(name, viewport) {
     } else {
       await page.touchscreen.tap(coreX, coreY);
       await page.waitForFunction(() => document.querySelector('#infoPanel')?.getAttribute('aria-hidden') === 'false',
-        { timeout: 5000 });
+        null, { timeout: 5000 });
       assert.equal(await page.locator('#panelTitle').textContent(), 'The Origin',
         'mobile: tapping the 3D core should open its information panel');
       await page.locator('#panelClose').click();
