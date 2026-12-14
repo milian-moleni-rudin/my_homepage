@@ -115,7 +115,16 @@ async function verifyViewport(name, viewport) {
       assert.equal(await page.locator('#infoPanel').getAttribute('aria-hidden'), 'false',
         `desktop: clicking the 3D core should open its panel`);
     } else {
+      await page.evaluate(() => {
+        const canvas = document.querySelector('#world');
+        window.__touchProbe = { pointerDown: 0, pointerUp: 0, touchStart: 0, touchEnd: 0 };
+        for (const type of ['pointerdown', 'pointerup', 'touchstart', 'touchend']) {
+          canvas.addEventListener(type, () => { window.__touchProbe[type === 'pointerdown' ? 'pointerDown' : type === 'pointerup' ? 'pointerUp' : type === 'touchstart' ? 'touchStart' : 'touchEnd']++; }, true);
+        }
+      });
       await page.touchscreen.tap(coreX, coreY);
+      const touchProbe = await page.evaluate(() => window.__touchProbe);
+      console.log(`TOUCH ${name}: ${JSON.stringify(touchProbe)} at ${Math.round(coreX)},${Math.round(coreY)}`);
       await page.waitForFunction(() => document.querySelector('#infoPanel')?.getAttribute('aria-hidden') === 'false',
         null, { timeout: 5000 });
       assert.equal(await page.locator('#panelTitle').textContent(), 'The Origin',
