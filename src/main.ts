@@ -185,7 +185,7 @@ let lastX=0,lastY=0;
 function bind():void{
   enterButton.addEventListener('click',enter);closeButton.addEventListener('click',closePanel);
   nav.forEach(button=>button.addEventListener('click',()=>{enter();const place=places.get(button.dataset.destination as Id);if(place)select(place);}));
-  canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;requestTick();pointer.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);pointerDirty=true;dragging=true;dragTravel=0;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId);});
+  canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;requestTick();pointer.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);pointerDirty=true;dragging=true;dragTravel=0;lastX=e.clientX;lastY=e.clientY;try{canvas.setPointerCapture(e.pointerId);}catch{/* Synthetic pointer events used by browser tests have no active pointer to capture. */}});
   canvas.addEventListener('pointermove',pointerMove);
   canvas.addEventListener('pointerup',e=>{if(!dragging)return;requestTick();pointer.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);pointerDirty=true;dragging=false;if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(hitMeshes,false)[0]?.object;const id=hit?.userData.id as Id|undefined;const place=id?places.get(id):undefined;if(dragTravel<(small?16:7)&&place){enter();select(place);}});
   canvas.addEventListener('pointercancel',()=>{dragging=false;pointerDirty=true;requestTick();});
