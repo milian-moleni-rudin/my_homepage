@@ -52,6 +52,25 @@ async function verifyViewport(name, viewport) {
     assert.ok(canvasBox && canvasBox.width >= viewport.width - 1 && canvasBox.height >= viewport.height - 1,
       `${name}: WebGL canvas should fill viewport`);
 
+    const frameSample = await page.evaluate(async () => {
+      const intervals = [];
+      let previous = 0;
+      for (let frame = 0; frame < 45; frame += 1) {
+        await new Promise(resolve => requestAnimationFrame(now => {
+          if (previous) intervals.push(now - previous);
+          previous = now;
+          resolve();
+        }));
+      }
+      const sorted = [...intervals].sort((a, b) => a - b);
+      const average = intervals.reduce((sum, value) => sum + value, 0) / intervals.length;
+      return {
+        averageFps: Math.round(1000 / average),
+        p95FrameMs: Math.round(sorted[Math.floor(sorted.length * 0.95)] * 10) / 10,
+      };
+    });
+    console.log(`PERF ${name}: ${frameSample.averageFps} average FPS; p95 frame ${frameSample.p95FrameMs} ms`);
+
     await page.waitForTimeout(500);
     await page.screenshot({ path: `${resultsDir}/${name}-initial.png`, fullPage: true });
 
