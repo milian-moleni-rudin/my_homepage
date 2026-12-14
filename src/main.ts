@@ -132,7 +132,7 @@ function labelStep():void{
 function hoverStep():void{
   pointerDirty=false;ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(hitMeshes,false)[0]?.object;
   const id=hit?.userData.id as Id|undefined;hovered=id?places.get(id)??null:null;canvas.style.cursor=hovered?'pointer':'grab';
-  places.forEach((place,id)=>{const mesh=place.group.children[0];if(mesh instanceof THREE.Mesh&&mesh.material instanceof THREE.MeshStandardMaterial){mesh.material.emissiveIntensity=id===hovered?.id ? .7 : id===active ? .36 : .18;place.group.scale.setScalar(id===hovered?.id?1.08:id===active?1.025:1);}});
+  places.forEach((place,id)=>{const mesh=place.group.children[0];if(mesh instanceof THREE.Mesh&&mesh.material instanceof THREE.MeshLambertMaterial){mesh.material.emissiveIntensity=id===hovered?.id ? .7 : id===active ? .36 : .18;place.group.scale.setScalar(id===hovered?.id?1.08:id===active?1.025:1);}});
 }
 function tick(now:number):void{
   frame=requestAnimationFrame(tick);if(document.hidden)return;
