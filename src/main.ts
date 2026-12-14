@@ -128,7 +128,7 @@ function labelStep():void{
 function hoverStep():void{
   ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(hitMeshes,false)[0]?.object;
   const id=hit?.userData.id as Id|undefined;hovered=id?places.get(id)??null:null;canvas.style.cursor=hovered?'pointer':'grab';
-  places.forEach((place,id)=>{const mesh=place.group.children[0];if(mesh instanceof THREE.Mesh&&mesh.material instanceof THREE.MeshStandardMaterial){mesh.material.emissiveIntensity=id===hovered?.id?.id?.valueOf() ? .7 : id===active?.36:.18;place.group.scale.setScalar(id===hovered?.id?1.08:id===active?1.025:1);}});
+  places.forEach((place,id)=>{const mesh=place.group.children[0];if(mesh instanceof THREE.Mesh&&mesh.material instanceof THREE.MeshStandardMaterial){mesh.material.emissiveIntensity=id===hovered?.id ? .7 : id===active ? .36 : .18;place.group.scale.setScalar(id===hovered?.id?1.08:id===active?1.025:1);}});
 }
 function tick(now:number):void{
   frame=requestAnimationFrame(tick);if(document.hidden)return;
@@ -145,9 +145,9 @@ let lastX=0,lastY=0;
 function bind():void{
   enterButton.addEventListener('click',enter);closeButton.addEventListener('click',closePanel);
   nav.forEach(button=>button.addEventListener('click',()=>{enter();const place=places.get(button.dataset.destination as Id);if(place)select(place);}));
-  canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;dragging=true;dragTravel=0;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId);});
+  canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;pointer.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);dragging=true;dragTravel=0;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId);});
   canvas.addEventListener('pointermove',pointerMove);
-  canvas.addEventListener('pointerup',e=>{if(!dragging)return;dragging=false;if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(hitMeshes,false)[0]?.object;const id=hit?.userData.id as Id|undefined;const place=id?places.get(id):undefined;if(dragTravel<7&&place){enter();select(place);}});
+  canvas.addEventListener('pointerup',e=>{if(!dragging)return;pointer.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);dragging=false;if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(hitMeshes,false)[0]?.object;const id=hit?.userData.id as Id|undefined;const place=id?places.get(id):undefined;if(dragTravel<7&&place){enter();select(place);}});
   canvas.addEventListener('pointercancel',()=>{dragging=false;});
   canvas.addEventListener('wheel',e=>{e.preventDefault();targetDistance=THREE.MathUtils.clamp(targetDistance+e.deltaY*.008,6.5,27);},{passive:false});
   motionButton.addEventListener('click',()=>{animateMotion=!animateMotion;motionButton.setAttribute('aria-pressed',String(!animateMotion));const span=motionButton.querySelector('span');if(span)span.textContent=animateMotion?'ON':'OFF';});
