@@ -17,7 +17,7 @@ const C={paper:new THREE.Color('#e8e7e2'),pink:new THREE.Color('#d7a3d8'),violet
 let scene:THREE.Scene, camera:THREE.PerspectiveCamera, renderer:THREE.WebGLRenderer, ray:THREE.Raycaster;
 let yaw=.18,pitch=.12,distance=small?18:16,targetYaw=yaw,targetPitch=pitch,targetDistance=distance;
 let focus=new THREE.Vector3(-2.4,0,0),targetFocus=focus.clone(),entered=false,dragging=false,dragTravel=0,animateMotion=!reduce,last=0,time=0,frame=0;
-let pointer=new THREE.Vector2(),hovered:Place|null=null,active:Id='core';
+let pointer=new THREE.Vector2(),hovered:Place|null=null,active:Id='core',pointerDirty=true;
 const places=new Map<Id,Place>(),hitMeshes:THREE.Mesh[]=[],moving:Array<{object:THREE.Object3D;speed:number;phase:number;radius?:number}>=[];
 const world=new THREE.Group();
 
@@ -105,7 +105,7 @@ function init():void{
   ray=new THREE.Raycaster();
 }
 function select(place:Place,show=true):void{
-  active=place.id;targetFocus.copy(place.point);targetDistance=place.id==='core'?(small?13:11.5):(small?10.5:9.2);
+  active=place.id;pointerDirty=true;targetFocus.copy(place.point);targetDistance=place.id==='core'?(small?13:11.5):(small?10.5:9.2);
   targetYaw=place.id==='core'?.18:Math.atan2(place.point.x,place.point.z)*.16;
   targetPitch=place.id==='core'?.12:THREE.MathUtils.clamp(place.point.y*.025,-.18,.25);
   nav.forEach(button=>button.classList.toggle('active',button.dataset.destination===place.id));
@@ -126,7 +126,7 @@ function labelStep():void{
   }
 }
 function hoverStep():void{
-  ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(hitMeshes,false)[0]?.object;
+  pointerDirty=false;ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(hitMeshes,false)[0]?.object;
   const id=hit?.userData.id as Id|undefined;hovered=id?places.get(id)??null:null;canvas.style.cursor=hovered?'pointer':'grab';
   places.forEach((place,id)=>{const mesh=place.group.children[0];if(mesh instanceof THREE.Mesh&&mesh.material instanceof THREE.MeshStandardMaterial){mesh.material.emissiveIntensity=id===hovered?.id ? .7 : id===active ? .36 : .18;place.group.scale.setScalar(id===hovered?.id?1.08:id===active?1.025:1);}});
 }
@@ -134,7 +134,7 @@ function tick(now:number):void{
   frame=requestAnimationFrame(tick);if(document.hidden)return;
   const dt=Math.min(.04,last?(now-last)/1000:.016);last=now;if(animateMotion)time+=dt;
   if(animateMotion){for(const item of moving){if(item.radius!==undefined){const a=time*item.speed+item.phase;item.object.position.set(Math.cos(a)*item.radius,Math.sin(a*.72)*item.radius*.12,Math.sin(a)*item.radius);}else item.object.rotation.y+=dt*item.speed;}}
-  cameraStep(dt);if(entered&&!dragging)hoverStep();labelStep();renderer.render(scene,camera);
+  cameraStep(dt);if(entered&&!dragging&&pointerDirty)hoverStep();labelStep();renderer.render(scene,camera);
 }
 function pointerMove(e:PointerEvent):void{
   pointer.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);
@@ -145,10 +145,10 @@ let lastX=0,lastY=0;
 function bind():void{
   enterButton.addEventListener('click',enter);closeButton.addEventListener('click',closePanel);
   nav.forEach(button=>button.addEventListener('click',()=>{enter();const place=places.get(button.dataset.destination as Id);if(place)select(place);}));
-  canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;pointer.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);dragging=true;dragTravel=0;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId);});
+  canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;pointer.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);pointerDirty=true;dragging=true;dragTravel=0;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId);});
   canvas.addEventListener('pointermove',pointerMove);
-  canvas.addEventListener('pointerup',e=>{if(!dragging)return;pointer.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);dragging=false;if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(hitMeshes,false)[0]?.object;const id=hit?.userData.id as Id|undefined;const place=id?places.get(id):undefined;if(dragTravel<7&&place){enter();select(place);}});
-  canvas.addEventListener('pointercancel',()=>{dragging=false;});
+  canvas.addEventListener('pointerup',e=>{if(!dragging)return;pointer.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);pointerDirty=true;dragging=false;if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(hitMeshes,false)[0]?.object;const id=hit?.userData.id as Id|undefined;const place=id?places.get(id):undefined;if(dragTravel<7&&place){enter();select(place);}});
+  canvas.addEventListener('pointercancel',()=>{dragging=false;pointerDirty=true;});\n  canvas.addEventListener('pointerleave',()=>{if(!dragging){hovered=null;canvas.style.cursor='grab';pointerDirty=true;}});
   canvas.addEventListener('wheel',e=>{e.preventDefault();targetDistance=THREE.MathUtils.clamp(targetDistance+e.deltaY*.008,6.5,27);},{passive:false});
   motionButton.addEventListener('click',()=>{animateMotion=!animateMotion;motionButton.setAttribute('aria-pressed',String(animateMotion));const span=motionButton.querySelector('span');if(span)span.textContent=animateMotion?'ON':'OFF';});
   addEventListener('keydown',e=>{if(e.key==='Escape')closePanel();if(e.key==='Enter'&&!entered)enter();});
