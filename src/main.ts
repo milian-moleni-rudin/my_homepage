@@ -16,7 +16,7 @@ const small=matchMedia('(max-width:760px)').matches, reduce=matchMedia('(prefers
 const C={paper:new THREE.Color('#e8e7e2'),pink:new THREE.Color('#d7a3d8'),violet:new THREE.Color('#9a8af0'),blue:new THREE.Color('#7186ff'),ice:new THREE.Color('#9bd8ed')};
 let scene:THREE.Scene, camera:THREE.PerspectiveCamera, renderer:THREE.WebGLRenderer, ray:THREE.Raycaster;
 let yaw=.18,pitch=.12,distance=small?18:16,targetYaw=yaw,targetPitch=pitch,targetDistance=distance;
-let focus=new THREE.Vector3(),targetFocus=focus.clone(),entered=false,dragging=false,dragTravel=0,animateMotion=!reduce,last=0,time=0,frame=0;
+let focus=new THREE.Vector3(-2.4,0,0),targetFocus=focus.clone(),entered=false,dragging=false,dragTravel=0,animateMotion=!reduce,last=0,time=0,frame=0;
 let pointer=new THREE.Vector2(),hovered:Place|null=null,active:Id='core';
 const places=new Map<Id,Place>(),hitMeshes:THREE.Mesh[]=[],moving:Array<{object:THREE.Object3D;speed:number;phase:number;radius?:number}>=[];
 const world=new THREE.Group();
