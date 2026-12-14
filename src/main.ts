@@ -156,7 +156,7 @@ function bind():void{
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)last=0;});
 }
 function start():void{
-  try{init();bind();motionButton.setAttribute('aria-pressed',String(!animateMotion));const span=motionButton.querySelector('span');if(span)span.textContent=animateMotion?'ON':'OFF';loading.classList.add('is-done');frame=requestAnimationFrame(tick);addEventListener('pagehide',()=>{cancelAnimationFrame(frame);renderer.dispose();},{once:true});}
+  try{init();bind();motionButton.setAttribute('aria-pressed',String(animateMotion));const span=motionButton.querySelector('span');if(span)span.textContent=animateMotion?'ON':'OFF';loading.classList.add('is-done');frame=requestAnimationFrame(tick);addEventListener('pagehide',()=>{cancelAnimationFrame(frame);renderer.dispose();},{once:true});}
   catch(cause){console.error('3D portfolio initialization failed',cause);loading.classList.add('is-done');error.hidden=false;}
 }
 start();
