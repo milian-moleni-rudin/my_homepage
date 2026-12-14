@@ -150,7 +150,7 @@ function bind():void{
   canvas.addEventListener('pointerup',e=>{if(!dragging)return;pointer.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);dragging=false;if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(hitMeshes,false)[0]?.object;const id=hit?.userData.id as Id|undefined;const place=id?places.get(id):undefined;if(dragTravel<7&&place){enter();select(place);}});
   canvas.addEventListener('pointercancel',()=>{dragging=false;});
   canvas.addEventListener('wheel',e=>{e.preventDefault();targetDistance=THREE.MathUtils.clamp(targetDistance+e.deltaY*.008,6.5,27);},{passive:false});
-  motionButton.addEventListener('click',()=>{animateMotion=!animateMotion;motionButton.setAttribute('aria-pressed',String(!animateMotion));const span=motionButton.querySelector('span');if(span)span.textContent=animateMotion?'ON':'OFF';});
+  motionButton.addEventListener('click',()=>{animateMotion=!animateMotion;motionButton.setAttribute('aria-pressed',String(animateMotion));const span=motionButton.querySelector('span');if(span)span.textContent=animateMotion?'ON':'OFF';});
   addEventListener('keydown',e=>{if(e.key==='Escape')closePanel();if(e.key==='Enter'&&!entered)enter();});
   addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<760?49:42;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio||1,innerWidth<760?1.25:1.65));renderer.setSize(innerWidth,innerHeight,false);},{passive:true});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)last=0;});
