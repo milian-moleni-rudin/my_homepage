@@ -96,9 +96,9 @@ function init():void{
   const core=makeCore(),coreLabel=document.querySelector<HTMLElement>('[data-label="core"]');if(!coreLabel)throw new Error('Missing core label');
   world.add(core);places.set('core',{id:'core',index:'00',title:'The Origin',copy:'En plats att börja från. Här samlas riktningen, nyfikenheten och idéerna som formar resten av världen.',foot:'THE BEGINNING',point:new THREE.Vector3(),color:C.pink,group:core,label:coreLabel});
   const specs:Array<[Id,string,string,string,string,[number,number,number],THREE.Color,number]>=[
-    ['science','01','Science','Vetenskap, naturens lagar och de stora frågorna. Här samlas nyfikenhet, upptäckter och sådant som får världen att bli begriplig.','CURIOSITY / DISCOVERY',[-7.2,2.9,-2.4],C.ice,.72],
-    ['projects','02','Projects','En samlingsplats för idéer som blir verklighet. Egna projekt, experiment, digitala byggen och kreativa försök får ta form här.','IDEAS / MAKING',[5.9,4.1,-3.2],C.violet,.88],
-    ['experience','03','Experience','Erfarenheter, lärande och sådant som byggs längs vägen. En plats för utveckling, samarbete och nya perspektiv.','LEARNING / GROWTH',[7.6,-3.7,-5.2],C.blue,.78],
+    ['science','01','Science','Vetenskap, naturens lagar och de stora frågorna. Här samlas nyfikenhet, upptäckter och sådant som får världen att bli begriplig.','CURIOSITY / DISCOVERY',[-6.6,4.7,-3.2],C.ice,.72],
+    ['projects','02','Projects','En samlingsplats för idéer som blir verklighet. Egna projekt, experiment, digitala byggen och kreativa försök får ta form här.','IDEAS / MAKING',[4.8,4.1,-4.2],C.violet,.88],
+    ['experience','03','Experience','Erfarenheter, lärande och sådant som byggs längs vägen. En plats för utveckling, samarbete och nya perspektiv.','LEARNING / GROWTH',[5.5,-3.7,-6.2],C.blue,.78],
     ['contact','04','Contact','En öppen dörr för kontakt och framtida möjligheter. Innehållet fylls på när portfolions texter är klara.','CONNECT / NEXT',[-5.8,-4.4,-3.8],C.pink,.64]
   ];
   specs.forEach(spec=>{const [id,index,name,copy,caption,xyz,color,r]=spec;places.set(id,makePlace(id,index,name,copy,caption,xyz,color,r));});
@@ -122,7 +122,7 @@ function labelStep():void{
   for(const place of places.values()){
     const p=place.point.clone().project(camera),visible=p.z<1&&p.z>-1&&Math.abs(p.x)<1.15&&Math.abs(p.y)<1.15;
     place.label.classList.toggle('is-visible',entered&&visible);
-    if(visible){place.label.style.left=((p.x*.5+.5)*innerWidth)+'px';place.label.style.top=((-p.y*.5+.5)*innerHeight)+'px';place.label.style.opacity=String(Math.max(.35,1-Math.max(0,p.z)*.55));}
+    if(visible){place.label.style.left=((p.x*.5+.5)*innerWidth+(small?14:26))+'px';place.label.style.top=((-p.y*.5+.5)*innerHeight-(small?14:24))+'px';place.label.style.opacity=String(Math.max(.35,1-Math.max(0,p.z)*.55));}
   }
 }
 function hoverStep():void{
