@@ -173,6 +173,9 @@ planet.add(dust);
 
 let frame = 0;
 let last = 0;
+let yaw = 0, pitch = .08, distance = small ? 13.8 : 12.2;
+let targetYaw = yaw, targetPitch = pitch, targetDistance = distance;
+let dragging = false, lastX = 0, lastY = 0;
 let elapsed = 0;
 let needsRender = true;
 let lastRenderAt = 0;
@@ -181,12 +184,22 @@ const renderCosts: number[] = [];
 (window as Window & { __portfolioRenderSamples?: number[] }).__portfolioRenderSamples = renderSamples;
 (window as Window & { __portfolioRenderCosts?: number[] }).__portfolioRenderCosts = renderCosts;
 
+function updateCamera(dt: number): boolean {
+  const ease = 1 - Math.exp(-dt * 5);
+  yaw += (targetYaw - yaw) * ease; pitch += (targetPitch - pitch) * ease; distance += (targetDistance - distance) * ease;
+  const horizontal = Math.cos(pitch) * distance;
+  camera.position.set(Math.sin(yaw) * horizontal, Math.sin(pitch) * distance, Math.cos(yaw) * horizontal);
+  camera.lookAt(0, 0, 0);
+  return Math.abs(yaw-targetYaw)>.0005 || Math.abs(pitch-targetPitch)>.0005 || Math.abs(distance-targetDistance)>.001;
+}
+
 function tick(now: number): void {
   frame = 0;
   if (document.hidden) return;
   const dt = Math.min(.04, last ? (now - last) / 1000 : .016);
   last = now;
   if (!reduced) elapsed += dt;
+  const cameraMoving = updateCamera(dt);
 
   if (!reduced) {
     body.rotation.y += dt * .035;
@@ -207,7 +220,7 @@ function tick(now: number): void {
     if (renderSamples.length > 180) renderSamples.shift();
     needsRender = false;
   }
-  if (!reduced) frame = requestAnimationFrame(tick);
+  if (!reduced || cameraMoving) frame = requestAnimationFrame(tick);
 }
 
 function resize(): void {
@@ -220,6 +233,33 @@ function resize(): void {
   if (!frame) frame = requestAnimationFrame(tick);
 }
 addEventListener('resize', resize, { passive: true });
+canvas.addEventListener('pointerdown', event => {
+  if (event.button !== 0) return;
+  dragging = true; lastX = event.clientX; lastY = event.clientY;
+  canvas.setPointerCapture(event.pointerId); canvas.style.cursor = 'grabbing';
+});
+canvas.addEventListener('pointermove', event => {
+  if (!dragging) return;
+  const dx = event.clientX - lastX, dy = event.clientY - lastY;
+  lastX = event.clientX; lastY = event.clientY;
+  targetYaw -= dx * .004;
+  targetPitch = THREE.MathUtils.clamp(targetPitch + dy * .003, -.9, .9);
+  if (!frame) frame = requestAnimationFrame(tick);
+});
+function endDrag(event: PointerEvent): void {
+  if (!dragging) return;
+  dragging = false;
+  if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
+  canvas.style.cursor = 'grab';
+}
+canvas.addEventListener('pointerup', endDrag);
+canvas.addEventListener('pointercancel', endDrag);
+canvas.addEventListener('wheel', event => {
+  event.preventDefault();
+  targetDistance = THREE.MathUtils.clamp(targetDistance + event.deltaY * .012, radius * 2.25, 27);
+  if (!frame) frame = requestAnimationFrame(tick);
+}, { passive: false });
+canvas.style.cursor = 'grab';
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) {
     last = 0;
