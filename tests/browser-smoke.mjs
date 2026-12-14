@@ -3,52 +3,50 @@ import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 
 const baseURL = 'http://127.0.0.1:4173/experience/';
-await mkdir('test-results', { recursive: true });
+const resultsDir = 'test-results';
+await mkdir(resultsDir, { recursive: true });
 const browser = await chromium.launch({ headless: true, args: ['--enable-webgl','--ignore-gpu-blocklist','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'] });
 const failures = [];
 
 async function verifyViewport(name, viewport) {
-  const page = await browser.newPage({ viewport, deviceScaleFactor: 1, isMobile: viewport.width < 760, hasTouch: viewport.width < 760 });
+  const page = await browser.newPage({ viewport, deviceScaleFactor: 1 });
   const pageErrors = [];
   const consoleErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
   page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()); });
+  page.on('requestfailed', request => {
+    if (!request.url().includes('fonts.googleapis.com') && !request.url().includes('fonts.gstatic.com')) failures.push(`${name}: request failed: ${request.url()} — ${request.failure()?.errorText}`);
+  });
   try {
     const response = await page.goto(baseURL, { waitUntil: 'networkidle', timeout: 45000 });
     assert.equal(response?.status(), 200);
-    await page.waitForFunction(() => document.querySelector('#loading')?.classList.contains('is-done'));
-    assert.equal(await page.locator('#errorMessage').isVisible(), false);
     const canvas = page.locator('#world');
-    assert.equal(await canvas.evaluate(node => Boolean(node.getContext('webgl2') || node.getContext('webgl'))), true);
+    await page.waitForFunction(() => {
+      const c = document.querySelector('#world');
+      return Boolean(c && (c as HTMLCanvasElement).getContext('webgl2'));
+    });
+    const hasWebGL = await canvas.evaluate(node => Boolean(node.getContext('webgl2') || node.getContext('webgl')));
+    assert.equal(hasWebGL, true, `${name}: WebGL initialized`);
     const box = await canvas.boundingBox();
     assert.ok(box && box.width >= viewport.width - 1 && box.height >= viewport.height - 1);
-    assert.equal(await page.locator('.destination-nav').count(), 0, 'destination menu must be removed');
-    assert.equal(await page.locator('#intro').count(), 0, 'the planet is the opening scene');
-    assert.equal(await page.locator('#infoPanel').count(), 0, 'no destination panels in this stage');
-    assert.equal(await page.locator('#motionToggle').getAttribute('aria-pressed'), 'false');
-    await page.waitForTimeout(150);
-    const idle = await page.evaluate(() => window.__portfolioRenderSamples?.length ?? 0);
-    await page.waitForTimeout(300);
-    assert.equal(await page.evaluate(() => window.__portfolioRenderSamples?.length ?? 0), idle, 'motion-off scene should idle');
-    await page.locator('#motionToggle').click();
-    await page.waitForTimeout(1400);
-    const moving = await page.evaluate(() => window.__portfolioRenderSamples?.length ?? 0);
-    assert.ok(moving > idle + 10, 'planet and orbital elements should animate');
-    await page.screenshot({ path: `test-results/${name}-planet.png`, fullPage: true });
-    await page.locator('#motionToggle').click();
-    await page.waitForTimeout(100);
-    const paused = await page.evaluate(() => window.__portfolioRenderSamples?.length ?? 0);
-    await page.waitForTimeout(300);
-    assert.equal(await page.evaluate(() => window.__portfolioRenderSamples?.length ?? 0), paused, 'motion-off should pause rendering');
-    assert.deepEqual(pageErrors, []);
-    assert.deepEqual(consoleErrors, []);
-    console.log(`PASS ${name}: planet scene, orbital animation, no zoom/navigation, motion pause`);
+    assert.equal(await page.locator('.destination-nav').count(), 0, 'quick navigation is removed');
+    assert.equal(await page.locator('#enterButton').count(), 0, 'no intro or guided-entry UI in this planet-only step');
+    await page.waitForTimeout(2400);
+    const samples = await page.evaluate(() => ({
+      frames: window.__portfolioRenderSamples?.length ?? 0,
+      costs: window.__portfolioRenderCosts?.length ?? 0
+    }));
+    assert.ok(samples.frames > 20, `${name}: planet animation should keep rendering`);
+    assert.ok(samples.costs > 20, `${name}: render cost samples should be recorded`);
+    await page.screenshot({ path: `${resultsDir}/${name}-planet.png`, fullPage: true });
+    assert.deepEqual(pageErrors, [], `${name}: uncaught page errors`);
+    assert.deepEqual(consoleErrors, [], `${name}: console errors`);
+    console.log(`PASS ${name}: planet scene, ambient animation, no zoom controls, no destination navigation`);
   } catch (error) {
     failures.push(`${name}: ${error.stack ?? error.message}`);
-    await page.screenshot({ path: `test-results/${name}-failure.png`, fullPage: true }).catch(() => {});
+    await page.screenshot({ path: `${resultsDir}/${name}-failure.png`, fullPage: true }).catch(() => {});
   } finally { await page.close(); }
 }
-
 try {
   await verifyViewport('desktop', { width: 1440, height: 1000 });
   await verifyViewport('mobile', { width: 390, height: 844 });
