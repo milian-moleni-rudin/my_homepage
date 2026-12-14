@@ -62,7 +62,7 @@ function orbit(radius:number,color:THREE.Color,opacity:number):THREE.Mesh{
 }
 function makeCore():THREE.Group{
   const group=new THREE.Group();
-  const nucleus=new THREE.Mesh(new THREE.SphereGeometry(.55,32,32),new THREE.MeshStandardMaterial({color:'#f1d8f1',emissive:'#b66ec5',emissiveIntensity:1.7,roughness:.24,metalness:.12}));
+  const nucleus=new THREE.Mesh(new THREE.SphereGeometry(.55,32,32),new THREE.MeshLambertMaterial({color:'#f1d8f1',emissive:'#b66ec5',emissiveIntensity:1.35}));
   nucleus.userData.id='core';hitMeshes.push(nucleus);group.add(nucleus);addGlow(group,C.violet,7.5,.9);
   const rings=[{r:2.2,tilt:[.72,.12,.2],c:C.pink,s:.32},{r:2.9,tilt:[-.88,.35,-.5],c:C.blue,s:-.22},{r:3.55,tilt:[.28,-.7,.95],c:C.ice,s:.16}] as const;
   rings.forEach((item,i)=>{
@@ -78,7 +78,7 @@ function makePlace(id:Id,index:string,name:string,copy:string,caption:string,xyz
   const group=new THREE.Group();
   const position:[number,number,number]=small?[xyz[0]*.55,xyz[1]*.55,xyz[2]*.55]:xyz;
   group.position.set(...position);
-  const planet=new THREE.Mesh(new THREE.IcosahedronGeometry(radius,3),new THREE.MeshStandardMaterial({color,roughness:.38,metalness:.24,emissive:color,emissiveIntensity:.18}));
+  const planet=new THREE.Mesh(new THREE.IcosahedronGeometry(radius,3),new THREE.MeshLambertMaterial({color,emissive:color,emissiveIntensity:.14}));
   planet.userData.id=id;hitMeshes.push(planet);group.add(planet);addGlow(group,color,radius*5.2,.72);
   const ring=new THREE.Mesh(new THREE.TorusGeometry(radius*1.65,.018,6,96),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.58,depthWrite:false}));
   ring.rotation.set(.9+radius*.12,.2,-.35);group.add(ring);world.add(group);
