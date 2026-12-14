@@ -38,6 +38,14 @@ async function verifyViewport(name, viewport) {
     }));
     assert.ok(samples.frames > 20, `${name}: planet animation should keep rendering`);
     assert.ok(samples.costs > 20, `${name}: render cost samples should be recorded`);
+    const beforeZoom = await canvas.evaluate(node => node.style.cursor);
+    await page.mouse.move(viewport.width / 2, viewport.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(viewport.width / 2 + 70, viewport.height / 2 + 25, { steps: 4 });
+    await page.mouse.up();
+    await page.mouse.wheel(0, -180);
+    await page.waitForTimeout(500);
+    assert.equal(await canvas.evaluate(node => node.style.cursor), 'grab', `${name}: orbit drag should release cleanly`);
     await page.screenshot({ path: `${resultsDir}/${name}-planet.png`, fullPage: true });
     assert.deepEqual(pageErrors, [], `${name}: uncaught page errors`);
     assert.deepEqual(consoleErrors, [], `${name}: console errors`);
