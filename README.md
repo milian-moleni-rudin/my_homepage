@@ -19,6 +19,6 @@ The new `/experience/` route is an isolated prototype alongside the existing sit
 - Procedural space scene, atomic/orbital core, four destinations, custom camera orbit and zoom, raycast selection, floating information panels, responsive controls and reduced-motion support.
 - Placeholder copy only; final portfolio information will be added after the 3D foundation is approved.
 
-Build with `npm install`, `npm run typecheck` and `npm run build`. Serve the repository root with a static HTTP server and open `/experience/`. Three.js and fonts are loaded from CDNs.
+Build with `npm install`, `npm run typecheck` and `npm run build`. After building, serve the repository root with `python -m http.server 8000` and open `http://localhost:8000/experience/`. Three.js and fonts are loaded from CDNs.
 
 **Release boundary:** the current Worker embeds its own HTML response. Adding these files to GitHub does not publish the route on the live domain. Hosting integration is a separate step and must be tested before release.
