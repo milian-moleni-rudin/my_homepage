@@ -72,16 +72,16 @@ function makeCore():THREE.Group{
   return group;
 }
 function makePlace(id:Id,index:string,name:string,copy:string,caption:string,xyz:[number,number,number],color:THREE.Color,radius:number):Place{
-  const group=new THREE.Group();group.position.set(...xyz);
+  const group=new THREE.Group();\n  const position:[number,number,number]=small?[xyz[0]*.72,xyz[1]*.72,xyz[2]*.72]:xyz;\n  group.position.set(...position);
   const planet=new THREE.Mesh(new THREE.IcosahedronGeometry(radius,4),new THREE.MeshStandardMaterial({color,roughness:.38,metalness:.24,emissive:color,emissiveIntensity:.18}));
   planet.userData.id=id;hitMeshes.push(planet);group.add(planet);addGlow(group,color,radius*5.2,.72);
   const ring=new THREE.Mesh(new THREE.TorusGeometry(radius*1.65,.018,6,96),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.58,depthWrite:false}));
   ring.rotation.set(.9+radius*.12,.2,-.35);group.add(ring);world.add(group);
-  const path=new THREE.Mesh(new THREE.TorusGeometry(Math.hypot(...xyz),.008,4,180),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.13,depthWrite:false}));
+  const path=new THREE.Mesh(new THREE.TorusGeometry(Math.hypot(...position),.008,4,180),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.13,depthWrite:false}));
   path.rotation.set(.12,.3,.08);world.add(path);
   const label=document.querySelector<HTMLElement>(`[data-label="${id}"]`);if(!label)throw new Error('Missing label '+id);
-  moving.push({object:group,speed:.06+radius*.012,phase:xyz[0]*.2});
-  return {id,index,title:name,copy,foot:caption,point:new THREE.Vector3(...xyz),color,group,label};
+  moving.push({object:group,speed:.06+radius*.012,phase:position[0]*.2});
+  return {id,index,title:name,copy,foot:caption,point:new THREE.Vector3(...position),color,group,label};
 }
 function init():void{
   scene=new THREE.Scene();scene.background=new THREE.Color('#070a20');scene.fog=new THREE.FogExp2('#070a20',.012);
