@@ -118,6 +118,7 @@ async function verifyViewport(name, viewport) {
         }
       });
       const cdp = await page.context().newCDPSession(page);
+      await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
       await cdp.send('Input.dispatchTouchEvent', {
         type: 'touchStart',
         touchPoints: [{ x: coreX, y: coreY, id: 1 }],
