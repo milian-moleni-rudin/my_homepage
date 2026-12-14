@@ -20,7 +20,8 @@ const browser = await chromium.launch({
 const failures = [];
 
 async function verifyViewport(name, viewport) {
-  const page = await browser.newPage({ viewport, deviceScaleFactor: 1 });
+  const mobile = viewport.width < 760;
+  const page = await browser.newPage({ viewport, deviceScaleFactor: 1, hasTouch: mobile, isMobile: mobile });
   const pageErrors = [];
   const consoleErrors = [];
 
@@ -55,21 +56,23 @@ async function verifyViewport(name, viewport) {
     const frameSample = await page.evaluate(async () => {
       const intervals = [];
       let previous = 0;
-      for (let frame = 0; frame < 45; frame += 1) {
+      for (let frame = 0; frame < 120; frame += 1) {
         await new Promise(resolve => requestAnimationFrame(now => {
           if (previous) intervals.push(now - previous);
           previous = now;
           resolve();
         }));
       }
-      const sorted = [...intervals].sort((a, b) => a - b);
-      const average = intervals.reduce((sum, value) => sum + value, 0) / intervals.length;
+      const steadyFrames = intervals.slice(-45);
+      const sorted = [...steadyFrames].sort((a, b) => a - b);
+      const average = steadyFrames.reduce((sum, value) => sum + value, 0) / steadyFrames.length;
       return {
         averageFps: Math.round(1000 / average),
         p95FrameMs: Math.round(sorted[Math.floor(sorted.length * 0.95)] * 10) / 10,
+        renderScale: document.querySelector('canvas')?.dataset.renderScale,
       };
     });
-    console.log(`PERF ${name}: ${frameSample.averageFps} average FPS; p95 frame ${frameSample.p95FrameMs} ms`);
+    console.log(`PERF ${name}: ${frameSample.averageFps} steady FPS; p95 frame ${frameSample.p95FrameMs} ms; render scale ${frameSample.renderScale}`);
 
     await page.waitForTimeout(500);
     await page.screenshot({ path: `${resultsDir}/${name}-initial.png`, fullPage: true });
@@ -89,10 +92,10 @@ async function verifyViewport(name, viewport) {
     );
     assert.equal(visibleDestinations, 5, `${name}: all five destinations should remain in the navigable camera view`);
 
-    await page.mouse.click(
-      coreLabel.left - (viewport.width < 760 ? 14 : 26),
-      coreLabel.top + (viewport.width < 760 ? 14 : 24),
-    );
+    const coreX = coreLabel.left - (mobile ? 14 : 26);
+    const coreY = coreLabel.top + (mobile ? 14 : 24);
+    if (mobile) await page.touchscreen.tap(coreX, coreY);
+    else await page.mouse.click(coreX, coreY);
     assert.equal(await page.locator('#infoPanel').getAttribute('aria-hidden'), 'false',
       `${name}: clicking the 3D core should open its panel`);
 
