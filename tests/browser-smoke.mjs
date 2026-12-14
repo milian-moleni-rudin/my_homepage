@@ -40,15 +40,15 @@ async function verifyViewport(name, viewport) {
     const response = await page.goto(baseURL, { waitUntil: 'networkidle', timeout: 45000 });
     assert.equal(response?.status(), 200, `${name}: route should return HTTP 200`);
 
-    await page.waitForFunction(() => {
-      const canvas = document.querySelector('canvas');
-      return canvas && (canvas.getContext('webgl2') || canvas.getContext('webgl'));
-    }, null, { timeout: 20000 });
     await page.waitForFunction(() => document.querySelector('#loading')?.classList.contains('is-done'));
     assert.equal(await page.locator('#errorMessage').isVisible(), false,
       `${name}: startup fallback must remain hidden`);
 
     const canvas = page.locator('#world');
+    const hasWebGL = await canvas.evaluate(node => Boolean(
+      node.getContext('webgl2') || node.getContext('webgl'),
+    ));
+    assert.equal(hasWebGL, true, `${name}: Three.js should have initialized a WebGL context`);
     const canvasBox = await canvas.boundingBox();
     assert.ok(canvasBox && canvasBox.width >= viewport.width - 1 && canvasBox.height >= viewport.height - 1,
       `${name}: WebGL canvas should fill viewport`);
