@@ -5,6 +5,15 @@
   <meta name="theme-color" content="#070a20"><meta name="description" content="En interaktiv 3D-portfolio av Milian Moléni Rudin.">
   <title>Milian Moléni Rudin — The Experience</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="./styles.css">
+  <script>
+    window.addEventListener('error', (event) => {
+      if (event.target instanceof HTMLScriptElement && event.target.type === 'module') {
+        document.getElementById('loading')?.classList.add('is-done');
+        const message = document.getElementById('errorMessage');
+        if (message) message.hidden = false;
+      }
+    }, true);
+  </script>
   <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js" } }</script>
   <script type="module" src="./src/main.js"></script>
 </head>
