@@ -74,6 +74,8 @@ async function verifyViewport(name, viewport) {
     console.log(`PERF ${name}: ${frameSample.averageFps} steady FPS; p95 frame ${frameSample.p95FrameMs} ms`);
 
     await page.waitForTimeout(500);
+    const labelsBeforeEntry = await page.locator('.world-label.is-visible').count();
+    assert.equal(labelsBeforeEntry, 0, `${name}: destination labels must stay hidden behind the introduction`);
     await page.screenshot({ path: `${resultsDir}/${name}-initial.png`, fullPage: true });
 
     await page.locator('#enterButton').click();
