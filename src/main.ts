@@ -74,7 +74,7 @@ function makeCore():THREE.Group{
 }
 function makePlace(id:Id,index:string,name:string,copy:string,caption:string,xyz:[number,number,number],color:THREE.Color,radius:number):Place{
   const group=new THREE.Group();
-  const position:[number,number,number]=small?[xyz[0]*.72,xyz[1]*.72,xyz[2]*.72]:xyz;
+  const position:[number,number,number]=small?[xyz[0]*.55,xyz[1]*.55,xyz[2]*.55]:xyz;
   group.position.set(...position);
   const planet=new THREE.Mesh(new THREE.IcosahedronGeometry(radius,4),new THREE.MeshStandardMaterial({color,roughness:.38,metalness:.24,emissive:color,emissiveIntensity:.18}));
   planet.userData.id=id;hitMeshes.push(planet);group.add(planet);addGlow(group,color,radius*5.2,.72);
@@ -108,7 +108,7 @@ function init():void{
   ray=new THREE.Raycaster();
 }
 function select(place:Place,show=true):void{
-  active=place.id;pointerDirty=true;targetFocus.copy(place.point);targetDistance=place.id==='core'?(small?13:11.5):(small?10.5:9.2);
+  active=place.id;pointerDirty=true;targetFocus.copy(place.point);targetDistance=place.id==='core'?(small?18:11.5):(small?10.5:9.2);
   targetYaw=place.id==='core'?.18:Math.atan2(place.point.x,place.point.z)*.16;
   targetPitch=place.id==='core'?.12:THREE.MathUtils.clamp(place.point.y*.025,-.18,.25);
   nav.forEach(button=>button.classList.toggle('active',button.dataset.destination===place.id));
