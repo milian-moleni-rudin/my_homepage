@@ -69,10 +69,9 @@ async function verifyViewport(name, viewport) {
       return {
         averageFps: Math.round(1000 / average),
         p95FrameMs: Math.round(sorted[Math.floor(sorted.length * 0.95)] * 10) / 10,
-        renderScale: document.querySelector('canvas')?.dataset.renderScale,
       };
     });
-    console.log(`PERF ${name}: ${frameSample.averageFps} steady FPS; p95 frame ${frameSample.p95FrameMs} ms; render scale ${frameSample.renderScale}`);
+    console.log(`PERF ${name}: ${frameSample.averageFps} steady FPS; p95 frame ${frameSample.p95FrameMs} ms`);
 
     await page.waitForTimeout(500);
     await page.screenshot({ path: `${resultsDir}/${name}-initial.png`, fullPage: true });
