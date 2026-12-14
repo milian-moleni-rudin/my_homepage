@@ -73,6 +73,7 @@ async function verifyViewport(name, viewport) {
       assert.ok(frameSample.renderedFrames > 10, 'desktop: scene should produce render samples');
 
       await page.locator('#motionToggle').click();
+      await page.waitForTimeout(100);
       const pausedCount = await page.evaluate(() => window.__portfolioRenderSamples?.length ?? 0);
       await page.waitForTimeout(300);
       const pausedCountAfter = await page.evaluate(() => window.__portfolioRenderSamples?.length ?? 0);
