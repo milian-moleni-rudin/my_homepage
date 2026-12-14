@@ -99,8 +99,24 @@ async function verifyViewport(name, viewport) {
       await page.mouse.move(coreX, coreY);
       await page.waitForFunction(() => document.querySelector('#world')?.style.cursor === 'pointer');
     }
-    if (mobile) await page.touchscreen.tap(coreX, coreY);
-    else await page.mouse.click(coreX, coreY);
+    if (mobile) {
+      await page.evaluate(() => {
+        const canvas = document.querySelector('#world');
+        window.__portfolioPointerEvents = [];
+        for (const type of ['pointerdown', 'pointerup', 'pointercancel']) {
+          canvas?.addEventListener(type, event => window.__portfolioPointerEvents.push({
+            type, pointerType: event.pointerType, button: event.button,
+            x: event.clientX, y: event.clientY,
+          }));
+        }
+      });
+      await page.touchscreen.tap(coreX, coreY);
+      const pointerEvents = await page.evaluate(() => window.__portfolioPointerEvents);
+      assert.ok(pointerEvents.some(event => event.type === 'pointerdown' && event.pointerType === 'touch'),
+        `mobile: touch should reach the WebGL canvas; events: ${JSON.stringify(pointerEvents)}`);
+      assert.ok(pointerEvents.some(event => event.type === 'pointerup' && event.pointerType === 'touch'),
+        `mobile: touch should complete on the WebGL canvas; events: ${JSON.stringify(pointerEvents)}`);
+    } else await page.mouse.click(coreX, coreY);
     assert.equal(await page.locator('#infoPanel').getAttribute('aria-hidden'), 'false',
       `${name}: clicking the 3D core should open its panel`);
 
