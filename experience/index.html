@@ -4,37 +4,35 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#070a20">
-  <meta name="description" content="En interaktiv planet i ett personligt universum.">
+  <meta name="description" content="En interaktiv planet i ett personligt universum av Milian Moléni Rudin.">
   <title>Milian Moléni Rudin — The Experience</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="./styles.css">
-  <script>
-    window.addEventListener('error', (event) => {
-      if (event.target instanceof HTMLScriptElement && event.target.type === 'module') {
-        document.getElementById('loading')?.classList.add('is-done');
-        const message = document.getElementById('errorMessage');
-        if (message) message.hidden = false;
-      }
-    }, true);
-  </script>
   <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js" } }</script>
   <script type="module" src="./src/main.js"></script>
 </head>
 <body>
-  <main class="experience" id="experience">
-    <canvas class="world" id="world" aria-label="En planet med roterande yta och omloppsbanor i rymden."></canvas>
+  <main class="experience" aria-label="En planet i ett interaktivt rymdlandskap">
+    <canvas class="world" id="world" aria-label="En planet med roterande atmosfär, omloppsbanor och en måne."></canvas>
     <div class="vignette" aria-hidden="true"></div>
-    <header class="topbar">
-      <a class="wordmark" href="./" aria-label="Milian Moléni Rudin"><span>MMR</span><i></i><small>PERSONAL UNIVERSE</small></a>
-      <div class="topbar-right">
-        <span class="system-status"><i></i> SYSTEM ONLINE</span>
-        <button class="motion-toggle" id="motionToggle" type="button" aria-pressed="false">MOTION <span>OFF</span></button>
-      </div>
-    </header>
-    <div class="planet-caption" aria-hidden="true"><span>01 / ORIGIN</span><i></i><span>AN UNFINISHED UNIVERSE</span></div>
-    <div class="bottom-meta" aria-hidden="true"><span>PLANETARY SYSTEM <b>·</b> 001</span><span class="coordinates">MILKY WAY / LOCAL GROUP</span></div>
-    <div class="loading" id="loading"><div class="loading-mark">MMR</div><div class="loading-track"><i></i></div><p>INITIALIZING WORLD</p></div>
+    <div class="loading" id="loading" aria-hidden="true"><div class="loading-mark">MMR</div><div class="loading-track"><i></i></div><p>INITIALIZING WORLD</p></div>
     <div class="error-message" id="errorMessage" hidden>3D-motorn kunde inte starta. Kontrollera anslutningen och ladda om sidan.</div>
   </main>
+  <script>
+    const canvas = document.getElementById('world');
+    const loading = document.getElementById('loading');
+    const error = document.getElementById('errorMessage');
+    const observer = new MutationObserver(() => {
+      if (canvas && canvas.getContext('webgl2')) loading.classList.add('is-done');
+    });
+    observer.observe(canvas, { attributes: true, attributeFilter: ['width', 'height'] });
+    setTimeout(() => loading.classList.add('is-done'), 1800);
+    window.addEventListener('error', event => {
+      if (event.target instanceof HTMLScriptElement && event.target.type === 'module') {
+        loading.classList.add('is-done');
+        error.hidden = false;
+      }
+    }, true);
+  </script>
 </body>
 </html>
