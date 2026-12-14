@@ -16,8 +16,8 @@ The new `/experience/` route is an isolated prototype alongside the existing sit
 - Semantic HTML and hand-written CSS.
 - TypeScript compiled directly with `tsc`; no bundler or framework.
 - Three.js for the 3D scene, loaded as a browser ES module through an import map.
-- First staged scene: one central planet in the existing procedural space environment, with a rotating surface, atmospheric rim, orbital traces, one orbiting moon and subtle orbital dust. No destination menu, no zoom, no ship and no extra destination planets.
-- The planet and its surrounding orbital elements animate continuously; reduced-motion preferences receive a static scene. Desktop and mobile use capped pixel ratios.
+- First staged scene: one central planet in the existing procedural space environment, with a rotating surface, atmospheric rim, orbital traces, one orbiting moon and subtle orbital dust. No destination menu, no ship and no extra destination planets. The original free camera orbit and scroll-to-zoom controls remain active.
+- The planet and its surrounding orbital elements animate continuously; the camera remains freely orbitable by dragging and zoomable by scrolling or touch gestures. Reduced-motion preferences receive a static scene apart from user-controlled camera movement. Desktop and mobile use capped pixel ratios.
 - Browser CI validates the planet scene on desktop and mobile, including WebGL initialization, continuous ambient animation, and the absence of the old quick-navigation and intro controls.
 - Placeholder copy only; final portfolio information will be added after the 3D foundation is approved.
 
