@@ -115,8 +115,13 @@ async function verifyViewport(name, viewport) {
       assert.equal(await page.locator('#infoPanel').getAttribute('aria-hidden'), 'false',
         `desktop: clicking the 3D core should open its panel`);
     } else {
-      // Mobile touch-raycast validation is intentionally deferred while desktop is the primary target.
-      // Keep mobile layout, startup, projected labels and navigation smoke coverage.
+      await page.touchscreen.tap(coreX, coreY);
+      await page.waitForFunction(() => document.querySelector('#infoPanel')?.getAttribute('aria-hidden') === 'false',
+        { timeout: 5000 });
+      assert.equal(await page.locator('#panelTitle').textContent(), 'The Origin',
+        'mobile: tapping the 3D core should open its information panel');
+      await page.locator('#panelClose').click();
+      await page.waitForTimeout(300);
       await page.screenshot({ path: `${resultsDir}/mobile-world.png`, fullPage: true });
     }
 
