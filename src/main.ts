@@ -74,7 +74,8 @@ function makeCore():THREE.Group{
 }
 function makePlace(id:Id,index:string,name:string,copy:string,caption:string,xyz:[number,number,number],color:THREE.Color,radius:number):Place{
   const group=new THREE.Group();
-  const position:[number,number,number]=small?[xyz[0]*.72,xyz[1]*.72,xyz[2]*.72]:xyz;\n  group.position.set(...position);
+  const position:[number,number,number]=small?[xyz[0]*.72,xyz[1]*.72,xyz[2]*.72]:xyz;
+  group.position.set(...position);
   const planet=new THREE.Mesh(new THREE.IcosahedronGeometry(radius,4),new THREE.MeshStandardMaterial({color,roughness:.38,metalness:.24,emissive:color,emissiveIntensity:.18}));
   planet.userData.id=id;hitMeshes.push(planet);group.add(planet);addGlow(group,color,radius*5.2,.72);
   const ring=new THREE.Mesh(new THREE.TorusGeometry(radius*1.65,.018,6,96),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.58,depthWrite:false}));
