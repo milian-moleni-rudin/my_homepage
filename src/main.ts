@@ -24,6 +24,9 @@ let needsRender=true;
 const places=new Map<Id,Place>(),hitMeshes:THREE.Mesh[]=[],moving:Array<{object:THREE.Object3D;speed:number;phase:number;radius?:number}>=[];
 const world=new THREE.Group();
 const projectedLabel=new THREE.Vector3();
+const renderSamples:number[]=[];
+let lastRenderAt=0;
+(window as Window & {__portfolioRenderSamples?:number[]}).__portfolioRenderSamples=renderSamples;
 
 function glowTexture():THREE.CanvasTexture{
   const c=document.createElement('canvas');c.width=c.height=128;
@@ -57,6 +60,17 @@ function nebula():void{
     const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:glow,color,transparent:true,opacity,depthWrite:false,blending:THREE.AdditiveBlending}));
     sprite.position.set(x,y,z);sprite.scale.set(w,h,1);scene.add(sprite);
   }
+}
+function addHiddenConstellation():void{
+  // A tiny three-star motif, deliberately tucked away as a quiet portfolio easter egg.
+  const points=[new THREE.Vector3(8.7,6.1,-4.8),new THREE.Vector3(9.25,6.55,-4.9),new THREE.Vector3(9.85,6.2,-5.05)];
+  const geometry=new THREE.BufferGeometry().setFromPoints(points);
+  const line=new THREE.Line(geometry,new THREE.LineBasicMaterial({color:C.violet,transparent:true,opacity:.32}));
+  scene.add(line);
+  points.forEach((point,index)=>{
+    const star=new THREE.Mesh(new THREE.SphereGeometry(index===1?.075:.05,10,10),new THREE.MeshBasicMaterial({color:index===1?C.pink:C.ice}));
+    star.position.copy(point);scene.add(star);addGlow(star,index===1?C.pink:C.ice,.32,.38);
+  });
 }
 function orbit(radius:number,color:THREE.Color,opacity:number):THREE.Mesh{
   const mesh=new THREE.Mesh(new THREE.TorusGeometry(radius,.012,5,96),new THREE.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false}));
@@ -96,7 +110,7 @@ function init():void{
   renderer=new THREE.WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:'high-performance'});
   renderer.setPixelRatio(Math.min(devicePixelRatio||1,small?1:lowPower?.9:1.1));renderer.setSize(innerWidth,innerHeight,false);
   renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;renderer.info.autoReset=true;
-  scene.add(world,stars(),new THREE.HemisphereLight('#b7c3ff','#080b22',.85));nebula();
+  scene.add(world,stars(),new THREE.HemisphereLight('#b7c3ff','#080b22',.85));nebula();addHiddenConstellation();
   const key=new THREE.DirectionalLight('#e2d4ff',2.1);key.position.set(-4,7,9);scene.add(key);
   const core=makeCore(),coreLabel=document.querySelector<HTMLElement>('[data-label="core"]');if(!coreLabel)throw new Error('Missing core label');
   world.add(core);places.set('core',{id:'core',index:'00',title:'The Origin',copy:'En plats att börja från. Här samlas riktningen, nyfikenheten och idéerna som formar resten av världen.',foot:'THE BEGINNING',point:new THREE.Vector3(),color:C.pink,group:core,label:coreLabel});
@@ -143,7 +157,15 @@ function tick(now:number):void{
   if(animateMotion){for(const item of moving){if(item.radius!==undefined){const a=time*item.speed+item.phase;item.object.position.set(Math.cos(a)*item.radius,Math.sin(a*.72)*item.radius*.12,Math.sin(a)*item.radius);}else item.object.rotation.y+=dt*item.speed;}}
   const cameraMoving=cameraStep(dt),pointerChanged=pointerDirty;
   if(entered&&!dragging&&pointerDirty)hoverStep();else pointerDirty=false;
-  if(animateMotion||cameraMoving||pointerChanged||needsRender){labelStep();renderer.render(scene,camera);needsRender=false;}
+  if(animateMotion||cameraMoving||pointerChanged||needsRender){
+    labelStep();
+    const renderAt=performance.now();
+    renderer.render(scene,camera);
+    if(lastRenderAt)renderSamples.push(renderAt-lastRenderAt);
+    lastRenderAt=renderAt;
+    if(renderSamples.length>180)renderSamples.shift();
+    needsRender=false;
+  }
 }
 function pointerMove(e:PointerEvent):void{
   pointer.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);pointerDirty=true;
