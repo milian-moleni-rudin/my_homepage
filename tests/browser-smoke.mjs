@@ -71,15 +71,6 @@ async function verifyViewport(name, viewport) {
       });
       console.log(`PERF ${name}: ${frameSample.averageFps} observed scene FPS (software-rendered CI); median render CPU ${frameSample.medianRenderCostMs} ms, p95 ${frameSample.p95RenderCostMs} ms; ${frameSample.renderedFrames} samples`);
       assert.ok(frameSample.renderedFrames > 10, 'desktop: scene should produce render samples');
-        const samples = window.__portfolioRenderSamples ?? [];
-        const sorted = [...samples].sort((a, b) => a - b);
-        const average = samples.reduce((sum, value) => sum + value, 0) / Math.max(1, samples.length);
-        return {
-          renderedFrames: samples.length,
-          averageFps: Math.round(1000 / average),
-          p95FrameMs: Math.round((sorted[Math.floor(sorted.length * .95)] ?? 0) * 10) / 10,
-        };
-      });
 
       await page.locator('#motionToggle').click();
       const pausedCount = await page.evaluate(() => window.__portfolioRenderSamples?.length ?? 0);
