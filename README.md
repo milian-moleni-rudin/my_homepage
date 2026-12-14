@@ -4,7 +4,21 @@ Personal portfolio website.
 
 - `index.html`: canonical website source (HTML, CSS, JavaScript).
 - `worker.js`: Cloudflare Workers entrypoint serving the site.
-- Separate animated views, floating navigation, abstract CSS-generated 3D-inspired visual.
-- Swedish/English language switch, expandable skill cards, responsive layout and reduced-motion support.
+- Separate animated views, floating navigation, responsive layout and reduced-motion support.
+- Swedish/English language switch and expandable skill cards.
 
 Hosted on Cloudflare Workers at the `workers.dev` subdomain.
+
+## 3D experience foundation
+
+The new `/experience/` route is an isolated prototype alongside the existing site. It does not replace the current portfolio or alter the Cloudflare Worker.
+
+- Semantic HTML and hand-written CSS.
+- TypeScript compiled directly with `tsc`; no bundler or framework.
+- Three.js for the 3D scene, loaded as a browser ES module through an import map.
+- Procedural space scene, atomic/orbital core, four destinations, custom camera orbit and zoom, raycast selection, floating information panels, responsive controls and reduced-motion support.
+- Placeholder copy only; final portfolio information will be added after the 3D foundation is approved.
+
+Build with `npm install`, `npm run typecheck` and `npm run build`. Serve the repository root with a static HTTP server and open `/experience/`. Three.js and fonts are loaded from CDNs.
+
+**Release boundary:** the current Worker embeds its own HTML response. Adding these files to GitHub does not publish the route on the live domain. Hosting integration is a separate step and must be tested before release.
