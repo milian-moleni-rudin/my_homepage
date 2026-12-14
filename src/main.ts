@@ -13,7 +13,9 @@ const nav=[...document.querySelectorAll<HTMLButtonElement>('[data-destination]')
 const motionButton=el<HTMLButtonElement>('motionToggle'), enterButton=el<HTMLButtonElement>('enterButton');
 const closeButton=el<HTMLButtonElement>('panelClose');
 const small=matchMedia('(max-width:760px)').matches, reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const lowPower=(navigator.hardwareConcurrency||4)<=4 || (navigator as Navigator & {deviceMemory?:number}).deviceMemory!==undefined && ((navigator as Navigator & {deviceMemory?:number}).deviceMemory||4)<=4;
+const deviceMemory=(navigator as Navigator & {deviceMemory?:number}).deviceMemory;
+const lowPower=(navigator.hardwareConcurrency||4)<=4 || (deviceMemory!==undefined&&deviceMemory<=4);
+const pixelRatioCap=small?(lowPower?.8:.95):(lowPower?.9:1.25);
 const C={paper:new THREE.Color('#e8e7e2'),pink:new THREE.Color('#d7a3d8'),violet:new THREE.Color('#9a8af0'),blue:new THREE.Color('#7186ff'),ice:new THREE.Color('#9bd8ed')};
 let scene:THREE.Scene, camera:THREE.PerspectiveCamera, renderer:THREE.WebGLRenderer, ray:THREE.Raycaster;
 let yaw=.18,pitch=.12,distance=small?18:16,targetYaw=yaw,targetPitch=pitch,targetDistance=distance;
@@ -109,7 +111,7 @@ function init():void{
   scene=new THREE.Scene();scene.background=new THREE.Color('#070a20');scene.fog=new THREE.FogExp2('#070a20',.012);
   camera=new THREE.PerspectiveCamera(small?49:42,innerWidth/innerHeight,.1,180);camera.position.set(0,1.3,distance);
   renderer=new THREE.WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:'high-performance'});
-  renderer.setPixelRatio(Math.min(devicePixelRatio||1,small?1:lowPower?.8:1));renderer.setSize(innerWidth,innerHeight,false);
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,pixelRatioCap));renderer.setSize(innerWidth,innerHeight,false);
   renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;renderer.info.autoReset=true;
   scene.add(world,stars(),new THREE.HemisphereLight('#b7c3ff','#080b22',.85));nebula();addHiddenConstellation();
   const key=new THREE.DirectionalLight('#e2d4ff',2.1);key.position.set(-4,7,9);scene.add(key);
@@ -191,7 +193,7 @@ function bind():void{
   canvas.addEventListener('wheel',e=>{e.preventDefault();targetDistance=THREE.MathUtils.clamp(targetDistance+e.deltaY*.008,6.5,27);requestTick();},{passive:false});
   motionButton.addEventListener('click',()=>{animateMotion=!animateMotion;needsRender=true;requestTick();motionButton.setAttribute('aria-pressed',String(animateMotion));const span=motionButton.querySelector('span');if(span)span.textContent=animateMotion?'ON':'OFF';});
   addEventListener('keydown',e=>{if(e.key==='Escape')closePanel();if(e.key==='Enter'&&!entered)enter();if(entered&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();const ids:Array<Id>=['core','science','projects','experience','contact'];navIndex=(navIndex+(e.key==='ArrowRight'?1:-1)+ids.length)%ids.length;const next=places.get(ids[navIndex]!);if(next)select(next);}if(e.key==='Home'){const core=places.get('core');if(core)select(core);}});
-  addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<760?49:42;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio||1,innerWidth<760?1:lowPower?.9:1.1));renderer.setSize(innerWidth,innerHeight,false);needsRender=true;requestTick();},{passive:true});
+  addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<760?49:42;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio||1,innerWidth<760?(lowPower?.8:.95):(lowPower?.9:1.25)));renderer.setSize(innerWidth,innerHeight,false);needsRender=true;requestTick();},{passive:true});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){last=0;needsRender=true;requestTick();}});
 }
 function start():void{
