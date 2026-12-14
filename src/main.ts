@@ -18,8 +18,7 @@ let scene:THREE.Scene, camera:THREE.PerspectiveCamera, renderer:THREE.WebGLRende
 let yaw=.18,pitch=.12,distance=small?18:16,targetYaw=yaw,targetPitch=pitch,targetDistance=distance;
 let focus=new THREE.Vector3(-2.4,0,0),targetFocus=focus.clone(),entered=false,dragging=false,dragTravel=0,animateMotion=!reduce,last=0,time=0,frame=0;
 let pointer=new THREE.Vector2(),hovered:Place|null=null,active:Id='core',pointerDirty=true;
-let renderScale=1,slowFrameCount=0,fastFrameCount=0;
-const maxPixelRatio=()=>Math.min(devicePixelRatio||1,small?1:1.25);
+let needsRender=true;
 const places=new Map<Id,Place>(),hitMeshes:THREE.Mesh[]=[],moving:Array<{object:THREE.Object3D;speed:number;phase:number;radius?:number}>=[];
 const world=new THREE.Group();
 const projectedLabel=new THREE.Vector3();
@@ -89,16 +88,11 @@ function makePlace(id:Id,index:string,name:string,copy:string,caption:string,xyz
   moving.push({object:group,speed:.06+radius*.012,phase:position[0]*.2});
   return {id,index,title:name,copy,foot:caption,point:new THREE.Vector3(...position),color,group,label};
 }
-function applyRenderScale():void{
-  renderer.setPixelRatio(maxPixelRatio()*renderScale);
-  renderer.setSize(innerWidth,innerHeight,false);
-  canvas.dataset.renderScale=renderScale.toFixed(2);
-}
 function init():void{
   scene=new THREE.Scene();scene.background=new THREE.Color('#070a20');scene.fog=new THREE.FogExp2('#070a20',.012);
   camera=new THREE.PerspectiveCamera(small?49:42,innerWidth/innerHeight,.1,180);camera.position.set(0,1.3,distance);
   renderer=new THREE.WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:'high-performance'});
-  applyRenderScale();
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,small?1:1.25));renderer.setSize(innerWidth,innerHeight,false);
   renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
   scene.add(world,stars(),new THREE.HemisphereLight('#b7c3ff','#080b22',.85));nebula();
   const key=new THREE.DirectionalLight('#e2d4ff',2.1);key.position.set(-4,7,9);scene.add(key);
@@ -122,10 +116,11 @@ function select(place:Place,show=true):void{
 }
 function closePanel():void{panel.classList.remove('is-open');panel.setAttribute('aria-hidden','true');}
 function enter():void{if(entered)return;entered=true;intro.classList.add('is-hidden');const core=places.get('core');if(core)select(core,false);}
-function cameraStep(dt:number):void{
+function cameraStep(dt:number):boolean{
   const ease=reduce?1:1-Math.exp(-dt*4.5);yaw+=(targetYaw-yaw)*ease;pitch+=(targetPitch-pitch)*ease;distance+=(targetDistance-distance)*ease;focus.lerp(targetFocus,ease);
   const horizontal=Math.cos(pitch)*distance;
   camera.position.set(focus.x+Math.sin(yaw)*horizontal,focus.y+Math.sin(pitch)*distance,focus.z+Math.cos(yaw)*horizontal);camera.lookAt(focus);
+  return Math.abs(yaw-targetYaw)>.0005||Math.abs(pitch-targetPitch)>.0005||Math.abs(distance-targetDistance)>.001||focus.distanceToSquared(targetFocus)>.0001;
 }
 function labelStep():void{
   for(const place of places.values()){
@@ -141,13 +136,12 @@ function hoverStep():void{
 }
 function tick(now:number):void{
   frame=requestAnimationFrame(tick);if(document.hidden)return;
-  const rawDt=last?(now-last)/1000:0;const dt=Math.min(.04,rawDt||.016);last=now;
-  if(rawDt>.034){slowFrameCount++;fastFrameCount=0;}else if(rawDt>0&&rawDt<.023){fastFrameCount++;slowFrameCount=0;}else{slowFrameCount=Math.max(0,slowFrameCount-1);fastFrameCount=0;}
-  if(slowFrameCount>=30&&renderScale>.65){renderScale=Math.max(.65,renderScale-.15);applyRenderScale();slowFrameCount=0;}
-  else if(fastFrameCount>=300&&renderScale<1){renderScale=Math.min(1,renderScale+.1);applyRenderScale();fastFrameCount=0;}
+  const dt=Math.min(.04,last?(now-last)/1000:.016);last=now;
   if(animateMotion)time+=dt;
   if(animateMotion){for(const item of moving){if(item.radius!==undefined){const a=time*item.speed+item.phase;item.object.position.set(Math.cos(a)*item.radius,Math.sin(a*.72)*item.radius*.12,Math.sin(a)*item.radius);}else item.object.rotation.y+=dt*item.speed;}}
-  cameraStep(dt);if(entered&&!dragging&&pointerDirty)hoverStep();labelStep();renderer.render(scene,camera);
+  const cameraMoving=cameraStep(dt),pointerChanged=pointerDirty;
+  if(entered&&!dragging&&pointerDirty)hoverStep();else pointerDirty=false;
+  if(animateMotion||cameraMoving||pointerChanged||needsRender){labelStep();renderer.render(scene,camera);needsRender=false;}
 }
 function pointerMove(e:PointerEvent):void{
   pointer.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);
@@ -164,10 +158,10 @@ function bind():void{
   canvas.addEventListener('pointercancel',()=>{dragging=false;pointerDirty=true;});
   canvas.addEventListener('pointerleave',()=>{if(!dragging){hovered=null;canvas.style.cursor='grab';pointerDirty=true;}});
   canvas.addEventListener('wheel',e=>{e.preventDefault();targetDistance=THREE.MathUtils.clamp(targetDistance+e.deltaY*.008,6.5,27);},{passive:false});
-  motionButton.addEventListener('click',()=>{animateMotion=!animateMotion;motionButton.setAttribute('aria-pressed',String(animateMotion));const span=motionButton.querySelector('span');if(span)span.textContent=animateMotion?'ON':'OFF';});
+  motionButton.addEventListener('click',()=>{animateMotion=!animateMotion;needsRender=true;motionButton.setAttribute('aria-pressed',String(animateMotion));const span=motionButton.querySelector('span');if(span)span.textContent=animateMotion?'ON':'OFF';});
   addEventListener('keydown',e=>{if(e.key==='Escape')closePanel();if(e.key==='Enter'&&!entered)enter();});
-  addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<760?49:42;camera.updateProjectionMatrix();applyRenderScale();},{passive:true});
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)last=0;});
+  addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<760?49:42;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio||1,innerWidth<760?1:1.25));renderer.setSize(innerWidth,innerHeight,false);needsRender=true;},{passive:true});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){last=0;needsRender=true;}});
 }
 function start():void{
   try{init();bind();motionButton.setAttribute('aria-pressed',String(animateMotion));const span=motionButton.querySelector('span');if(span)span.textContent=animateMotion?'ON':'OFF';loading.classList.add('is-done');frame=requestAnimationFrame(tick);addEventListener('pagehide',()=>{cancelAnimationFrame(frame);renderer.dispose();},{once:true});}
