@@ -64,7 +64,7 @@ function makeCore():THREE.Group{
   nucleus.userData.id='core';hitMeshes.push(nucleus);group.add(nucleus);addGlow(group,C.violet,7.5,.9);
   const rings=[{r:2.2,tilt:[.72,.12,.2],c:C.pink,s:.32},{r:2.9,tilt:[-.88,.35,-.5],c:C.blue,s:-.22},{r:3.55,tilt:[.28,-.7,.95],c:C.ice,s:.16}] as const;
   rings.forEach((item,i)=>{
-    const orbitGroup=new THREE.Group();orbitGroup.rotation.set(...item.tilt);orbitGroup.add(orbit(item.r,item.c,.48));
+    const orbitGroup=new THREE.Group();orbitGroup.rotation.set(item.tilt[0],item.tilt[1],item.tilt[2]);orbitGroup.add(orbit(item.r,item.c,.48));
     const electron=new THREE.Mesh(new THREE.SphereGeometry(i===0?.105:.085,20,20),new THREE.MeshBasicMaterial({color:item.c}));
     addGlow(electron,item.c,.9,.8);orbitGroup.add(electron);group.add(orbitGroup);
     moving.push({object:electron,speed:item.s,phase:i*2.1,radius:item.r});
