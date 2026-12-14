@@ -54,25 +54,27 @@ async function verifyViewport(name, viewport) {
     assert.ok(canvasBox && canvasBox.width >= viewport.width - 1 && canvasBox.height >= viewport.height - 1,
       `${name}: WebGL canvas should fill viewport`);
 
-    const frameSample = await page.evaluate(async () => {
-      const intervals = [];
-      let previous = 0;
-      for (let frame = 0; frame < 120; frame += 1) {
-        await new Promise(resolve => requestAnimationFrame(now => {
-          if (previous) intervals.push(now - previous);
-          previous = now;
-          resolve();
-        }));
-      }
-      const steadyFrames = intervals.slice(-45);
-      const sorted = [...steadyFrames].sort((a, b) => a - b);
-      const average = steadyFrames.reduce((sum, value) => sum + value, 0) / steadyFrames.length;
-      return {
-        averageFps: Math.round(1000 / average),
-        p95FrameMs: Math.round(sorted[Math.floor(sorted.length * 0.95)] * 10) / 10,
-      };
-    });
-    console.log(`PERF ${name}: ${frameSample.averageFps} steady FPS; p95 frame ${frameSample.p95FrameMs} ms`);
+    if (!mobile) {
+      await page.locator('#motionToggle').click();
+      await page.waitForTimeout(2200);
+      const frameSample = await page.evaluate(() => {
+        const samples = window.__portfolioRenderSamples ?? [];
+        const sorted = [...samples].sort((a, b) => a - b);
+        const average = samples.reduce((sum, value) => sum + value, 0) / Math.max(1, samples.length);
+        return {
+          renderedFrames: samples.length,
+          averageFps: Math.round(1000 / average),
+          p95FrameMs: Math.round((sorted[Math.floor(sorted.length * .95)] ?? 0) * 10) / 10,
+        };
+      });
+      console.log(`PERF ${name}: ${frameSample.averageFps} actual scene FPS; p95 render interval ${frameSample.p95FrameMs} ms (${frameSample.renderedFrames} samples)`);
+      assert.ok(frameSample.renderedFrames > 30, 'desktop: scene should produce enough real render samples');
+      await page.locator('#motionToggle').click();
+      const pausedCount = await page.evaluate(() => window.__portfolioRenderSamples?.length ?? 0);
+      await page.waitForTimeout(300);
+      const pausedCountAfter = await page.evaluate(() => window.__portfolioRenderSamples?.length ?? 0);
+      assert.equal(pausedCountAfter, pausedCount, 'desktop: rendering should pause when motion is disabled');
+    }
 
     await page.waitForTimeout(500);
     const labelsBeforeEntry = await page.locator('.world-label.is-visible').count();
@@ -127,11 +129,11 @@ async function verifyViewport(name, viewport) {
 
     const motion = page.locator('#motionToggle');
     await motion.click();
-    assert.equal(await motion.getAttribute('aria-pressed'), 'false',
-      `${name}: motion toggle should switch off`);
-    await motion.click();
     assert.equal(await motion.getAttribute('aria-pressed'), 'true',
       `${name}: motion toggle should switch on`);
+    await motion.click();
+    assert.equal(await motion.getAttribute('aria-pressed'), 'false',
+      `${name}: motion toggle should switch off`);
 
     await page.keyboard.press('Escape');
     await page.mouse.move(viewport.width * 0.55, viewport.height * 0.52);
