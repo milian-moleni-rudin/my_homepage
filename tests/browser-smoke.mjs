@@ -95,6 +95,10 @@ async function verifyViewport(name, viewport) {
 
     const coreX = coreLabel.left - (mobile ? 14 : 26);
     const coreY = coreLabel.top + (mobile ? 14 : 24);
+    if (!mobile) {
+      await page.mouse.move(coreX, coreY);
+      await page.waitForFunction(() => document.querySelector('#world')?.style.cursor === 'pointer');
+    }
     if (mobile) await page.touchscreen.tap(coreX, coreY);
     else await page.mouse.click(coreX, coreY);
     assert.equal(await page.locator('#infoPanel').getAttribute('aria-hidden'), 'false',
