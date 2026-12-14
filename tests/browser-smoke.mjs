@@ -23,7 +23,7 @@ async function verifyViewport(name, viewport) {
     const canvas = page.locator('#world');
     await page.waitForFunction(() => {
       const c = document.querySelector('#world');
-      return Boolean(c && (c as HTMLCanvasElement).getContext('webgl2'));
+      return Boolean(c && c.getContext('webgl2'));
     });
     const hasWebGL = await canvas.evaluate(node => Boolean(node.getContext('webgl2') || node.getContext('webgl')));
     assert.equal(hasWebGL, true, `${name}: WebGL initialized`);
