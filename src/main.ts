@@ -124,15 +124,16 @@ function init():void{
   specs.forEach(spec=>{const [id,index,name,copy,caption,xyz,color,r]=spec;places.set(id,makePlace(id,index,name,copy,caption,xyz,color,r));});
   ray=new THREE.Raycaster();
 }
+function requestTick():void{if(!frame)frame=requestAnimationFrame(tick);}
 function select(place:Place,show=true):void{
-  active=place.id;navIndex=['core','science','projects','experience','contact'].indexOf(place.id);pointerDirty=true;needsRender=true;targetFocus.copy(place.point);targetDistance=place.id==='core'?(small?18:11.5):(small?10.5:9.2);
+  active=place.id;navIndex=['core','science','projects','experience','contact'].indexOf(place.id);pointerDirty=true;needsRender=true;requestTick();targetFocus.copy(place.point);targetDistance=place.id==='core'?(small?18:11.5):(small?10.5:9.2);
   targetYaw=place.id==='core'?.18:Math.atan2(place.point.x,place.point.z)*.16;
   targetPitch=place.id==='core'?.12:THREE.MathUtils.clamp(place.point.y*.025,-.18,.25);
   nav.forEach(button=>button.classList.toggle('active',button.dataset.destination===place.id));
   if(show){kicker.textContent='DESTINATION / '+place.index;title.textContent=place.title;description.textContent=place.copy;foot.innerHTML=place.foot+' <span>—</span> 2026';panel.classList.add('is-open');panel.setAttribute('aria-hidden','false');}
 }
-function closePanel():void{panel.classList.remove('is-open');panel.setAttribute('aria-hidden','true');needsRender=true;}
-function enter():void{if(entered)return;entered=true;experience.classList.add('is-entered');intro.classList.add('is-hidden');const core=places.get('core');if(core)select(core,false);needsRender=true;}
+function closePanel():void{panel.classList.remove('is-open');panel.setAttribute('aria-hidden','true');needsRender=true;requestTick();}
+function enter():void{if(entered)return;entered=true;experience.classList.add('is-entered');intro.classList.add('is-hidden');const core=places.get('core');if(core)select(core,false);needsRender=true;requestTick();}
 function cameraStep(dt:number):boolean{
   const ease=reduce?1:1-Math.exp(-dt*4.5);yaw+=(targetYaw-yaw)*ease;pitch+=(targetPitch-pitch)*ease;distance+=(targetDistance-distance)*ease;focus.lerp(targetFocus,ease);
   const horizontal=Math.cos(pitch)*distance;
@@ -152,7 +153,7 @@ function hoverStep():void{
   places.forEach((place,id)=>{const mesh=place.group.children[0];if(mesh instanceof THREE.Mesh&&mesh.material instanceof THREE.MeshLambertMaterial){mesh.material.emissiveIntensity=id===hovered?.id ? .7 : id===active ? .36 : .18;place.group.scale.setScalar(id===hovered?.id?1.08:id===active?1.025:1);}});
 }
 function tick(now:number):void{
-  frame=requestAnimationFrame(tick);if(document.hidden)return;
+  frame=0;if(document.hidden)return;
   const dt=Math.min(.04,last?(now-last)/1000:.016);last=now;
   if(animateMotion)time+=dt;
   if(animateMotion){for(const item of moving){if(item.radius!==undefined){const a=time*item.speed+item.phase;item.object.position.set(Math.cos(a)*item.radius,Math.sin(a*.72)*item.radius*.12,Math.sin(a)*item.radius);}else item.object.rotation.y+=dt*item.speed;}}
@@ -170,8 +171,10 @@ function tick(now:number):void{
     if(renderSamples.length>180)renderSamples.shift();
     needsRender=false;
   }
+  if(animateMotion||cameraMoving||dragging)requestTick();
 }
 function pointerMove(e:PointerEvent):void{
+  requestTick();
   pointer.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);pointerDirty=true;
   if(!dragging)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;dragTravel+=Math.hypot(dx,dy);lastX=e.clientX;lastY=e.clientY;
   targetYaw-=dx*.0042;targetPitch=THREE.MathUtils.clamp(targetPitch+dy*.0032,-.85,.85);
@@ -180,19 +183,19 @@ let lastX=0,lastY=0;
 function bind():void{
   enterButton.addEventListener('click',enter);closeButton.addEventListener('click',closePanel);
   nav.forEach(button=>button.addEventListener('click',()=>{enter();const place=places.get(button.dataset.destination as Id);if(place)select(place);}));
-  canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;pointer.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);pointerDirty=true;dragging=true;dragTravel=0;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId);});
+  canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;requestTick();pointer.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);pointerDirty=true;dragging=true;dragTravel=0;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId);});
   canvas.addEventListener('pointermove',pointerMove);
-  canvas.addEventListener('pointerup',e=>{if(!dragging)return;pointer.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);pointerDirty=true;dragging=false;if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(hitMeshes,false)[0]?.object;const id=hit?.userData.id as Id|undefined;const place=id?places.get(id):undefined;if(dragTravel<(small?16:7)&&place){enter();select(place);}});
-  canvas.addEventListener('pointercancel',()=>{dragging=false;pointerDirty=true;});
+  canvas.addEventListener('pointerup',e=>{if(!dragging)return;requestTick();pointer.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);pointerDirty=true;dragging=false;if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(hitMeshes,false)[0]?.object;const id=hit?.userData.id as Id|undefined;const place=id?places.get(id):undefined;if(dragTravel<(small?16:7)&&place){enter();select(place);}});
+  canvas.addEventListener('pointercancel',()=>{dragging=false;pointerDirty=true;requestTick();});
   canvas.addEventListener('pointerleave',()=>{if(!dragging){hovered=null;canvas.style.cursor='grab';pointerDirty=true;}});
-  canvas.addEventListener('wheel',e=>{e.preventDefault();targetDistance=THREE.MathUtils.clamp(targetDistance+e.deltaY*.008,6.5,27);},{passive:false});
-  motionButton.addEventListener('click',()=>{animateMotion=!animateMotion;needsRender=true;motionButton.setAttribute('aria-pressed',String(animateMotion));const span=motionButton.querySelector('span');if(span)span.textContent=animateMotion?'ON':'OFF';});
+  canvas.addEventListener('wheel',e=>{e.preventDefault();targetDistance=THREE.MathUtils.clamp(targetDistance+e.deltaY*.008,6.5,27);requestTick();},{passive:false});
+  motionButton.addEventListener('click',()=>{animateMotion=!animateMotion;needsRender=true;requestTick();motionButton.setAttribute('aria-pressed',String(animateMotion));const span=motionButton.querySelector('span');if(span)span.textContent=animateMotion?'ON':'OFF';});
   addEventListener('keydown',e=>{if(e.key==='Escape')closePanel();if(e.key==='Enter'&&!entered)enter();if(entered&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();const ids:Array<Id>=['core','science','projects','experience','contact'];navIndex=(navIndex+(e.key==='ArrowRight'?1:-1)+ids.length)%ids.length;const next=places.get(ids[navIndex]!);if(next)select(next);}if(e.key==='Home'){const core=places.get('core');if(core)select(core);}});
-  addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<760?49:42;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio||1,innerWidth<760?1:lowPower?.9:1.1));renderer.setSize(innerWidth,innerHeight,false);needsRender=true;},{passive:true});
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden){last=0;needsRender=true;}});
+  addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<760?49:42;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio||1,innerWidth<760?1:lowPower?.9:1.1));renderer.setSize(innerWidth,innerHeight,false);needsRender=true;requestTick();},{passive:true});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){last=0;needsRender=true;requestTick();}});
 }
 function start():void{
-  try{animateMotion=false;init();bind();motionButton.setAttribute('aria-pressed',String(animateMotion));const span=motionButton.querySelector('span');if(span)span.textContent=animateMotion?'ON':'OFF';loading.classList.add('is-done');frame=requestAnimationFrame(tick);addEventListener('pagehide',()=>{cancelAnimationFrame(frame);renderer.dispose();},{once:true});}
+  try{animateMotion=false;init();bind();motionButton.setAttribute('aria-pressed',String(animateMotion));const span=motionButton.querySelector('span');if(span)span.textContent=animateMotion?'ON':'OFF';loading.classList.add('is-done');requestTick();addEventListener('pagehide',()=>{cancelAnimationFrame(frame);renderer.dispose();},{once:true});}
   catch(cause){console.error('3D portfolio initialization failed',cause);loading.classList.add('is-done');error.hidden=false;}
 }
 start();
