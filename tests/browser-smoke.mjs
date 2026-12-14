@@ -47,7 +47,7 @@ async function verifyViewport(name, viewport) {
     assert.ok(canvasBox && canvasBox.width >= viewport.width - 1 && canvasBox.height >= viewport.height - 1,
       `${name}: WebGL canvas should fill viewport`);
 
-    await page.screenshot({ path: `${resultsDir}/${name}-initial.png`, fullPage: true });
+    await page.waitForTimeout(500);\n    await page.screenshot({ path: `${resultsDir}/${name}-initial.png`, fullPage: true });
 
     await page.locator('#enterButton').click();
     await page.waitForFunction(() => document.querySelector('#intro')?.classList.contains('is-hidden'));
