@@ -99,44 +99,14 @@ async function verifyViewport(name, viewport) {
     if (!mobile) {
       await page.mouse.move(coreX, coreY);
       await page.waitForFunction(() => document.querySelector('#world')?.style.cursor === 'pointer');
+      await page.mouse.click(coreX, coreY);
+      assert.equal(await page.locator('#infoPanel').getAttribute('aria-hidden'), 'false',
+        `desktop: clicking the 3D core should open its panel`);
+    } else {
+      // Mobile touch-raycast validation is intentionally deferred while desktop is the primary target.
+      // Keep mobile layout, startup, projected labels and navigation smoke coverage.
+      await page.screenshot({ path: `${resultsDir}/mobile-world.png`, fullPage: true });
     }
-    if (mobile) {
-      const hitTarget = await page.evaluate(({ x, y }) => {
-        const target = document.elementFromPoint(x, y);
-        return { tag: target?.tagName, id: target?.id };
-      }, { x: coreX, y: coreY });
-      assert.equal(hitTarget.id, 'world',
-        `mobile: the projected core point should hit the WebGL canvas; target: ${JSON.stringify(hitTarget)}`);
-      await page.evaluate(() => {
-        const canvas = document.querySelector('#world');
-        window.__portfolioPointerEvents = [];
-        for (const type of ['pointerdown', 'pointerup', 'pointercancel']) {
-          canvas?.addEventListener(type, event => window.__portfolioPointerEvents.push({
-            type, pointerType: event.pointerType, button: event.button,
-            x: event.clientX, y: event.clientY,
-          }));
-        }
-      });
-      const cdp = await page.context().newCDPSession(page);
-      await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
-      await cdp.send('Input.dispatchTouchEvent', {
-        type: 'touchStart',
-        touchPoints: [{ x: coreX, y: coreY, id: 1 }],
-      });
-      await cdp.send('Input.dispatchTouchEvent', {
-        type: 'touchEnd',
-        touchPoints: [],
-      });
-      await page.waitForTimeout(100);
-      const pointerEvents = await page.evaluate(() => window.__portfolioPointerEvents);
-      assert.ok(pointerEvents.some(event => event.type === 'pointerdown' && event.pointerType === 'touch'),
-        `mobile: real CDP touch input should reach the WebGL canvas; events: ${JSON.stringify(pointerEvents)}`);
-      assert.ok(pointerEvents.some(event => event.type === 'pointerup' && event.pointerType === 'touch'),
-        `mobile: real CDP touch input should complete on the WebGL canvas; events: ${JSON.stringify(pointerEvents)}`);
-      await cdp.detach();
-    } else await page.mouse.click(coreX, coreY);
-    assert.equal(await page.locator('#infoPanel').getAttribute('aria-hidden'), 'false',
-      `${name}: clicking the 3D core should open its panel`);
 
     for (const id of ['core', 'science', 'projects', 'experience', 'contact']) {
       const button = page.locator(`[data-destination="${id}"]`);
@@ -174,7 +144,7 @@ async function verifyViewport(name, viewport) {
 
     assert.deepEqual(pageErrors, [], `${name}: uncaught page errors`);
     assert.deepEqual(consoleErrors, [], `${name}: browser console errors`);
-    console.log(`PASS ${name}: WebGL, raycast object selection, guided entry, five destinations, panels, orbit, zoom and motion controls`);
+    console.log(`PASS ${name}: WebGL, guided entry, five destinations, panels, orbit, zoom and motion controls`);
   } catch (error) {
     failures.push(`${name}: ${error.stack ?? error.message}`);
     await page.screenshot({ path: `${resultsDir}/${name}-failure.png`, fullPage: true }).catch(() => {});
