@@ -7,7 +7,7 @@ const el = <T extends HTMLElement>(id:string):T => {
   if(!node) throw new Error('Missing element #'+id);
   return node as T;
 };
-const canvas=el<HTMLCanvasElement>('world'), intro=el('intro'), loading=el('loading'), error=el('errorMessage');
+const canvas=el<HTMLCanvasElement>('world'), intro=el('intro'), experience=el('experience'), loading=el('loading'), error=el('errorMessage');
 const panel=el('infoPanel'), kicker=el('panelKicker'), title=el('panelTitle'), description=el('panelDescription'), foot=el('panelFoot');
 const nav=[...document.querySelectorAll<HTMLButtonElement>('[data-destination]')];
 const motionButton=el<HTMLButtonElement>('motionToggle'), enterButton=el<HTMLButtonElement>('enterButton');
@@ -16,7 +16,7 @@ const small=matchMedia('(max-width:760px)').matches, reduce=matchMedia('(prefers
 const C={paper:new THREE.Color('#e8e7e2'),pink:new THREE.Color('#d7a3d8'),violet:new THREE.Color('#9a8af0'),blue:new THREE.Color('#7186ff'),ice:new THREE.Color('#9bd8ed')};
 let scene:THREE.Scene, camera:THREE.PerspectiveCamera, renderer:THREE.WebGLRenderer, ray:THREE.Raycaster;
 let yaw=.18,pitch=.12,distance=small?18:16,targetYaw=yaw,targetPitch=pitch,targetDistance=distance;
-let focus=new THREE.Vector3(-2.4,0,0),targetFocus=focus.clone(),entered=false,dragging=false,dragTravel=0,animateMotion=!reduce,last=0,time=0,frame=0;
+let focus=new THREE.Vector3(small?0:-2.4,0,0),targetFocus=focus.clone(),entered=false,dragging=false,dragTravel=0,animateMotion=!reduce,last=0,time=0,frame=0;
 let pointer=new THREE.Vector2(),hovered:Place|null=null,active:Id='core',pointerDirty=true;
 let needsRender=true;
 const places=new Map<Id,Place>(),hitMeshes:THREE.Mesh[]=[],moving:Array<{object:THREE.Object3D;speed:number;phase:number;radius?:number}>=[];
@@ -76,7 +76,7 @@ function makeCore():THREE.Group{
 }
 function makePlace(id:Id,index:string,name:string,copy:string,caption:string,xyz:[number,number,number],color:THREE.Color,radius:number):Place{
   const group=new THREE.Group();
-  const position:[number,number,number]=small?[xyz[0]*.55,xyz[1]*.55,xyz[2]*.55]:xyz;
+  const position:[number,number,number]=small?[xyz[0]*.46,xyz[1]*.46,xyz[2]*.46]:xyz;
   group.position.set(...position);
   const planet=new THREE.Mesh(new THREE.IcosahedronGeometry(radius,3),new THREE.MeshLambertMaterial({color,emissive:color,emissiveIntensity:.14}));
   planet.userData.id=id;hitMeshes.push(planet);group.add(planet);addGlow(group,color,radius*5.2,.72);
@@ -115,7 +115,7 @@ function select(place:Place,show=true):void{
   if(show){kicker.textContent='DESTINATION / '+place.index;title.textContent=place.title;description.textContent=place.copy;foot.innerHTML=place.foot+' <span>—</span> 2026';panel.classList.add('is-open');panel.setAttribute('aria-hidden','false');}
 }
 function closePanel():void{panel.classList.remove('is-open');panel.setAttribute('aria-hidden','true');}
-function enter():void{if(entered)return;entered=true;intro.classList.add('is-hidden');const core=places.get('core');if(core)select(core,false);}
+function enter():void{if(entered)return;entered=true;experience.classList.add('is-entered');intro.classList.add('is-hidden');const core=places.get('core');if(core)select(core,false);}
 function cameraStep(dt:number):boolean{
   const ease=reduce?1:1-Math.exp(-dt*4.5);yaw+=(targetYaw-yaw)*ease;pitch+=(targetPitch-pitch)*ease;distance+=(targetDistance-distance)*ease;focus.lerp(targetFocus,ease);
   const horizontal=Math.cos(pitch)*distance;
