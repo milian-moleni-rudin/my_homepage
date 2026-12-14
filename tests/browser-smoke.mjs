@@ -18,39 +18,61 @@ const browser = await chromium.launch({
 });
 
 const failures = [];
+
 async function verifyViewport(name, viewport) {
   const page = await browser.newPage({ viewport, deviceScaleFactor: 1 });
   const pageErrors = [];
   const consoleErrors = [];
+
   page.on('pageerror', error => pageErrors.push(error.message));
   page.on('console', message => {
     if (message.type() === 'error') consoleErrors.push(message.text());
   });
   page.on('requestfailed', request => {
-    if (!request.url().includes('fonts.googleapis.com') && !request.url().includes('fonts.gstatic.com')) {
-      failures.push(`${name}: request failed: ${request.url()} — ${request.failure()?.errorText}`);
+    const url = request.url();
+    if (!url.includes('fonts.googleapis.com') && !url.includes('fonts.gstatic.com')) {
+      failures.push(`${name}: request failed: ${url} — ${request.failure()?.errorText}`);
     }
   });
 
   try {
     const response = await page.goto(baseURL, { waitUntil: 'networkidle', timeout: 45000 });
     assert.equal(response?.status(), 200, `${name}: route should return HTTP 200`);
+
     await page.waitForFunction(() => {
       const canvas = document.querySelector('canvas');
       return canvas && (canvas.getContext('webgl2') || canvas.getContext('webgl'));
-    }, { timeout: 20000 });
+    }, null, { timeout: 20000 });
     await page.waitForFunction(() => document.querySelector('#loading')?.classList.contains('is-done'));
-    assert.equal(await page.locator('#errorMessage').isVisible(), false, `${name}: startup fallback must remain hidden`);
+    assert.equal(await page.locator('#errorMessage').isVisible(), false,
+      `${name}: startup fallback must remain hidden`);
 
     const canvas = page.locator('#world');
     const canvasBox = await canvas.boundingBox();
     assert.ok(canvasBox && canvasBox.width >= viewport.width - 1 && canvasBox.height >= viewport.height - 1,
       `${name}: WebGL canvas should fill viewport`);
 
-    await page.waitForTimeout(500);\n    await page.screenshot({ path: `${resultsDir}/${name}-initial.png`, fullPage: true });
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: `${resultsDir}/${name}-initial.png`, fullPage: true });
 
     await page.locator('#enterButton').click();
     await page.waitForFunction(() => document.querySelector('#intro')?.classList.contains('is-hidden'));
+    await page.waitForTimeout(900);
+
+    const coreLabel = await page.locator('[data-label="core"]').evaluate(node => ({
+      left: parseFloat(node.style.left),
+      top: parseFloat(node.style.top),
+    }));
+    assert.ok(Number.isFinite(coreLabel.left) && Number.isFinite(coreLabel.top),
+      `${name}: core label should be projected into screen space`);
+
+    await page.mouse.click(
+      coreLabel.left - (viewport.width < 760 ? 14 : 26),
+      coreLabel.top + (viewport.width < 760 ? 14 : 24),
+    );
+    assert.equal(await page.locator('#infoPanel').getAttribute('aria-hidden'), 'false',
+      `${name}: clicking the 3D core should open its panel`);
+
     for (const id of ['core', 'science', 'projects', 'experience', 'contact']) {
       const button = page.locator(`[data-destination="${id}"]`);
       await button.click();
@@ -59,22 +81,35 @@ async function verifyViewport(name, viewport) {
       assert.equal(await page.locator('#infoPanel').getAttribute('aria-hidden'), 'false',
         `${name}: destination should open its information panel`);
     }
+
     assert.equal(await page.locator('#panelTitle').textContent(), 'Contact');
+    await page.waitForTimeout(900);
+    await page.screenshot({ path: `${resultsDir}/${name}-contact-panel.png`, fullPage: true });
+
     await page.locator('#panelClose').click();
+    await page.waitForTimeout(400);
     assert.equal(await page.locator('#infoPanel').getAttribute('aria-hidden'), 'true');
 
     const motion = page.locator('#motionToggle');
     await motion.click();
-    assert.equal(await motion.getAttribute('aria-pressed'), 'false', `${name}: motion toggle should switch off`);
+    assert.equal(await motion.getAttribute('aria-pressed'), 'false',
+      `${name}: motion toggle should switch off`);
     await motion.click();
-    assert.equal(await motion.getAttribute('aria-pressed'), 'true', `${name}: motion toggle should switch on`);
+    assert.equal(await motion.getAttribute('aria-pressed'), 'true',
+      `${name}: motion toggle should switch on`);
 
     await page.keyboard.press('Escape');
+    await page.mouse.move(viewport.width * 0.55, viewport.height * 0.52);
+    await page.mouse.down();
+    await page.mouse.move(viewport.width * 0.59, viewport.height * 0.56, { steps: 5 });
+    await page.mouse.up();
+    await page.mouse.wheel(0, -120);
+    await page.waitForTimeout(500);
     await page.screenshot({ path: `${resultsDir}/${name}-exploration.png`, fullPage: true });
 
     assert.deepEqual(pageErrors, [], `${name}: uncaught page errors`);
     assert.deepEqual(consoleErrors, [], `${name}: browser console errors`);
-    console.log(`PASS ${name}: WebGL startup, guided entry, five destinations, panel state and motion controls`);
+    console.log(`PASS ${name}: WebGL, raycast object selection, guided entry, five destinations, panels, orbit, zoom and motion controls`);
   } catch (error) {
     failures.push(`${name}: ${error.stack ?? error.message}`);
     await page.screenshot({ path: `${resultsDir}/${name}-failure.png`, fullPage: true }).catch(() => {});
@@ -91,6 +126,6 @@ try {
 }
 
 if (failures.length) {
-  console.error(failures.join('\n\n'));
+  console.error(failures.join('\\n\\n'));
   process.exitCode = 1;
 }
