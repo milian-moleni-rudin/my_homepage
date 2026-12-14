@@ -24,9 +24,10 @@ let needsRender=true;
 const places=new Map<Id,Place>(),hitMeshes:THREE.Mesh[]=[],moving:Array<{object:THREE.Object3D;speed:number;phase:number;radius?:number}>=[];
 const world=new THREE.Group();
 const projectedLabel=new THREE.Vector3();
-const renderSamples:number[]=[];
+const renderSamples:number[]=[],renderCosts:number[]=[];
 let lastRenderAt=0;
-(window as Window & {__portfolioRenderSamples?:number[]}).__portfolioRenderSamples=renderSamples;
+(window as Window & {__portfolioRenderSamples?:number[];__portfolioRenderCosts?:number[]}).__portfolioRenderSamples=renderSamples;
+(window as Window & {__portfolioRenderCosts?:number[]}).__portfolioRenderCosts=renderCosts;
 
 function glowTexture():THREE.CanvasTexture{
   const c=document.createElement('canvas');c.width=c.height=128;
@@ -43,7 +44,7 @@ function addGlow(parent:THREE.Object3D,color:THREE.Color,scale:number,opacity=.8
   sprite.scale.setScalar(scale);parent.add(sprite);return sprite;
 }
 function stars():THREE.Points{
-  const count=small?350:650,positions=new Float32Array(count*3),colors=new Float32Array(count*3);
+  const count=small?300:450,positions=new Float32Array(count*3),colors=new Float32Array(count*3);
   const palette=[C.paper,C.pink,C.violet,C.blue,C.ice];
   for(let i=0;i<count;i++){
     const r=16+Math.random()*48,a=Math.random()*Math.PI*2,v=Math.random()*2-1,h=Math.sqrt(1-v*v);
@@ -108,7 +109,7 @@ function init():void{
   scene=new THREE.Scene();scene.background=new THREE.Color('#070a20');scene.fog=new THREE.FogExp2('#070a20',.012);
   camera=new THREE.PerspectiveCamera(small?49:42,innerWidth/innerHeight,.1,180);camera.position.set(0,1.3,distance);
   renderer=new THREE.WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:'high-performance'});
-  renderer.setPixelRatio(Math.min(devicePixelRatio||1,small?1:lowPower?.9:1.1));renderer.setSize(innerWidth,innerHeight,false);
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,small?1:lowPower?.8:1));renderer.setSize(innerWidth,innerHeight,false);
   renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;renderer.info.autoReset=true;
   scene.add(world,stars(),new THREE.HemisphereLight('#b7c3ff','#080b22',.85));nebula();addHiddenConstellation();
   const key=new THREE.DirectionalLight('#e2d4ff',2.1);key.position.set(-4,7,9);scene.add(key);
@@ -161,6 +162,9 @@ function tick(now:number):void{
     labelStep();
     const renderAt=performance.now();
     renderer.render(scene,camera);
+    const renderCost=performance.now()-renderAt;
+    renderCosts.push(renderCost);
+    if(renderCosts.length>180)renderCosts.shift();
     if(lastRenderAt)renderSamples.push(renderAt-lastRenderAt);
     lastRenderAt=renderAt;
     if(renderSamples.length>180)renderSamples.shift();
