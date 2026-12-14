@@ -61,6 +61,7 @@ jobs:
           name: portfolio-3d-browser-evidence
           path: |
             test-results/
+            experience/src/main.js
             package-lock.json
           if-no-files-found: ignore
           retention-days: 7
