@@ -144,7 +144,7 @@ function tick(now:number):void{
   if(animateMotion||cameraMoving||pointerChanged||needsRender){labelStep();renderer.render(scene,camera);needsRender=false;}
 }
 function pointerMove(e:PointerEvent):void{
-  pointer.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);
+  pointer.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);pointerDirty=true;
   if(!dragging)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;dragTravel+=Math.hypot(dx,dy);lastX=e.clientX;lastY=e.clientY;
   targetYaw-=dx*.0042;targetPitch=THREE.MathUtils.clamp(targetPitch+dy*.0032,-.85,.85);
 }
