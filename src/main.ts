@@ -13,11 +13,13 @@ const nav=[...document.querySelectorAll<HTMLButtonElement>('[data-destination]')
 const motionButton=el<HTMLButtonElement>('motionToggle'), enterButton=el<HTMLButtonElement>('enterButton');
 const closeButton=el<HTMLButtonElement>('panelClose');
 const small=matchMedia('(max-width:760px)').matches, reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const lowPower=(navigator.hardwareConcurrency||4)<=4 || (navigator as Navigator & {deviceMemory?:number}).deviceMemory!==undefined && ((navigator as Navigator & {deviceMemory?:number}).deviceMemory||4)<=4;
 const C={paper:new THREE.Color('#e8e7e2'),pink:new THREE.Color('#d7a3d8'),violet:new THREE.Color('#9a8af0'),blue:new THREE.Color('#7186ff'),ice:new THREE.Color('#9bd8ed')};
 let scene:THREE.Scene, camera:THREE.PerspectiveCamera, renderer:THREE.WebGLRenderer, ray:THREE.Raycaster;
 let yaw=.18,pitch=.12,distance=small?18:16,targetYaw=yaw,targetPitch=pitch,targetDistance=distance;
 let focus=new THREE.Vector3(small?0:-2.4,0,0),targetFocus=focus.clone(),entered=false,dragging=false,dragTravel=0,animateMotion=!reduce,last=0,time=0,frame=0;
 let pointer=new THREE.Vector2(),hovered:Place|null=null,active:Id='core',pointerDirty=true;
+let navIndex=0;
 let needsRender=true;
 const places=new Map<Id,Place>(),hitMeshes:THREE.Mesh[]=[],moving:Array<{object:THREE.Object3D;speed:number;phase:number;radius?:number}>=[];
 const world=new THREE.Group();
@@ -38,7 +40,7 @@ function addGlow(parent:THREE.Object3D,color:THREE.Color,scale:number,opacity=.8
   sprite.scale.setScalar(scale);parent.add(sprite);return sprite;
 }
 function stars():THREE.Points{
-  const count=small?500:1000,positions=new Float32Array(count*3),colors=new Float32Array(count*3);
+  const count=small?350:650,positions=new Float32Array(count*3),colors=new Float32Array(count*3);
   const palette=[C.paper,C.pink,C.violet,C.blue,C.ice];
   for(let i=0;i<count;i++){
     const r=16+Math.random()*48,a=Math.random()*Math.PI*2,v=Math.random()*2-1,h=Math.sqrt(1-v*v);
@@ -47,7 +49,7 @@ function stars():THREE.Points{
     colors.set([color.r,color.g,color.b],i*3);
   }
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(positions,3));geo.setAttribute('color',new THREE.BufferAttribute(colors,3));
-  return new THREE.Points(geo,new THREE.PointsMaterial({size:.075,vertexColors:true,transparent:true,opacity:.84,depthWrite:false}));
+  return new THREE.Points(geo,new THREE.PointsMaterial({size:.065,vertexColors:true,transparent:true,opacity:.8,depthWrite:false}));
 }
 function nebula():void{
   const specs=[[-8,4,-15,16,11,'#5962c9',.34],[10,-5,-18,18,12,'#8c5eae',.25],[0,9,-23,23,12,'#3e5bba',.2]] as const;
@@ -57,12 +59,12 @@ function nebula():void{
   }
 }
 function orbit(radius:number,color:THREE.Color,opacity:number):THREE.Mesh{
-  const mesh=new THREE.Mesh(new THREE.TorusGeometry(radius,.012,5,128),new THREE.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false}));
+  const mesh=new THREE.Mesh(new THREE.TorusGeometry(radius,.012,5,96),new THREE.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false}));
   mesh.rotation.x=Math.PI/2;return mesh;
 }
 function makeCore():THREE.Group{
   const group=new THREE.Group();
-  const nucleus=new THREE.Mesh(new THREE.SphereGeometry(.55,32,32),new THREE.MeshLambertMaterial({color:'#f1d8f1',emissive:'#b66ec5',emissiveIntensity:1.35}));
+  const nucleus=new THREE.Mesh(new THREE.SphereGeometry(.55,28,28),new THREE.MeshLambertMaterial({color:'#f1d8f1',emissive:'#b66ec5',emissiveIntensity:1.35}));
   nucleus.userData.id='core';hitMeshes.push(nucleus);group.add(nucleus);addGlow(group,C.violet,7.5,.9);
   const rings=[{r:2.2,tilt:[.72,.12,.2],c:C.pink,s:.32},{r:2.9,tilt:[-.88,.35,-.5],c:C.blue,s:-.22},{r:3.55,tilt:[.28,-.7,.95],c:C.ice,s:.16}] as const;
   rings.forEach((item,i)=>{
@@ -78,9 +80,9 @@ function makePlace(id:Id,index:string,name:string,copy:string,caption:string,xyz
   const group=new THREE.Group();
   const position:[number,number,number]=small?[xyz[0]*.46,xyz[1]*.46,xyz[2]*.46]:xyz;
   group.position.set(...position);
-  const planet=new THREE.Mesh(new THREE.IcosahedronGeometry(radius,3),new THREE.MeshLambertMaterial({color,emissive:color,emissiveIntensity:.14}));
+  const planet=new THREE.Mesh(new THREE.IcosahedronGeometry(radius,2),new THREE.MeshLambertMaterial({color,emissive:color,emissiveIntensity:.14}));
   planet.userData.id=id;hitMeshes.push(planet);group.add(planet);addGlow(group,color,radius*5.2,.72);
-  const ring=new THREE.Mesh(new THREE.TorusGeometry(radius*1.65,.018,6,96),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.58,depthWrite:false}));
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(radius*1.65,.018,6,72),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.58,depthWrite:false}));
   ring.rotation.set(.9+radius*.12,.2,-.35);group.add(ring);world.add(group);
   const path=new THREE.Mesh(new THREE.TorusGeometry(Math.hypot(...position),.008,4,120),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.13,depthWrite:false}));
   path.rotation.set(.12,.3,.08);world.add(path);
@@ -92,8 +94,8 @@ function init():void{
   scene=new THREE.Scene();scene.background=new THREE.Color('#070a20');scene.fog=new THREE.FogExp2('#070a20',.012);
   camera=new THREE.PerspectiveCamera(small?49:42,innerWidth/innerHeight,.1,180);camera.position.set(0,1.3,distance);
   renderer=new THREE.WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:'high-performance'});
-  renderer.setPixelRatio(Math.min(devicePixelRatio||1,small?1:1.25));renderer.setSize(innerWidth,innerHeight,false);
-  renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,small?1:lowPower?.9:1.1));renderer.setSize(innerWidth,innerHeight,false);
+  renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;renderer.info.autoReset=true;
   scene.add(world,stars(),new THREE.HemisphereLight('#b7c3ff','#080b22',.85));nebula();
   const key=new THREE.DirectionalLight('#e2d4ff',2.1);key.position.set(-4,7,9);scene.add(key);
   const core=makeCore(),coreLabel=document.querySelector<HTMLElement>('[data-label="core"]');if(!coreLabel)throw new Error('Missing core label');
@@ -108,14 +110,14 @@ function init():void{
   ray=new THREE.Raycaster();
 }
 function select(place:Place,show=true):void{
-  active=place.id;pointerDirty=true;targetFocus.copy(place.point);targetDistance=place.id==='core'?(small?18:11.5):(small?10.5:9.2);
+  active=place.id;navIndex=['core','science','projects','experience','contact'].indexOf(place.id);pointerDirty=true;needsRender=true;targetFocus.copy(place.point);targetDistance=place.id==='core'?(small?18:11.5):(small?10.5:9.2);
   targetYaw=place.id==='core'?.18:Math.atan2(place.point.x,place.point.z)*.16;
   targetPitch=place.id==='core'?.12:THREE.MathUtils.clamp(place.point.y*.025,-.18,.25);
   nav.forEach(button=>button.classList.toggle('active',button.dataset.destination===place.id));
   if(show){kicker.textContent='DESTINATION / '+place.index;title.textContent=place.title;description.textContent=place.copy;foot.innerHTML=place.foot+' <span>—</span> 2026';panel.classList.add('is-open');panel.setAttribute('aria-hidden','false');}
 }
-function closePanel():void{panel.classList.remove('is-open');panel.setAttribute('aria-hidden','true');}
-function enter():void{if(entered)return;entered=true;experience.classList.add('is-entered');intro.classList.add('is-hidden');const core=places.get('core');if(core)select(core,false);}
+function closePanel():void{panel.classList.remove('is-open');panel.setAttribute('aria-hidden','true');needsRender=true;}
+function enter():void{if(entered)return;entered=true;experience.classList.add('is-entered');intro.classList.add('is-hidden');const core=places.get('core');if(core)select(core,false);needsRender=true;}
 function cameraStep(dt:number):boolean{
   const ease=reduce?1:1-Math.exp(-dt*4.5);yaw+=(targetYaw-yaw)*ease;pitch+=(targetPitch-pitch)*ease;distance+=(targetDistance-distance)*ease;focus.lerp(targetFocus,ease);
   const horizontal=Math.cos(pitch)*distance;
@@ -159,12 +161,12 @@ function bind():void{
   canvas.addEventListener('pointerleave',()=>{if(!dragging){hovered=null;canvas.style.cursor='grab';pointerDirty=true;}});
   canvas.addEventListener('wheel',e=>{e.preventDefault();targetDistance=THREE.MathUtils.clamp(targetDistance+e.deltaY*.008,6.5,27);},{passive:false});
   motionButton.addEventListener('click',()=>{animateMotion=!animateMotion;needsRender=true;motionButton.setAttribute('aria-pressed',String(animateMotion));const span=motionButton.querySelector('span');if(span)span.textContent=animateMotion?'ON':'OFF';});
-  addEventListener('keydown',e=>{if(e.key==='Escape')closePanel();if(e.key==='Enter'&&!entered)enter();});
-  addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<760?49:42;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio||1,innerWidth<760?1:1.25));renderer.setSize(innerWidth,innerHeight,false);needsRender=true;},{passive:true});
+  addEventListener('keydown',e=>{if(e.key==='Escape')closePanel();if(e.key==='Enter'&&!entered)enter();if(entered&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();const ids:Array<Id>=['core','science','projects','experience','contact'];navIndex=(navIndex+(e.key==='ArrowRight'?1:-1)+ids.length)%ids.length;const next=places.get(ids[navIndex]!);if(next)select(next);}if(e.key==='Home'){const core=places.get('core');if(core)select(core);}});
+  addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<760?49:42;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio||1,innerWidth<760?1:lowPower?.9:1.1));renderer.setSize(innerWidth,innerHeight,false);needsRender=true;},{passive:true});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){last=0;needsRender=true;}});
 }
 function start():void{
-  try{init();bind();motionButton.setAttribute('aria-pressed',String(animateMotion));const span=motionButton.querySelector('span');if(span)span.textContent=animateMotion?'ON':'OFF';loading.classList.add('is-done');frame=requestAnimationFrame(tick);addEventListener('pagehide',()=>{cancelAnimationFrame(frame);renderer.dispose();},{once:true});}
+  try{animateMotion=false;init();bind();motionButton.setAttribute('aria-pressed',String(animateMotion));const span=motionButton.querySelector('span');if(span)span.textContent=animateMotion?'ON':'OFF';loading.classList.add('is-done');frame=requestAnimationFrame(tick);addEventListener('pagehide',()=>{cancelAnimationFrame(frame);renderer.dispose();},{once:true});}
   catch(cause){console.error('3D portfolio initialization failed',cause);loading.classList.add('is-done');error.hidden=false;}
 }
 start();
