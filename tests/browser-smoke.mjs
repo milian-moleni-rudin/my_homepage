@@ -65,6 +65,10 @@ async function verifyViewport(name, viewport) {
     }));
     assert.ok(Number.isFinite(coreLabel.left) && Number.isFinite(coreLabel.top),
       `${name}: core label should be projected into screen space`);
+    const visibleDestinations = await page.locator('.world-label').evaluateAll(nodes =>
+      nodes.filter(node => node.classList.contains('is-visible')).length,
+    );
+    assert.equal(visibleDestinations, 5, `${name}: all five destinations should remain in the navigable camera view`);
 
     await page.mouse.click(
       coreLabel.left - (viewport.width < 760 ? 14 : 26),
