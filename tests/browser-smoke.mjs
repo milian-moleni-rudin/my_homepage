@@ -14,6 +14,7 @@ const browser = await chromium.launch({
     '--use-gl=angle',
     '--use-angle=swiftshader',
     '--enable-unsafe-swiftshader',
+    '--touch-events=enabled',
   ],
 });
 
@@ -100,6 +101,12 @@ async function verifyViewport(name, viewport) {
       await page.waitForFunction(() => document.querySelector('#world')?.style.cursor === 'pointer');
     }
     if (mobile) {
+      const hitTarget = await page.evaluate(({ x, y }) => {
+        const target = document.elementFromPoint(x, y);
+        return { tag: target?.tagName, id: (target as HTMLElement | null)?.id };
+      }, { x: coreX, y: coreY });
+      assert.equal(hitTarget.id, 'world',
+        `mobile: the projected core point should hit the WebGL canvas; target: ${JSON.stringify(hitTarget)}`);
       await page.evaluate(() => {
         const canvas = document.querySelector('#world');
         window.__portfolioPointerEvents = [];
@@ -110,12 +117,22 @@ async function verifyViewport(name, viewport) {
           }));
         }
       });
-      await page.touchscreen.tap(coreX, coreY);
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send('Input.dispatchTouchEvent', {
+        type: 'touchStart',
+        touchPoints: [{ x: coreX, y: coreY, id: 1 }],
+      });
+      await cdp.send('Input.dispatchTouchEvent', {
+        type: 'touchEnd',
+        touchPoints: [],
+      });
+      await page.waitForTimeout(100);
       const pointerEvents = await page.evaluate(() => window.__portfolioPointerEvents);
       assert.ok(pointerEvents.some(event => event.type === 'pointerdown' && event.pointerType === 'touch'),
-        `mobile: touch should reach the WebGL canvas; events: ${JSON.stringify(pointerEvents)}`);
+        `mobile: real CDP touch input should reach the WebGL canvas; events: ${JSON.stringify(pointerEvents)}`);
       assert.ok(pointerEvents.some(event => event.type === 'pointerup' && event.pointerType === 'touch'),
-        `mobile: touch should complete on the WebGL canvas; events: ${JSON.stringify(pointerEvents)}`);
+        `mobile: real CDP touch input should complete on the WebGL canvas; events: ${JSON.stringify(pointerEvents)}`);
+      await cdp.detach();
     } else await page.mouse.click(coreX, coreY);
     assert.equal(await page.locator('#infoPanel').getAttribute('aria-hidden'), 'false',
       `${name}: clicking the 3D core should open its panel`);
