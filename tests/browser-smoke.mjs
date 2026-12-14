@@ -54,6 +54,14 @@ async function verifyViewport(name, viewport) {
     assert.ok(canvasBox && canvasBox.width >= viewport.width - 1 && canvasBox.height >= viewport.height - 1,
       `${name}: WebGL canvas should fill viewport`);
 
+    assert.equal(await page.locator('#motionToggle').getAttribute('aria-pressed'), 'false',
+      `${name}: motion should start disabled`);
+    await page.waitForTimeout(150);
+    const idleCount = await page.evaluate(() => window.__portfolioRenderSamples?.length ?? 0);
+    await page.waitForTimeout(300);
+    const idleCountAfter = await page.evaluate(() => window.__portfolioRenderSamples?.length ?? 0);
+    assert.equal(idleCountAfter, idleCount, `${name}: scene should not render continuously while idle`);
+
     await page.locator('#motionToggle').click();
     await page.waitForTimeout(2200);
     const frameSample = await page.evaluate(() => {
@@ -128,6 +136,13 @@ async function verifyViewport(name, viewport) {
     await page.locator('#panelClose').click();
     await page.waitForTimeout(400);
     assert.equal(await page.locator('#infoPanel').getAttribute('aria-hidden'), 'true');
+
+    await page.keyboard.press('ArrowLeft');
+    assert.equal(await page.locator('[data-destination="experience"]').evaluate(node => node.classList.contains('active')), true,
+      `${name}: ArrowLeft should move to the previous destination`);
+    await page.keyboard.press('Home');
+    assert.equal(await page.locator('[data-destination="core"]').evaluate(node => node.classList.contains('active')), true,
+      `${name}: Home should return to the core`);
 
     const motion = page.locator('#motionToggle');
     await motion.click();
