@@ -20,6 +20,7 @@ let focus=new THREE.Vector3(-2.4,0,0),targetFocus=focus.clone(),entered=false,dr
 let pointer=new THREE.Vector2(),hovered:Place|null=null,active:Id='core',pointerDirty=true;
 const places=new Map<Id,Place>(),hitMeshes:THREE.Mesh[]=[],moving:Array<{object:THREE.Object3D;speed:number;phase:number;radius?:number}>=[];
 const world=new THREE.Group();
+const projectedLabel=new THREE.Vector3();
 
 function glowTexture():THREE.CanvasTexture{
   const c=document.createElement('canvas');c.width=c.height=128;
@@ -36,7 +37,7 @@ function addGlow(parent:THREE.Object3D,color:THREE.Color,scale:number,opacity=.8
   sprite.scale.setScalar(scale);parent.add(sprite);return sprite;
 }
 function stars():THREE.Points{
-  const count=small?850:1500,positions=new Float32Array(count*3),colors=new Float32Array(count*3);
+  const count=small?500:1000,positions=new Float32Array(count*3),colors=new Float32Array(count*3);
   const palette=[C.paper,C.pink,C.violet,C.blue,C.ice];
   for(let i=0;i<count;i++){
     const r=16+Math.random()*48,a=Math.random()*Math.PI*2,v=Math.random()*2-1,h=Math.sqrt(1-v*v);
@@ -55,12 +56,12 @@ function nebula():void{
   }
 }
 function orbit(radius:number,color:THREE.Color,opacity:number):THREE.Mesh{
-  const mesh=new THREE.Mesh(new THREE.TorusGeometry(radius,.012,5,160),new THREE.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false}));
+  const mesh=new THREE.Mesh(new THREE.TorusGeometry(radius,.012,5,128),new THREE.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false}));
   mesh.rotation.x=Math.PI/2;return mesh;
 }
 function makeCore():THREE.Group{
   const group=new THREE.Group();
-  const nucleus=new THREE.Mesh(new THREE.SphereGeometry(.55,48,48),new THREE.MeshStandardMaterial({color:'#f1d8f1',emissive:'#b66ec5',emissiveIntensity:1.7,roughness:.24,metalness:.12}));
+  const nucleus=new THREE.Mesh(new THREE.SphereGeometry(.55,32,32),new THREE.MeshStandardMaterial({color:'#f1d8f1',emissive:'#b66ec5',emissiveIntensity:1.7,roughness:.24,metalness:.12}));
   nucleus.userData.id='core';hitMeshes.push(nucleus);group.add(nucleus);addGlow(group,C.violet,7.5,.9);
   const rings=[{r:2.2,tilt:[.72,.12,.2],c:C.pink,s:.32},{r:2.9,tilt:[-.88,.35,-.5],c:C.blue,s:-.22},{r:3.55,tilt:[.28,-.7,.95],c:C.ice,s:.16}] as const;
   rings.forEach((item,i)=>{
@@ -76,11 +77,11 @@ function makePlace(id:Id,index:string,name:string,copy:string,caption:string,xyz
   const group=new THREE.Group();
   const position:[number,number,number]=small?[xyz[0]*.55,xyz[1]*.55,xyz[2]*.55]:xyz;
   group.position.set(...position);
-  const planet=new THREE.Mesh(new THREE.IcosahedronGeometry(radius,4),new THREE.MeshStandardMaterial({color,roughness:.38,metalness:.24,emissive:color,emissiveIntensity:.18}));
+  const planet=new THREE.Mesh(new THREE.IcosahedronGeometry(radius,3),new THREE.MeshStandardMaterial({color,roughness:.38,metalness:.24,emissive:color,emissiveIntensity:.18}));
   planet.userData.id=id;hitMeshes.push(planet);group.add(planet);addGlow(group,color,radius*5.2,.72);
   const ring=new THREE.Mesh(new THREE.TorusGeometry(radius*1.65,.018,6,96),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.58,depthWrite:false}));
   ring.rotation.set(.9+radius*.12,.2,-.35);group.add(ring);world.add(group);
-  const path=new THREE.Mesh(new THREE.TorusGeometry(Math.hypot(...position),.008,4,180),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.13,depthWrite:false}));
+  const path=new THREE.Mesh(new THREE.TorusGeometry(Math.hypot(...position),.008,4,120),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.13,depthWrite:false}));
   path.rotation.set(.12,.3,.08);world.add(path);
   const label=document.querySelector<HTMLElement>(`[data-label="${id}"]`);if(!label)throw new Error('Missing label '+id);
   moving.push({object:group,speed:.06+radius*.012,phase:position[0]*.2});
@@ -89,13 +90,11 @@ function makePlace(id:Id,index:string,name:string,copy:string,caption:string,xyz
 function init():void{
   scene=new THREE.Scene();scene.background=new THREE.Color('#070a20');scene.fog=new THREE.FogExp2('#070a20',.012);
   camera=new THREE.PerspectiveCamera(small?49:42,innerWidth/innerHeight,.1,180);camera.position.set(0,1.3,distance);
-  renderer=new THREE.WebGLRenderer({canvas,antialias:!small,alpha:false,powerPreference:'high-performance'});
-  renderer.setPixelRatio(Math.min(devicePixelRatio||1,small?1.25:1.65));renderer.setSize(innerWidth,innerHeight,false);
+  renderer=new THREE.WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:'high-performance'});
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,small?1:1.25));renderer.setSize(innerWidth,innerHeight,false);
   renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
-  scene.add(world,stars());nebula();scene.add(new THREE.AmbientLight('#a9b5ff',.48));
-  const key=new THREE.PointLight('#d9c4ff',95,32,1.8);key.position.set(0,1,1.5);scene.add(key);
-  const blue=new THREE.PointLight('#526dff',55,26,2);blue.position.set(-7,4,-4);scene.add(blue);
-  const warm=new THREE.PointLight('#d18dc8',42,24,2);warm.position.set(6,-5,-3);scene.add(warm);
+  scene.add(world,stars(),new THREE.HemisphereLight('#b7c3ff','#080b22',.85));nebula();
+  const key=new THREE.DirectionalLight('#e2d4ff',2.1);key.position.set(-4,7,9);scene.add(key);
   const core=makeCore(),coreLabel=document.querySelector<HTMLElement>('[data-label="core"]');if(!coreLabel)throw new Error('Missing core label');
   world.add(core);places.set('core',{id:'core',index:'00',title:'The Origin',copy:'En plats att börja från. Här samlas riktningen, nyfikenheten och idéerna som formar resten av världen.',foot:'THE BEGINNING',point:new THREE.Vector3(),color:C.pink,group:core,label:coreLabel});
   const specs:Array<[Id,string,string,string,string,[number,number,number],THREE.Color,number]>=[
@@ -123,9 +122,9 @@ function cameraStep(dt:number):void{
 }
 function labelStep():void{
   for(const place of places.values()){
-    const p=place.point.clone().project(camera),visible=p.z<1&&p.z>-1&&Math.abs(p.x)<1.15&&Math.abs(p.y)<1.15;
+    const p=projectedLabel.copy(place.point).project(camera),visible=p.z<1&&p.z>-1&&Math.abs(p.x)<1.15&&Math.abs(p.y)<1.15;
     place.label.classList.toggle('is-visible',entered&&visible);
-    if(visible){place.label.style.left=((p.x*.5+.5)*innerWidth+(small?14:26))+'px';place.label.style.top=((-p.y*.5+.5)*innerHeight-(small?14:24))+'px';place.label.style.opacity=String(Math.max(.35,1-Math.max(0,p.z)*.55));}
+    if(visible){const left=((p.x*.5+.5)*innerWidth+(small?14:26))+'px';const top=((-p.y*.5+.5)*innerHeight-(small?14:24))+'px';const opacity=String(Math.max(.35,1-Math.max(0,p.z)*.55));if(place.label.style.left!==left)place.label.style.left=left;if(place.label.style.top!==top)place.label.style.top=top;if(place.label.style.opacity!==opacity)place.label.style.opacity=opacity;}
   }
 }
 function hoverStep():void{
@@ -156,7 +155,7 @@ function bind():void{
   canvas.addEventListener('wheel',e=>{e.preventDefault();targetDistance=THREE.MathUtils.clamp(targetDistance+e.deltaY*.008,6.5,27);},{passive:false});
   motionButton.addEventListener('click',()=>{animateMotion=!animateMotion;motionButton.setAttribute('aria-pressed',String(animateMotion));const span=motionButton.querySelector('span');if(span)span.textContent=animateMotion?'ON':'OFF';});
   addEventListener('keydown',e=>{if(e.key==='Escape')closePanel();if(e.key==='Enter'&&!entered)enter();});
-  addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<760?49:42;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio||1,innerWidth<760?1.25:1.65));renderer.setSize(innerWidth,innerHeight,false);},{passive:true});
+  addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<760?49:42;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio||1,innerWidth<760?1:1.25));renderer.setSize(innerWidth,innerHeight,false);},{passive:true});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)last=0;});
 }
 function start():void{
