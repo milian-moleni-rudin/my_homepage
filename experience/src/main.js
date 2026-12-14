@@ -1,1 +1,355 @@
-const payload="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";const bytes=Uint8Array.from(atob(payload),c=>c.charCodeAt(0));const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));const source=await new Response(stream).text();const url=URL.createObjectURL(new Blob([source],{type:"text/javascript"}));await import(url);
+import * as THREE from 'three';
+
+const byId = (id) => {
+  const node = document.getElementById(id);
+  if (!node) throw new Error('Missing element #' + id);
+  return node;
+};
+
+const canvas = byId('world');
+const loading = byId('loading');
+const errorMessage = byId('errorMessage');
+const motionButton = byId('motionToggle');
+const motionState = motionButton.querySelector('span');
+const small = matchMedia('(max-width: 760px)').matches;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const memory = navigator.deviceMemory;
+const lowPower = (navigator.hardwareConcurrency || 4) <= 4 || (memory !== undefined && memory <= 4);
+const pixelRatioCap = small ? (lowPower ? .8 : .95) : (lowPower ? .9 : 1.25);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#070a20');
+scene.fog = new THREE.FogExp2('#070a20', .012);
+
+const camera = new THREE.PerspectiveCamera(small ? 48 : 42, innerWidth / innerHeight, .1, 180);
+camera.position.set(0, .15, small ? 10.8 : 9.6);
+camera.lookAt(0, 0, 0);
+
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, pixelRatioCap));
+renderer.setSize(innerWidth, innerHeight, false);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+renderer.info.autoReset = true;
+
+const palette = {
+  paper: new THREE.Color('#e8e7e2'),
+  pink: new THREE.Color('#d7a3d8'),
+  violet: new THREE.Color('#9a8af0'),
+  blue: new THREE.Color('#7186ff'),
+  ice: new THREE.Color('#9bd8ed')
+};
+
+function makeGlowTexture() {
+  const surface = document.createElement('canvas');
+  surface.width = surface.height = 128;
+  const context = surface.getContext('2d');
+  if (!context) throw new Error('Canvas unavailable');
+  const gradient = context.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gradient.addColorStop(0, 'rgba(205,190,255,.5)');
+  gradient.addColorStop(.24, 'rgba(130,115,235,.22)');
+  gradient.addColorStop(.58, 'rgba(75,80,190,.06)');
+  gradient.addColorStop(1, 'rgba(40,45,120,0)');
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, 128, 128);
+  const texture = new THREE.CanvasTexture(surface);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+const glowTexture = makeGlowTexture();
+
+function addGlow(parent, color, size, opacity = .8) {
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: glowTexture, color, transparent: true, opacity,
+    depthWrite: false, blending: THREE.AdditiveBlending
+  }));
+  glow.scale.setScalar(size);
+  parent.add(glow);
+  return glow;
+}
+
+function makeStarfield() {
+  const count = small ? 340 : 520;
+  const positions = new Float32Array(count * 3);
+  const colors = new Float32Array(count * 3);
+  const colorset = [palette.paper, palette.pink, palette.violet, palette.blue, palette.ice];
+  for (let i = 0; i < count; i++) {
+    const radius = 16 + Math.random() * 48;
+    const angle = Math.random() * Math.PI * 2;
+    const vertical = Math.random() * 2 - 1;
+    const horizontal = Math.sqrt(1 - vertical * vertical);
+    positions.set([Math.cos(angle) * horizontal * radius, vertical * radius * .72, Math.sin(angle) * horizontal * radius], i * 3);
+    const color = colorset[Math.floor(Math.random() * colorset.length)];
+    colors.set([color.r, color.g, color.b], i * 3);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  return new THREE.Points(geometry, new THREE.PointsMaterial({
+    size: .065, vertexColors: true, transparent: true, opacity: .8, depthWrite: false
+  }));
+}
+
+function addNebula() {
+  const fields = [
+    [-8, 4, -15, 16, 11, '#5962c9', .34],
+    [10, -5, -18, 18, 12, '#8c5eae', .25],
+    [0, 9, -23, 23, 12, '#3e5bba', .2]
+  ];
+  for (const [x, y, z, width, height, color, opacity] of fields) {
+    const cloud = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: glowTexture, color, transparent: true, opacity, depthWrite: false,
+      blending: THREE.AdditiveBlending
+    }));
+    cloud.position.set(x, y, z);
+    cloud.scale.set(width, height, 1);
+    scene.add(cloud);
+  }
+}
+
+function makePlanetTexture() {
+  const surface = document.createElement('canvas');
+  surface.width = 1024;
+  surface.height = 512;
+  const ctx = surface.getContext('2d');
+  if (!ctx) throw new Error('Canvas texture unavailable');
+
+  const ocean = ctx.createLinearGradient(0, 0, 1024, 512);
+  ocean.addColorStop(0, '#172b55');
+  ocean.addColorStop(.48, '#315a86');
+  ocean.addColorStop(1, '#17213f');
+  ctx.fillStyle = ocean;
+  ctx.fillRect(0, 0, 1024, 512);
+
+  // Soft latitude bands give the first planet a calm, readable surface.
+  for (let i = 0; i < 18; i++) {
+    ctx.fillStyle = i % 2 ? 'rgba(135,177,202,.045)' : 'rgba(8,19,48,.055)';
+    ctx.fillRect(0, i * 30, 1024, 15);
+  }
+
+  const continents = [
+    [[110,125],[155,80],[225,93],[253,135],[225,178],[191,194],[164,248],[123,222],[92,175]],
+    [[330,70],[388,48],[442,79],[454,124],[419,158],[432,203],[395,232],[359,197],[342,145]],
+    [[560,116],[612,78],[690,91],[731,131],[714,181],[666,199],[640,252],[594,226],[571,176]],
+    [[810,58],[875,76],[914,126],[886,165],[840,151],[798,112]],
+    [[745,290],[788,260],[834,282],[853,325],[821,373],[777,360],[751,329]],
+    [[250,335],[300,306],[344,329],[355,371],[321,416],[275,402],[245,370]]
+  ];
+  for (let i = 0; i < continents.length; i++) {
+    const points = continents[i];
+    ctx.beginPath();
+    points.forEach(([x, y], index) => index ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+    ctx.closePath();
+    const land = ctx.createLinearGradient(0, 60 + i * 30, 0, 430);
+    land.addColorStop(0, '#8bb3a7');
+    land.addColorStop(.5, '#648f88');
+    land.addColorStop(1, '#3e6b70');
+    ctx.fillStyle = land;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(192,218,197,.16)';
+    ctx.lineWidth = 5;
+    ctx.stroke();
+  }
+
+  // Polar ice and fine cloud wisps add detail without dominating the silhouette.
+  const polar = ctx.createLinearGradient(0, 0, 0, 512);
+  polar.addColorStop(0, 'rgba(224,232,231,.78)');
+  polar.addColorStop(.12, 'rgba(224,232,231,0)');
+  polar.addColorStop(.84, 'rgba(224,232,231,0)');
+  polar.addColorStop(1, 'rgba(224,232,231,.7)');
+  ctx.fillStyle = polar;
+  ctx.fillRect(0, 0, 1024, 512);
+  for (let i = 0; i < 44; i++) {
+    const x = Math.random() * 1024;
+    const y = 45 + Math.random() * 420;
+    ctx.beginPath();
+    ctx.ellipse(x, y, 18 + Math.random() * 65, 2 + Math.random() * 5, -.15, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(220,231,233,.09)';
+    ctx.fill();
+  }
+
+  const texture = new THREE.CanvasTexture(surface);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
+  return texture;
+}
+
+const planet = new THREE.Group();
+scene.add(planet);
+
+const planetRadius = small ? 2.05 : 2.35;
+const planetGeometry = new THREE.SphereGeometry(planetRadius, 64, 48);
+const planetMaterial = new THREE.MeshStandardMaterial({
+  map: makePlanetTexture(),
+  roughness: .92,
+  metalness: .02
+});
+const globe = new THREE.Mesh(planetGeometry, planetMaterial);
+planet.add(globe);
+
+const atmosphere = new THREE.Mesh(
+  new THREE.SphereGeometry(planetRadius * 1.055, 48, 36),
+  new THREE.MeshBasicMaterial({
+    color: '#8eb8ed', transparent: true, opacity: .105,
+    side: THREE.BackSide, blending: THREE.AdditiveBlending, depthWrite: false
+  })
+);
+planet.add(atmosphere);
+addGlow(planet, palette.blue, planetRadius * 5.2, .24);
+
+// A thin, tilted orbital belt frames the planet without turning into a navigation system.
+const orbitalGroup = new THREE.Group();
+orbitalGroup.rotation.set(1.13, -.22, -.28);
+scene.add(orbitalGroup);
+
+function makeOrbit(radius, tube, color, opacity) {
+  const mesh = new THREE.Mesh(
+    new THREE.TorusGeometry(radius, tube, 5, 180),
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false })
+  );
+  orbitalGroup.add(mesh);
+  return mesh;
+}
+makeOrbit(planetRadius * 1.55, .012, palette.ice, .48);
+makeOrbit(planetRadius * 1.72, .006, palette.violet, .28);
+makeOrbit(planetRadius * 1.9, .004, palette.pink, .2);
+
+const moonOrbit = new THREE.Group();
+moonOrbit.rotation.set(1.13, -.22, -.28);
+scene.add(moonOrbit);
+const moon = new THREE.Mesh(
+  new THREE.SphereGeometry(.19, 20, 16),
+  new THREE.MeshStandardMaterial({ color: '#c4b5d7', roughness: 1, emissive: '#453a68', emissiveIntensity: .16 })
+);
+moon.position.set(planetRadius * 1.72, 0, 0);
+moonOrbit.add(moon);
+addGlow(moon, palette.pink, .72, .55);
+
+const satellite = new THREE.Mesh(
+  new THREE.SphereGeometry(.075, 14, 12),
+  new THREE.MeshBasicMaterial({ color: '#9bd8ed' })
+);
+satellite.position.set(-planetRadius * 1.9, 0, 0);
+orbitalGroup.add(satellite);
+addGlow(satellite, palette.ice, .42, .5);
+
+const ambient = new THREE.HemisphereLight('#b7c3ff', '#080b22', .85);
+scene.add(ambient);
+const keyLight = new THREE.DirectionalLight('#e2d4ff', 2.1);
+keyLight.position.set(-4, 7, 9);
+scene.add(keyLight);
+const rimLight = new THREE.PointLight('#6f8dff', 8, 22, 2);
+rimLight.position.set(5, -2, -4);
+scene.add(rimLight);
+scene.add(makeStarfield());
+addNebula();
+
+const dustCount = small ? 90 : 150;
+const dustPositions = new Float32Array(dustCount * 3);
+for (let i = 0; i < dustCount; i++) {
+  const angle = Math.random() * Math.PI * 2;
+  const radius = planetRadius * (1.45 + Math.random() * .85);
+  dustPositions.set([Math.cos(angle) * radius, (Math.random() - .5) * 1.3, Math.sin(angle) * radius], i * 3);
+}
+const dustGeometry = new THREE.BufferGeometry();
+dustGeometry.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
+const dust = new THREE.Points(dustGeometry, new THREE.PointsMaterial({
+  color: '#c6c8ed', size: .025, transparent: true, opacity: .62, depthWrite: false
+}));
+scene.add(dust);
+
+let motionEnabled = !reducedMotion;
+let frame = 0;
+let last = 0;
+let elapsed = 0;
+let needsRender = true;
+const renderSamples = [];
+const renderCosts = [];
+window.__portfolioRenderSamples = renderSamples;
+window.__portfolioRenderCosts = renderCosts;
+
+function render(now) {
+  frame = 0;
+  if (document.hidden) return;
+  const dt = Math.min(.04, last ? (now - last) / 1000 : .016);
+  last = now;
+  if (motionEnabled) elapsed += dt;
+
+  if (motionEnabled) {
+    globe.rotation.y += dt * .035;
+    planet.rotation.y += dt * .006;
+    orbitalGroup.rotation.y += dt * .055;
+    moonOrbit.rotation.y += dt * .085;
+    dust.rotation.y -= dt * .018;
+    atmosphere.rotation.y -= dt * .012;
+  }
+
+  if (motionEnabled || needsRender) {
+    const started = performance.now();
+    renderer.render(scene, camera);
+    const cost = performance.now() - started;
+    renderCosts.push(cost);
+    if (renderCosts.length > 180) renderCosts.shift();
+    if (lastRenderAt) renderSamples.push(started - lastRenderAt);
+    lastRenderAt = started;
+    if (renderSamples.length > 180) renderSamples.shift();
+    needsRender = false;
+  }
+  if (motionEnabled) frame = requestAnimationFrame(render);
+}
+let lastRenderAt = 0;
+
+function requestRender() {
+  needsRender = true;
+  if (!frame) frame = requestAnimationFrame(render);
+}
+
+function setMotion(enabled) {
+  motionEnabled = enabled;
+  motionButton.setAttribute('aria-pressed', String(enabled));
+  if (motionState) motionState.textContent = enabled ? 'ON' : 'OFF';
+  if (enabled) requestRender();
+  else {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    requestRender();
+  }
+}
+
+motionButton.addEventListener('click', () => setMotion(!motionEnabled));
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.fov = innerWidth < 760 ? 48 : 42;
+  camera.position.z = innerWidth < 760 ? 10.8 : 9.6;
+  camera.updateProjectionMatrix();
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, innerWidth < 760 ? (lowPower ? .8 : .95) : (lowPower ? .9 : 1.25)));
+  renderer.setSize(innerWidth, innerHeight, false);
+  requestRender();
+}, { passive: true });
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    last = 0;
+  } else {
+    last = 0;
+    requestRender();
+  }
+});
+
+try {
+  setMotion(motionEnabled);
+  loading.classList.add('is-done');
+  addEventListener('pagehide', () => {
+    if (frame) cancelAnimationFrame(frame);
+    renderer.dispose();
+    planetGeometry.dispose();
+    planetMaterial.dispose();
+  }, { once: true });
+} catch (cause) {
+  console.error('Planet scene initialization failed', cause);
+  loading.classList.add('is-done');
+  errorMessage.hidden = false;
+}
