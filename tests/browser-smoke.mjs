@@ -103,7 +103,7 @@ async function verifyViewport(name, viewport) {
     if (mobile) {
       const hitTarget = await page.evaluate(({ x, y }) => {
         const target = document.elementFromPoint(x, y);
-        return { tag: target?.tagName, id: (target as HTMLElement | null)?.id };
+        return { tag: target?.tagName, id: target?.id };
       }, { x: coreX, y: coreY });
       assert.equal(hitTarget.id, 'world',
         `mobile: the projected core point should hit the WebGL canvas; target: ${JSON.stringify(hitTarget)}`);
