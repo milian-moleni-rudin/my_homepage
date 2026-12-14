@@ -114,7 +114,7 @@ function select(place:Place,show=true):void{
 function closePanel():void{panel.classList.remove('is-open');panel.setAttribute('aria-hidden','true');}
 function enter():void{if(entered)return;entered=true;intro.classList.add('is-hidden');const core=places.get('core');if(core)select(core,false);}
 function cameraStep(dt:number):void{
-  const ease=1-Math.exp(-dt*4.5);yaw+=(targetYaw-yaw)*ease;pitch+=(targetPitch-pitch)*ease;distance+=(targetDistance-distance)*ease;focus.lerp(targetFocus,ease);
+  const ease=reduce?1:1-Math.exp(-dt*4.5);yaw+=(targetYaw-yaw)*ease;pitch+=(targetPitch-pitch)*ease;distance+=(targetDistance-distance)*ease;focus.lerp(targetFocus,ease);
   const horizontal=Math.cos(pitch)*distance;
   camera.position.set(focus.x+Math.sin(yaw)*horizontal,focus.y+Math.sin(pitch)*distance,focus.z+Math.cos(yaw)*horizontal);camera.lookAt(focus);
 }
