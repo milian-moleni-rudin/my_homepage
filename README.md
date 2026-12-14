@@ -16,7 +16,9 @@ The new `/experience/` route is an isolated prototype alongside the existing sit
 - Semantic HTML and hand-written CSS.
 - TypeScript compiled directly with `tsc`; no bundler or framework.
 - Three.js for the 3D scene, loaded as a browser ES module through an import map.
-- Procedural space scene, atomic/orbital core, four destinations, custom camera orbit and zoom, raycast selection, floating information panels, responsive controls and reduced-motion support.
+- Procedural space scene, atomic/orbital core, four destinations, custom camera orbit and zoom, raycast selection, floating information panels, keyboard navigation and responsive layout.
+- Rendering is demand-driven while idle; motion is opt-in. Desktop rendering cost is reduced with a capped pixel ratio and lighter scene geometry.
+- Browser CI validates desktop interactions and reports both observed frame cadence and CPU render cost. Mobile currently receives layout/navigation smoke coverage; touch-raycast validation is deferred.
 - Placeholder copy only; final portfolio information will be added after the 3D foundation is approved.
 
 Install the exact dependency versions with `npm ci`, then run `npm run typecheck` and `npm run build`. After building, serve the repository root with `python -m http.server 8000` and open `http://localhost:8000/experience/`. Three.js and fonts are loaded from CDNs.
