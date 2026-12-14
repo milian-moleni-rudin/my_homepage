@@ -1,0 +1,9 @@
+{
+  "name": "milian-portfolio-experience",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": { "build": "tsc -p tsconfig.json", "typecheck": "tsc -p tsconfig.json --noEmit" },
+  "dependencies": { "three": "0.180.0" },
+  "devDependencies": { "typescript": "5.9.3" }
+}
