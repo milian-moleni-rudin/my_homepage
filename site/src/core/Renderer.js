@@ -31,26 +31,32 @@ void main(){
    fbm3(p*2.8+vec3(5.2,1.3,0.6)),
    fbm3(p*2.8+vec3(0.2,4.1,3.7))
  );
- vec3 flow=p*2.6+(warp-.5)*1.25;
- float broad=fbm4(flow*2.2);
- float middle=fbm3(flow*4.6+vec3(2.4,1.1,3.2));
- float ribbons=sin((broad*.72+middle*.28)*15.0+fbm2(flow*8.0)*1.35);
- float ribbonMask=smoothstep(-.38,.68,ribbons);
- float cloudy=fbm3(flow*7.0+vec3(4.0,2.0,1.0));
- vec3 porcelain=vec3(.56,.67,.84);
- vec3 glacier=vec3(.27,.43,.72);
- vec3 azure=vec3(.20,.36,.70);
- vec3 periwinkle=vec3(.43,.46,.76);
- vec3 lavender=vec3(.54,.48,.76);
- vec3 base=mix(glacier,porcelain,smoothstep(.30,.72,broad));
- base=mix(base,azure,smoothstep(.48,.78,cloudy)*.22);
- base=mix(base,periwinkle,smoothstep(.18,.78,ribbonMask)*.24);
- base=mix(base,lavender,smoothstep(.56,.94,middle)*.22);
- float softVeil=smoothstep(.28,.78,fbm3(flow*2.0+vec3(7.0,1.0,4.0)));
- base=mix(base,vec3(.68,.75,.88),softVeil*.16);
- // Keep fine detail low amplitude so the surface reads as polished marble.
- float micro=fbm3(flow*28.0);
- base*=.985+micro*.035;
+ // A saturated royal-blue body with broad, fluid mineral ribbons.
+ // Domain warping bends the bands into flowing marble instead of cloudy noise spots.
+ vec3 flow=p*2.15+(warp-.5)*1.75;
+ float broad=fbm4(flow*2.0);
+ float middle=fbm3(flow*3.8+vec3(2.4,1.1,3.2));
+ float veinField=sin((broad*.76+middle*.24)*12.5+fbm2(flow*6.2)*1.05);
+ float paleVeins=smoothstep(-.18,.54,veinField);
+ float cloudy=fbm3(flow*5.2+vec3(4.0,2.0,1.0));
+ vec3 royalBlue=vec3(.105,.205,.49);
+ vec3 cobalt=vec3(.16,.30,.64);
+ vec3 midBlue=vec3(.27,.41,.72);
+ vec3 iceBlue=vec3(.48,.60,.81);
+ vec3 softWhite=vec3(.69,.75,.87);
+ vec3 lavender=vec3(.43,.39,.66);
+ vec3 base=mix(royalBlue,cobalt,smoothstep(.22,.78,broad)*.72);
+ base=mix(base,midBlue,smoothstep(.36,.78,cloudy)*.32);
+ float veinStrength=smoothstep(.28,.82,paleVeins)*(.40+.35*smoothstep(.30,.78,middle));
+ base=mix(base,iceBlue,veinStrength*.72);
+ base=mix(base,softWhite,veinStrength*.25);
+ float lilacFlow=smoothstep(.52,.84,middle)*smoothstep(.15,.80,paleVeins);
+ base=mix(base,lavender,lilacFlow*.24);
+ // Low-frequency veils soften transitions without lifting the whole surface.
+ float softVeil=smoothstep(.30,.76,fbm3(flow*1.65+vec3(7.0,1.0,4.0)));
+ base=mix(base,midBlue,softVeil*.10);
+ float micro=fbm3(flow*24.0);
+ base*=.992+micro*.018;
  float cloudField=fbm4(p*6.4+vec3(uTime*.0018,0.0,uTime*.0007)+warp*.36);
  float cloudDetail=fbm3(p*18.0+vec3(0.0,uTime*.0012,0.0));
  float cloudMask=smoothstep(.48,.70,cloudField)*(.10+.12*cloudDetail);
@@ -58,10 +64,10 @@ void main(){
  float diffuse=max(dot(n,lightDir),0.0); float wrap=max((dot(n,lightDir)+.22)/1.22,0.0);
  vec3 halfDir=normalize(lightDir+viewDir); float spec=pow(max(dot(n,halfDir),0.0),42.0)*.13;
  float fresnel=pow(1.0-max(dot(n,viewDir),0.0),3.0);
- vec3 lit=base*(.58+.52*wrap)+vec3(.78,.88,1.0)*spec;
- lit+=vec3(.045,.085,.17)*fresnel;
- float night=1.0-smoothstep(-.38,.18,dot(n,lightDir));
- lit=mix(lit,lit*vec3(.84,.87,.96)+vec3(.045,.055,.12),night*.34);
+ vec3 lit=base*(.40+.78*wrap)+vec3(.72,.82,1.0)*spec;
+ lit+=vec3(.025,.055,.14)*fresnel;
+ float night=1.0-smoothstep(-.30,.16,dot(n,lightDir));
+ lit=mix(lit,lit*vec3(.48,.57,.79)+vec3(.012,.025,.075),night*.52);
  outColor=vec4(lit,1.0);
 }
 `;
@@ -192,7 +198,7 @@ export class Renderer {
     this.view=mat4Identity();this.projection=mat4Identity();this.viewProjection=mat4Identity();this.model=mat4Identity();this.mvp=mat4Identity();
     this.rotationX=mat4Identity();this.rotationY=mat4Identity();this.translation=mat4Identity();
     this.atmosphereScale=mat4Identity();this.atmosphereModel=mat4Identity();this.atmosphereMvp=mat4Identity();this.atmosphereView=mat4Identity();
-    this.camera=[0,0,7.25];this.target=[0,0,0];this.up=[0,1,0];
+    this.camera=[0,0,8.2];this.cameraDistance=8.2;this.target=[0,0,0];this.up=[0,1,0];
     try { this.init(); } catch(error) { this.dispose(); throw error; }
   }
   track(resource,type){this.resources.push([resource,type]);return resource;}
@@ -222,8 +228,15 @@ export class Renderer {
   }
   createIndexedMesh(data,components){const gl=this.gl,vao=this.track(gl.createVertexArray(),'vao'),vbo=this.track(gl.createBuffer(),'buffer'),ibo=this.track(gl.createBuffer(),'buffer');const stride=components*4;gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,data.vertices,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,data.indices,gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,stride,0);if(components===8){gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,stride,12);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,2,gl.FLOAT,false,stride,24);}else{gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,1,gl.FLOAT,false,stride,12);}gl.bindVertexArray(null);return {vao,count:data.indices.length,indexType:gl.UNSIGNED_SHORT};}
   createStars(data){const gl=this.gl,vao=this.track(gl.createVertexArray(),'vao'),vbo=this.track(gl.createBuffer(),'buffer');gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,20,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,1,gl.FLOAT,false,20,12);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,1,gl.FLOAT,false,20,16);gl.bindVertexArray(null);return {vao,count:data.length/5};}
-  resize(width,height){this.width=Math.max(1,width);this.height=Math.max(1,height);this.pixelRatio=Math.min(window.devicePixelRatio||1,this.width<700?1.25:1.6);const w=Math.round(this.width*this.pixelRatio),h=Math.round(this.height*this.pixelRatio);if(this.canvas.width!==w||this.canvas.height!==h){this.canvas.width=w;this.canvas.height=h;}this.gl.viewport(0,0,w,h);mat4Perspective(this.projection,Math.PI/4.2,w/h,.1,100);}
-  setCamera(pointerX=0,pointerY=0){this.camera[0]=pointerX*.24;this.camera[1]=-pointerY*.16;this.camera[2]=7.25;mat4LookAt(this.view,this.camera,this.target,this.up);mat4Multiply(this.viewProjection,this.projection,this.view);}
+  resize(width,height){this.width=Math.max(1,width);this.height=Math.max(1,height);this.pixelRatio=Math.min(window.devicePixelRatio||1,this.width<700?1.25:1.6);const w=Math.round(this.width*this.pixelRatio),h=Math.round(this.height*this.pixelRatio);if(this.canvas.width!==w||this.canvas.height!==h){this.canvas.width=w;this.canvas.height=h;}this.gl.viewport(0,0,w,h);mat4Perspective(this.projection,Math.PI/4.2,w/h,.1,100);this.updateCameraDistance();}
+  updateCameraDistance(){
+    const aspect=this.width/this.height;
+    const halfFov=Math.PI/4.2*.5;
+    const limitingAxis=Math.min(1,aspect);
+    // Fit the complete outer ring radius with a calm margin on portrait and landscape screens.
+    this.cameraDistance=(1.96*1.18)/(Math.tan(halfFov)*Math.max(.35,limitingAxis));
+  }
+  setCamera(pointerX=0,pointerY=0){this.camera[0]=pointerX*.12;this.camera[1]=-pointerY*.08;this.camera[2]=this.cameraDistance;mat4LookAt(this.view,this.camera,this.target,this.up);mat4Multiply(this.viewProjection,this.projection,this.view);}
   render(elapsed,sceneState){const gl=this.gl;gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,this.canvas.width,this.canvas.height);gl.clearColor(.003,.008,.02,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     gl.disable(gl.DEPTH_TEST);gl.useProgram(this.backgroundProgram);gl.bindVertexArray(this.backgroundVao);gl.uniform2f(this.locations.bg.resolution,this.canvas.width,this.canvas.height);gl.uniform1f(this.locations.bg.time,elapsed);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);
     this.setCamera(0,0);
