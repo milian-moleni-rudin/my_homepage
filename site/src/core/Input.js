@@ -25,12 +25,7 @@ export class Input {
     if(this.dragging){
       const dx=event.clientX-this.lastPointerX,dy=event.clientY-this.lastPointerY;
       this.lastPointerX=event.clientX;this.lastPointerY=event.clientY;
-      const now=performance.now(),dt=Math.max(.008,Math.min((now-this.lastMoveTime)*.001,.05));
-      this.lastMoveTime=now;
       const sensitivity=.00265;
-      const vx=dx*sensitivity/dt,vy=dy*sensitivity*.78/dt;
-      this.velocityY=this.velocityY*.42+vx*.58;
-      this.velocityX=this.velocityX*.42+vy*.58;
       this.dragRotationY+=dx*sensitivity;
       this.dragRotationX=Math.max(-.72,Math.min(.72,this.dragRotationX+dy*sensitivity*.78));
       return;
@@ -40,7 +35,7 @@ export class Input {
     this.targetY=((event.clientY-rect.top)/rect.height-.5)*2;
   }
   onPointerUp(event){
-    this.dragging=false;this.element.classList.remove('is-dragging');
+    this.dragging=false;this.velocityX=0;this.velocityY=0;this.element.classList.remove('is-dragging');
     if(event.pointerId!==undefined&&this.element.hasPointerCapture?.(event.pointerId))this.element.releasePointerCapture(event.pointerId);
   }
   onPointerLeave(){if(this.dragging)return;this.targetX=0;this.targetY=0;this.keys.clear();}
@@ -62,15 +57,7 @@ export class Input {
     const easing=1-Math.exp(-delta*2.8);
     this.pointerX+=(this.targetX-this.pointerX)*easing;
     this.pointerY+=(this.targetY-this.pointerY)*easing;
-    if(!this.dragging&&!this.reducedMotion){
-      this.dragRotationY+=this.velocityY*delta;
-      this.dragRotationX=Math.max(-.72,Math.min(.72,this.dragRotationX+this.velocityX*delta));
-      // Short, gentle coast: the idle planetary rotation becomes dominant quickly after release.
-      const damping=Math.exp(-delta*5.2);
-      this.velocityX*=damping;this.velocityY*=damping;
-      if(Math.abs(this.velocityX)<.003)this.velocityX=0;
-      if(Math.abs(this.velocityY)<.003)this.velocityY=0;
-    }
+    // The scene owns idle rotation; input only changes orientation while the pointer is held.
   }
   dispose(){
     this.element.removeEventListener('pointermove',this.onPointerMove);
