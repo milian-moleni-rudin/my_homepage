@@ -216,10 +216,11 @@ const bodyMaterial = new THREE.MeshStandardMaterial({
 const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
 planet.add(body);
 
+const cloudTexture = makeCloudTexture();
 const cloudLayer = new THREE.Mesh(
   new THREE.SphereGeometry(radius * 1.009, 112, 80),
   new THREE.MeshStandardMaterial({
-    map: makeCloudTexture(),
+    map: cloudTexture,
     transparent: true,
     opacity: .72,
     roughness: 1,
@@ -233,7 +234,7 @@ planet.add(cloudLayer);
 const highClouds = new THREE.Mesh(
   new THREE.SphereGeometry(radius * 1.014, 96, 72),
   new THREE.MeshBasicMaterial({
-    map: makeCloudTexture(),
+    map: cloudTexture,
     color: '#a9c5ff',
     transparent: true,
     opacity: .16,
