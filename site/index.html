@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#030914">
+  <meta name="description" content="Milian Moléni Rudin — Portfolio Engine">
+  <title>Milian Moléni Rudin — Portfolio Engine</title>
+  <link rel="preload" href="./styles.css" as="style">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="universe" aria-label="Interaktiv planetmiljö">
+    <canvas id="universe-canvas" aria-label="En blå planet med ringar i rymden" role="img" tabindex="0"></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+    <header class="identity" aria-label="Projektidentitet">
+      <p class="identity__eyebrow">PERSONAL PORTFOLIO / ENGINE STUDY</p>
+      <p class="identity__name">MILIAN <span>MOLÉNI RUDIN</span></p>
+    </header>
+    <div class="coordinates" aria-hidden="true">
+      <span class="coordinates__dot"></span>
+      <span>DEEP SPACE</span>
+      <span class="coordinates__divider"></span>
+      <span id="render-status">INITIALIZING</span>
+    </div>
+    <div class="scene-caption" aria-hidden="true">
+      <span class="scene-caption__index">01</span>
+      <span class="scene-caption__line"></span>
+      <span class="scene-caption__label">A WORLD OF ITS OWN</span>
+    </div>
+    <p class="interaction-hint" id="interaction-hint">RÖR MUSEN ELLER ANVÄND PILTANGENTERNA</p>
+    <div class="error-panel" id="webgl-error" role="status" hidden>
+      <p class="error-panel__title">3D-rendering är inte tillgänglig</p>
+      <p>Den här upplevelsen kräver en webbläsare med stöd för WebGL 2.</p>
+    </div>
+  </main>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
