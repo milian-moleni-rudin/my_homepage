@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: portfolio-experience-\${{ github.ref }}
+  group: portfolio-experience
   cancel-in-progress: true
 
 jobs:
