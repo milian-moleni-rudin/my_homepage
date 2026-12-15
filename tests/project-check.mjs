@@ -21,7 +21,7 @@ assert.match(renderer, /float encke = gap\(r, \.835/);
 assert.match(renderer, /Draw rings last/);
 assert.match(renderer, /function starData/);
 assert.match(renderer, /createIndexedMesh\(ringData\(\),4\)/);
-assert.match(renderer, /uMvp,false,this\.mvp/);
+assert.match(renderer, /locations\.ring\.mvp,false,this\.mvp/);
 assert.match(scene, /rotationSpeed/);
 assert.match(input, /dragRotationY\+=dx\*\.006/);
 assert.match(input, /isOnPlanet\(event\.clientX,event\.clientY\)/);
