@@ -38,18 +38,12 @@ async function verifyViewport(name, viewport) {
     }));
     assert.ok(samples.frames > 20, `${name}: planet animation should keep rendering`);
     assert.ok(samples.costs > 20, `${name}: render cost samples should be recorded`);
-    const beforeZoom = await canvas.evaluate(node => node.style.cursor);
-    await page.mouse.move(viewport.width / 2, viewport.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(viewport.width / 2 + 70, viewport.height / 2 + 25, { steps: 4 });
-    await page.mouse.up();
-    await page.mouse.wheel(0, -180);
-    await page.waitForTimeout(500);
-    assert.equal(await canvas.evaluate(node => node.style.cursor), 'grab', `${name}: orbit drag should release cleanly`);
+    assert.equal(await canvas.evaluate(node => node.style.cursor), '', `${name}: no camera interaction cursor`);
+    assert.equal(await page.locator('.camera-hint').count(), 0, 'no camera interaction hint');
     await page.screenshot({ path: `${resultsDir}/${name}-planet.png`, fullPage: true });
     assert.deepEqual(pageErrors, [], `${name}: uncaught page errors`);
     assert.deepEqual(consoleErrors, [], `${name}: console errors`);
-    console.log(`PASS ${name}: planet scene, ambient animation, no zoom controls, no destination navigation`);
+    console.log(`PASS ${name}: planet scene, ambient animation, no camera controls or destination navigation`);
   } catch (error) {
     failures.push(`${name}: ${error.stack ?? error.message}`);
     await page.screenshot({ path: `${resultsDir}/${name}-failure.png`, fullPage: true }).catch(() => {});
