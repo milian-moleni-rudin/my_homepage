@@ -233,7 +233,7 @@ const pointers=new Map();let pinchDistance=0;
 function resize(){
   const w=window.innerWidth,h=window.innerHeight;dpr=Math.min(window.devicePixelRatio||1,1.5);width=w;height=h;
   canvas.width=Math.max(1,Math.floor(w*dpr));canvas.height=Math.max(1,Math.floor(h*dpr));canvas.style.width=w+"px";canvas.style.height=h+"px";
-  gl.viewport(0,0,canvas.width,canvas.height);projection=perspective(38*Math.PI/180,w/Math.max(1,h),0.1,60);draw(0);
+  gl.viewport(0,0,canvas.width,canvas.height);projection=perspective(38*Math.PI/180,w/Math.max(1,h),0.1,60);if(reducedMotion)draw(performance.now());else if(!raf)raf=requestAnimationFrame(draw);
 }
 function bindMesh(mesh,loc){
   gl.bindBuffer(gl.ARRAY_BUFFER,mesh.position);gl.enableVertexAttribArray(loc.aPosition);gl.vertexAttribPointer(loc.aPosition,3,gl.FLOAT,false,0,0);
@@ -295,9 +295,9 @@ function resizeStars(){
   starCanvas.width=Math.max(1,Math.floor(starW*starDpr));starCanvas.height=Math.max(1,Math.floor(starH*starDpr));
   starCanvas.style.width=starW+"px";starCanvas.style.height=starH+"px";starCtx.setTransform(starDpr,0,0,starDpr,0,0);
   const count=Math.min(440,Math.max(180,Math.floor(starW*starH/3600)));
-  stars=Array.from({length:count},()=>({x:random()*starW,y:random()*starH,r:0.35+random()*1.05,a:0.16+random()*0.5,phase:random()*6.28,rate:0.25+random()*0.8,c:random()}));drawStars(0);
+  stars=Array.from({length:count},()=>({x:random()*starW,y:random()*starH,r:0.35+random()*1.05,a:0.16+random()*0.5,phase:random()*6.28,rate:0.25+random()*0.8,c:random()}));drawStars(0,false);
 }
-function drawStars(time){
+function drawStars(time,schedule=true){
   if(!starCtx)return;starCtx.clearRect(0,0,starW,starH);
   for(const star of stars){
     const twinkle=reducedMotion?0.86:0.72+0.28*Math.sin(time*0.0007*star.rate+star.phase),alpha=star.a*twinkle;
@@ -305,7 +305,7 @@ function drawStars(time){
     starCtx.arc(star.x,star.y,star.r,0,Math.PI*2);starCtx.fill();
     if(star.r>1.12&&star.c>0.75){starCtx.strokeStyle="rgba(129,153,232,"+(alpha*0.18)+")";starCtx.lineWidth=0.55;starCtx.beginPath();starCtx.moveTo(star.x-3,star.y);starCtx.lineTo(star.x+3,star.y);starCtx.moveTo(star.x,star.y-3);starCtx.lineTo(star.x,star.y+3);starCtx.stroke();}
   }
-  if(!reducedMotion&&!document.hidden)starFrame=requestAnimationFrame(drawStars);
+  if(!reducedMotion&&schedule&&!document.hidden)starFrame=requestAnimationFrame(drawStars);
 }
 window.addEventListener("resize",resizeStars,{passive:true});
 document.addEventListener("visibilitychange",()=>{if(document.hidden){cancelAnimationFrame(starFrame);starFrame=0;}else if(!reducedMotion)starFrame=requestAnimationFrame(drawStars);});
