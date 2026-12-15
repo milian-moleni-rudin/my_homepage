@@ -25,7 +25,7 @@ assert.doesNotMatch(input, /isOnPlanet/);
 assert.match(input, /The entire scene is a grab surface/);
 assert.match(input, /setPointerCapture/);
 assert.match(renderer, /Soft fluid marble/);
-assert.match(renderer, /vec3 royalBlue=vec3\(\.075,\.16,\.43\)/);
+assert.match(renderer, /vec3 royalBlue=vec3\(\.055,\.12,\.38\)/);
 assert.match(renderer, /float lightVeil=smoothstep/, 'marble highlights should be broad and softly blended');
 assert.match(renderer, /vec3 lavender=vec3\(\.48,\.34,\.75\)/);
 assert.match(renderer, /vec3 rose=vec3\(\.64,\.39,\.69\)/, 'planet palette should include a visible soft pink accent');
