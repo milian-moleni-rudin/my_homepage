@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import { Renderer } from '../site/src/core/Renderer.js';
+
+const calls = { arrays: 0, elements: 0, deleted: 0, uploaded: [] };
+let nextId = 0;
+const gl = {
+  ARRAY_BUFFER: 34962, ELEMENT_ARRAY_BUFFER: 34963, STATIC_DRAW: 35044, FLOAT: 5126,
+  VERTEX_SHADER: 35633, FRAGMENT_SHADER: 35632, COMPILE_STATUS: 35713, LINK_STATUS: 35714,
+  DEPTH_TEST: 2929, LEQUAL: 515, BLEND: 3042, SRC_ALPHA: 770, ONE_MINUS_SRC_ALPHA: 771,
+  FRAMEBUFFER: 36160, COLOR_BUFFER_BIT: 16384, DEPTH_BUFFER_BIT: 256, TRIANGLES: 4, POINTS: 0,
+  UNSIGNED_SHORT: 5123,
+  createShader: () => ({ id: ++nextId }), shaderSource() {}, compileShader() {}, getShaderParameter: () => true,
+  getShaderInfoLog: () => '', createProgram: () => ({ id: ++nextId }), attachShader() {}, linkProgram() {},
+  deleteShader() {}, getProgramParameter: () => true, getProgramInfoLog: () => '',
+  createVertexArray: () => ({ id: ++nextId }), createBuffer: () => ({ id: ++nextId }),
+  bindVertexArray() {}, bindBuffer() {}, bufferData(_target, data) { calls.uploaded.push(data.byteLength); },
+  enableVertexAttribArray() {}, vertexAttribPointer() {}, enable() {}, disable() {}, depthFunc() {}, blendFunc() {},
+  getUniformLocation: (_program, name) => ({ name }), viewport() {}, clearColor() {}, clear() {},
+  bindFramebuffer() {}, useProgram() {}, uniform2f() {}, uniform1f() {}, uniformMatrix4fv() {}, uniform3f() {},
+  drawArrays() { calls.arrays++; }, drawElements() { calls.elements++; }, depthMask() {},
+  deleteProgram() { calls.deleted++; }, deleteBuffer() { calls.deleted++; }, deleteVertexArray() { calls.deleted++; }
+};
+
+globalThis.window = { devicePixelRatio: 2 };
+const canvas = { width: 0, height: 0, getContext: () => gl };
+const renderer = new Renderer(canvas);
+renderer.resize(1440, 900);
+assert.equal(canvas.width, 2304, 'desktop DPR should be capped at 1.6');
+assert.equal(canvas.height, 1440);
+renderer.render(1.25, { rotation: 0.1, pointerX: 0.2, pointerY: -0.1 });
+assert.equal(calls.arrays, 2, 'background and star field should each use one draw call');
+assert.equal(calls.elements, 3, 'rings, planet and atmosphere should each use one draw call');
+assert.equal(calls.uploaded.length, 7, 'expected three indexed meshes and one star buffer');
+assert.ok(calls.uploaded.every(size => size > 0));
+renderer.dispose();
+assert.ok(calls.deleted >= 10, 'GPU resources should be released');
+console.log('renderer-smoke: PASS');
