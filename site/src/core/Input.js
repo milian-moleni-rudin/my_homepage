@@ -14,32 +14,25 @@ export class Input {
     element.addEventListener('keydown',this.onKeyDown);element.addEventListener('keyup',this.onKeyUp);
     element.addEventListener('blur',this.onPointerLeave);
   }
-  isOnPlanet(clientX,clientY){
-    const rect=this.element.getBoundingClientRect();
-    const x=clientX-(rect.left+rect.width*.5),y=clientY-(rect.top+rect.height*.5);
-    const fov=Math.PI/4.2;
-    const projectedRadius=(rect.height*.5)/(7.25*Math.tan(fov*.5));
-    const radius=projectedRadius*1.045;
-    return x*x+y*y<=radius*radius;
-  }
   onPointerDown(event){
-    if(event.button!==0||!this.isOnPlanet(event.clientX,event.clientY))return;
+    // The entire scene is a grab surface: dragging can begin anywhere on the canvas.
+    if(event.button!==0)return;
     this.dragging=true;this.velocityX=0;this.velocityY=0;this.lastMoveTime=performance.now();this.lastPointerX=event.clientX;this.lastPointerY=event.clientY;
     this.element.classList.add('is-dragging');
     this.element.setPointerCapture?.(event.pointerId);
   }
   onPointerMove(event){
-    if(this.reducedMotion)return;
     if(this.dragging){
       const dx=event.clientX-this.lastPointerX,dy=event.clientY-this.lastPointerY;
       this.lastPointerX=event.clientX;this.lastPointerY=event.clientY;
       const now=performance.now(),dt=Math.max(.008,Math.min((now-this.lastMoveTime)*.001,.05));
       this.lastMoveTime=now;
-      const vx=dx*.006/dt,vy=dy*.0045/dt;
-      this.velocityY=this.velocityY*.35+vx*.65;
-      this.velocityX=this.velocityX*.35+vy*.65;
-      this.dragRotationY+=dx*.006;
-      this.dragRotationX=Math.max(-.72,Math.min(.72,this.dragRotationX+dy*.0045));
+      const sensitivity=.00265;
+      const vx=dx*sensitivity/dt,vy=dy*sensitivity*.78/dt;
+      this.velocityY=this.velocityY*.42+vx*.58;
+      this.velocityX=this.velocityX*.42+vy*.58;
+      this.dragRotationY+=dx*sensitivity;
+      this.dragRotationX=Math.max(-.72,Math.min(.72,this.dragRotationX+dy*sensitivity*.78));
       return;
     }
     const rect=this.element.getBoundingClientRect();
@@ -72,10 +65,11 @@ export class Input {
     if(!this.dragging&&!this.reducedMotion){
       this.dragRotationY+=this.velocityY*delta;
       this.dragRotationX=Math.max(-.72,Math.min(.72,this.dragRotationX+this.velocityX*delta));
-      const damping=Math.exp(-delta*2.35);
+      // Short, gentle coast: the idle planetary rotation becomes dominant quickly after release.
+      const damping=Math.exp(-delta*5.2);
       this.velocityX*=damping;this.velocityY*=damping;
-      if(Math.abs(this.velocityX)<.002)this.velocityX=0;
-      if(Math.abs(this.velocityY)<.002)this.velocityY=0;
+      if(Math.abs(this.velocityX)<.003)this.velocityX=0;
+      if(Math.abs(this.velocityY)<.003)this.velocityY=0;
     }
   }
   dispose(){
