@@ -44,13 +44,13 @@ export class Input {
     event.preventDefault();
     if(event.key==='Home'){this.targetX=0;this.targetY=0;this.dragRotationX=0;this.dragRotationY=0;this.keys.clear();return;}
     this.keys.add(event.key);
-    this.targetX=(this.keys.has('ArrowRight')?.55:0)-(this.keys.has('ArrowLeft')?.55:0);
-    this.targetY=(this.keys.has('ArrowDown')?.45:0)-(this.keys.has('ArrowUp')?.45:0);
+    this.targetX=(this.keys.has('ArrowRight')? 0.55 : 0)-(this.keys.has('ArrowLeft')? 0.55 : 0);
+    this.targetY=(this.keys.has('ArrowDown')? 0.45 : 0)-(this.keys.has('ArrowUp')? 0.45 : 0);
   }
   onKeyUp(event){
     this.keys.delete(event.key);
-    this.targetX=(this.keys.has('ArrowRight')?.55:0)-(this.keys.has('ArrowLeft')?.55:0);
-    this.targetY=(this.keys.has('ArrowDown')?.45:0)-(this.keys.has('ArrowUp')?.45:0);
+    this.targetX=(this.keys.has('ArrowRight')? 0.55 : 0)-(this.keys.has('ArrowLeft')? 0.55 : 0);
+    this.targetY=(this.keys.has('ArrowDown')? 0.45 : 0)-(this.keys.has('ArrowUp')? 0.45 : 0);
   }
   update(delta){
     const easing=1-Math.exp(-delta*2.8);
