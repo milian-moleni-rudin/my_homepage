@@ -29,7 +29,7 @@ assert.match(renderer, /vec3 royalBlue=vec3\(\.075,\.16,\.43\)/);
 assert.match(renderer, /float paleVeins=smoothstep/);
 assert.match(renderer, /vec3 lavender=vec3\(\.40,\.35,\.65\)/);
 assert.match(renderer, /updateCameraDistance\(\)/);
-assert.match(renderer, /Wide, overlapping translucent bands/);
+assert.match(renderer, /Cartesian 3D sampling keeps the procedural bands continuous/);
 assert.match(renderer, /const CLOUD_VS/);
 assert.match(renderer, /const CLOUD_FS/);
 assert.match(renderer, /this\.cloudShell=this\.createIndexedMesh/);
