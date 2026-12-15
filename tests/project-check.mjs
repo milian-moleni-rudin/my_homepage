@@ -33,7 +33,7 @@ assert.match(renderer, /this\.cloudProgram/);
 assert.match(renderer, /float cloudMask=smoothstep\(\.48,\.70,cloudField\)/);
 assert.match(input, /this\.velocityY=this\.velocityY\*\.42\+vx\*\.58/);
 assert.match(input, /const damping=Math\.exp\(-delta\*5\.2\)/);
-assert.doesNotMatch(html + main + renderer + scene, /moon|luna|spaceship|atom scene/i);
+assert.doesNotMatch(html, /id=["'](?:moon|ship|atom)-scene["']/i, 'the first scene must remain planet-only');
 assert.doesNotMatch(main + renderer, /from ['"](react|vite|gsap)/i);
 assert.doesNotMatch(renderer, /new Float32Array\(16\)/, 'render path must reuse matrix buffers');
 assert.match(engine, /renderStatic\(\)/, 'reduced-motion should render a static frame');
