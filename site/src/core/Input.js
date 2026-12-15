@@ -14,8 +14,16 @@ export class Input {
     element.addEventListener('keydown',this.onKeyDown);element.addEventListener('keyup',this.onKeyUp);
     element.addEventListener('blur',this.onPointerLeave);
   }
+  isOnPlanet(clientX,clientY){
+    const rect=this.element.getBoundingClientRect();
+    const x=clientX-(rect.left+rect.width*.5),y=clientY-(rect.top+rect.height*.5);
+    const fov=Math.PI/4.2;
+    const projectedRadius=(rect.height*.5)/(7.25*Math.tan(fov*.5));
+    const radius=projectedRadius*1.045;
+    return x*x+y*y<=radius*radius;
+  }
   onPointerDown(event){
-    if(this.reducedMotion||event.button!==0)return;
+    if(this.reducedMotion||event.button!==0||!this.isOnPlanet(event.clientX,event.clientY))return;
     this.dragging=true;this.lastPointerX=event.clientX;this.lastPointerY=event.clientY;
     this.element.classList.add('is-dragging');
     this.element.setPointerCapture?.(event.pointerId);
@@ -44,13 +52,13 @@ export class Input {
     event.preventDefault();
     if(event.key==='Home'){this.targetX=0;this.targetY=0;this.dragRotationX=0;this.dragRotationY=0;this.keys.clear();return;}
     this.keys.add(event.key);
-    this.targetX=(this.keys.has('ArrowRight')? 0.55 : 0)-(this.keys.has('ArrowLeft')? 0.55 : 0);
-    this.targetY=(this.keys.has('ArrowDown')? 0.45 : 0)-(this.keys.has('ArrowUp')? 0.45 : 0);
+    this.targetX=(this.keys.has('ArrowRight')?0.55:0)-(this.keys.has('ArrowLeft')?0.55:0);
+    this.targetY=(this.keys.has('ArrowDown')?0.45:0)-(this.keys.has('ArrowUp')?0.45:0);
   }
   onKeyUp(event){
     this.keys.delete(event.key);
-    this.targetX=(this.keys.has('ArrowRight')? 0.55 : 0)-(this.keys.has('ArrowLeft')? 0.55 : 0);
-    this.targetY=(this.keys.has('ArrowDown')? 0.45 : 0)-(this.keys.has('ArrowUp')? 0.45 : 0);
+    this.targetX=(this.keys.has('ArrowRight')?0.55:0)-(this.keys.has('ArrowLeft')?0.55:0);
+    this.targetY=(this.keys.has('ArrowDown')?0.45:0)-(this.keys.has('ArrowUp')?0.45:0);
   }
   update(delta){
     const easing=1-Math.exp(-delta*2.8);
