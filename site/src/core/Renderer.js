@@ -36,23 +36,29 @@ void main(){
  float middle=fbm3(flow*2.55+vec3(2.4,1.1,3.2));
  float softDetail=fbm2(flow*3.75+vec3(4.0,2.0,1.0));
  float veil=smoothstep(.24,.76,fbm3(flow*1.05+vec3(7.0,1.0,4.0)));
- vec3 royalBlue=vec3(.075,.16,.43);
- vec3 cobalt=vec3(.12,.27,.62);
- vec3 sapphire=vec3(.19,.35,.72);
- vec3 blueMist=vec3(.31,.47,.77);
- vec3 iceBlue=vec3(.52,.65,.85);
- vec3 softWhite=vec3(.74,.79,.90);
- vec3 lavender=vec3(.40,.35,.65);
- vec3 indigo=vec3(.16,.18,.43);
+ vec3 royalBlue=vec3(.055,.12,.38);
+ vec3 cobalt=vec3(.10,.22,.59);
+ vec3 sapphire=vec3(.17,.31,.70);
+ vec3 blueMist=vec3(.30,.43,.78);
+ vec3 iceBlue=vec3(.48,.60,.88);
+ vec3 softWhite=vec3(.70,.75,.91);
+ vec3 lavender=vec3(.48,.34,.75);
+ vec3 violet=vec3(.34,.27,.68);
+ vec3 rose=vec3(.64,.39,.69);
+ vec3 indigo=vec3(.14,.15,.43);
  vec3 base=mix(royalBlue,cobalt,smoothstep(.20,.78,broad)*.76);
  base=mix(base,sapphire,smoothstep(.30,.75,middle)*.42);
  base=mix(base,blueMist,smoothstep(.28,.78,softDetail)*.24);
- // Highlights are wide and low-contrast, like pale blue pigment diffusing through water.
+ // Wide color veils follow the existing smudged flow; only hue and saturation change.
  float lightVeil=smoothstep(.40,.78,broad*.52+middle*.33+softDetail*.15);
  base=mix(base,iceBlue,lightVeil*.25);
  base=mix(base,softWhite,smoothstep(.58,.82,broad*.58+softDetail*.42)*.085);
  float lilacVeil=smoothstep(.34,.72,middle)*smoothstep(.28,.72,1.0-broad);
- base=mix(base,lavender,lilacVeil*.16);
+ base=mix(base,lavender,lilacVeil*.27);
+ float violetVeil=smoothstep(.34,.70,softDetail)*smoothstep(.30,.72,1.0-middle)*smoothstep(.28,.72,broad);
+ base=mix(base,violet,violetVeil*.17);
+ float pinkVeil=smoothstep(.48,.72,softDetail)*smoothstep(.32,.68,1.0-middle)*smoothstep(.28,.72,veil);
+ base=mix(base,rose,pinkVeil*.18);
  float deepVeil=smoothstep(.38,.72,1.0-middle)*smoothstep(.28,.72,1.0-veil);
  base=mix(base,indigo,deepVeil*.13);
  // Keep the material smooth; the separate animated cloud shell supplies surface detail.
