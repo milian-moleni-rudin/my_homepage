@@ -24,32 +24,33 @@ float softBands(vec3 p){float a=fbm3(p*2.1),b=fbm3(p*5.4+vec3(3.1,1.7,2.4));retu
 void main(){
  vec3 n=normalize(vNormal); vec3 viewDir=normalize(uCamera-vWorld); vec3 lightDir=normalize(uLight);
  vec3 p=normalize(vWorld);
- vec3 domain=vec3(fbm3(p*3.1+vec3(1.7,0.0,2.2)),fbm3(p*3.1+vec3(5.2,1.3,0.0)),fbm3(p*3.1+vec3(0.0,4.1,3.7)));
- vec3 warped=p+(domain-.5)*.24;
- float continental=fbm4(warped*5.6);
- float shelf=ridged(warped*4.4);
- float relief=fbm3(warped*17.0);
- float land=smoothstep(.34,.72,continental+relief*.12);
- float trench=smoothstep(.67,.91,shelf)*land;
- float highland=smoothstep(.58,.86,shelf)*smoothstep(.48,.78,continental);
- float strata=softBands(warped*vec3(1.0,1.3,.85));
- float ocean=smoothstep(.30,.57,continental);
- vec3 abyss=vec3(.018,.085,.17);
- vec3 deep=vec3(.035,.19,.31);
- vec3 sea=vec3(.055,.34,.47);
- vec3 shallows=vec3(.12,.53,.62);
- vec3 mineral=vec3(.19,.57,.65);
- vec3 ice=vec3(.53,.76,.79);
- vec3 base=mix(abyss,deep,smoothstep(.08,.72,continental));
- base=mix(base,sea,ocean);
- base=mix(base,shallows,smoothstep(.42,.69,continental)*.48);
- base=mix(base,mineral,highland*.46);
- base=mix(base,ice,smoothstep(.70,.94,shelf)*land*.30);
- base=mix(base,abyss,trench*.42);
- float striation=(.5+.5*strata)*smoothstep(.48,.75,land)*.09;
- base=mix(base,vec3(.27,.63,.69),striation);
- float micro=fbm3(warped*74.0);
- base*=.94+micro*.12;
+ // Flowing marble: broad warped fields create long, soft mineral ribbons rather than
+ // high-contrast land/ocean patches or speckled micro-terrain.
+ vec3 warp=vec3(
+   fbm3(p*2.8+vec3(1.7,0.4,2.2)),
+   fbm3(p*2.8+vec3(5.2,1.3,0.6)),
+   fbm3(p*2.8+vec3(0.2,4.1,3.7))
+ );
+ vec3 flow=p*2.6+(warp-.5)*1.25;
+ float broad=fbm4(flow*2.2);
+ float middle=fbm3(flow*4.6+vec3(2.4,1.1,3.2));
+ float ribbons=sin((broad*.72+middle*.28)*15.0+fbm2(flow*8.0)*1.35);
+ float ribbonMask=smoothstep(-.38,.68,ribbons);
+ float cloudy=fbm3(flow*7.0+vec3(4.0,2.0,1.0));
+ vec3 porcelain=vec3(.72,.84,.96);
+ vec3 glacier=vec3(.48,.68,.91);
+ vec3 azure=vec3(.34,.52,.83);
+ vec3 periwinkle=vec3(.63,.62,.91);
+ vec3 lavender=vec3(.73,.68,.91);
+ vec3 base=mix(glacier,porcelain,smoothstep(.30,.72,broad));
+ base=mix(base,azure,smoothstep(.48,.78,cloudy)*.22);
+ base=mix(base,periwinkle,smoothstep(.18,.78,ribbonMask)*.24);
+ base=mix(base,lavender,smoothstep(.56,.94,middle)*.22);
+ float softVeil=smoothstep(.28,.78,fbm3(flow*2.0+vec3(7.0,1.0,4.0)));
+ base=mix(base,vec3(.83,.88,.98),softVeil*.20);
+ // Keep fine detail low amplitude so the surface reads as polished marble.
+ float micro=fbm3(flow*28.0);
+ base*=.985+micro*.035;
  float cloudField=fbm4(p*6.4+vec3(uTime*.0018,0.0,uTime*.0007)+domain*.36);
  float cloudDetail=fbm3(p*18.0+vec3(0.0,uTime*.0012,0.0));
  float cloudMask=smoothstep(.48,.70,cloudField)*(.10+.12*cloudDetail);
@@ -57,9 +58,10 @@ void main(){
  float diffuse=max(dot(n,lightDir),0.0); float wrap=max((dot(n,lightDir)+.22)/1.22,0.0);
  vec3 halfDir=normalize(lightDir+viewDir); float spec=pow(max(dot(n,halfDir),0.0),42.0)*.13;
  float fresnel=pow(1.0-max(dot(n,viewDir),0.0),3.0);
- vec3 lit=base*(.34+.78*wrap)+vec3(.62,.86,.96)*spec;
- lit+=vec3(.018,.12,.19)*fresnel;
- float night=1.0-smoothstep(-.28,.20,dot(n,lightDir)); lit=mix(lit,lit*vec3(.62,.72,.82),night*.42);
+ vec3 lit=base*(.58+.52*wrap)+vec3(.78,.88,1.0)*spec;
+ lit+=vec3(.045,.085,.17)*fresnel;
+ float night=1.0-smoothstep(-.38,.18,dot(n,lightDir));
+ lit=mix(lit,lit*vec3(.84,.87,.96)+vec3(.045,.055,.12),night*.34);
  outColor=vec4(lit,1.0);
 }
 `;
@@ -93,46 +95,29 @@ in float vRadius;
 in vec3 vLocal;
 uniform float uTime;
 out vec4 outColor;
-
-float ringlet(float x, float frequency, float width) {
-  float line = abs(fract(x * frequency) - .5);
-  return 1.0 - smoothstep(width, width + .018, line);
-}
-float gap(float x, float center, float width, float softness) {
-  return 1.0 - smoothstep(width, width + softness, abs(x - center));
-}
-void main() {
-  float r = vRadius;
-  float edge = smoothstep(.005, .045, r) * (1.0 - smoothstep(.955, .995, r));
-  float innerBand = smoothstep(.025, .075, r) * (1.0 - smoothstep(.435, .485, r));
-  float outerBand = smoothstep(.555, .605, r) * (1.0 - smoothstep(.945, .985, r));
-  float midBand = smoothstep(.455, .475, r) * (1.0 - smoothstep(.545, .565, r));
-  float cassini = gap(r, .515, .012, .018);
-  float encke = gap(r, .835, .004, .009);
-  float innerDivision = gap(r, .285, .006, .012);
-  float outerDivision = gap(r, .705, .004, .010);
-  float divisions = max(max(cassini, encke), max(innerDivision, outerDivision));
-  float fineA = ringlet(r + .004 * sin(r * 38.0), 92.0, .34);
-  float fineB = ringlet(r, 181.0, .27);
-  float fineC = ringlet(r, 296.0, .20);
-  float grain = .5 + .5 * sin(r * 510.0 + sin(r * 73.0) * 1.8);
-  float structure = .35 + .25 * fineA + .17 * fineB + .12 * fineC + .11 * grain;
-  vec3 ice = vec3(.38, .64, .77);
-  vec3 silver = vec3(.72, .81, .87);
-  vec3 shadow = vec3(.035, .105, .19);
-  vec3 lavender = vec3(.35, .34, .51);
-  vec3 color = mix(shadow, ice, structure);
-  color = mix(color, silver, innerBand * (.22 + .25 * structure));
-  color = mix(color, lavender, outerBand * .25);
-  color = mix(color, vec3(.018, .035, .065), divisions * .94);
-  float bandCoverage = max(innerBand, max(outerBand, midBand * .55));
-  float opacity = (.18 + .52 * structure) * bandCoverage;
-  opacity *= 1.0 - divisions * .92;
-  opacity *= edge;
-  float angularLight = .91 + .09 * sin(atan(vLocal.z, vLocal.x) * 2.0 + .7);
-  opacity *= angularLight;
-  opacity *= .97 + .03 * sin(r * 420.0 + uTime * .01);
-  outColor = vec4(color, opacity);
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float v=0.0,a=.55;for(int i=0;i<4;i++){v+=noise(p)*a;p=p*2.02+vec2(1.7,2.3);a*=.48;}return v;}
+void main(){
+ float r=vRadius;
+ float edge=smoothstep(.005,.09,r)*(1.0-smoothstep(.88,.995,r));
+ // Wide, overlapping translucent bands with turbulent cloud-like breakup.
+ float cloud=fbm(vec2(r*8.0,atan(vLocal.z,vLocal.x)*1.35)+vec2(uTime*.002,0.0));
+ float drift=fbm(vec2(r*3.2,atan(vLocal.z,vLocal.x)*.55)+vec2(2.0,-uTime*.001));
+ float veil=smoothstep(.18,.82,cloud*.66+drift*.34);
+ float inner=smoothstep(.02,.18,r)*(1.0-smoothstep(.47,.59,r));
+ float outer=smoothstep(.43,.58,r)*(1.0-smoothstep(.91,.99,r));
+ float broadBand=max(inner,outer);
+ float wisps=smoothstep(.28,.78,fbm(vec2(r*18.0,atan(vLocal.z,vLocal.x)*2.1)));
+ vec3 pearl=vec3(.76,.85,.98);
+ vec3 blue=vec3(.48,.65,.91);
+ vec3 lilac=vec3(.70,.67,.91);
+ vec3 color=mix(blue,pearl,veil*.72+.18);
+ color=mix(color,lilac,smoothstep(.42,.82,drift)*.28);
+ color=mix(color,vec3(.88,.91,1.0),wisps*.24);
+ float alpha=edge*broadBand*(.18+.28*veil+.10*wisps);
+ alpha*=.88+.12*sin(atan(vLocal.z,vLocal.x)*2.0+.7);
+ outColor=vec4(color,alpha);
 }
 `;
 const STAR_VS = `#version 300 es
