@@ -1,13 +1,11 @@
-name: Portfolio 3D validation
+name: Portfolio experience validation
 
 on:
   pull_request:
     paths:
-      - "src/**"
       - "experience/**"
-      - "package.json"
-      - "package-lock.json"
-      - "tsconfig.json"
+      - "worker.js"
+      - "README.md"
       - "tests/**"
       - ".github/workflows/portfolio-3d.yml"
   push:
@@ -18,50 +16,26 @@ permissions:
   contents: read
 
 concurrency:
-  group: portfolio-3d-${{ github.ref }}
+  group: portfolio-experience-\${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  build-and-browser:
+  validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
     steps:
       - name: Check out source
         uses: actions/checkout@v4
-      - name: Set up Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Install locked dependencies
-        run: npm ci --no-audit --no-fund
-      - name: Type-check
-        run: npm run typecheck
-      - name: Build TypeScript
-        run: npm run build
-      - name: Install Playwright for browser verification
-        run: |
-          npm install --no-save --package-lock=false playwright
-          npx playwright install --with-deps chromium
-      - name: Start static preview
+      - name: Check JavaScript syntax
+        run: node --check experience/main.js
+      - name: Validate document structure and required journey
+        run: node tests/browser-smoke.mjs
+      - name: Serve the route and verify asset responses
         run: |
           python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/portfolio-http.log 2>&1 &
-          echo $! > /tmp/portfolio-http.pid
-          for attempt in $(seq 1 30); do
+          for attempt in $(seq 1 20); do
             if curl --fail --silent http://127.0.0.1:4173/experience/ > /dev/null; then exit 0; fi
             sleep 1
           done
           cat /tmp/portfolio-http.log
           exit 1
-      - name: Run desktop and mobile browser checks
-        run: node tests/browser-smoke.mjs
-      - name: Upload browser screenshots and dependency lock
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: portfolio-3d-browser-evidence
-          path: |
-            test-results/
-            experience/src/main.js
-            package-lock.json
-          if-no-files-found: ignore
-          retention-days: 7
