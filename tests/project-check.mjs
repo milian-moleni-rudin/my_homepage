@@ -33,7 +33,7 @@ assert.match(renderer, /1\.96\*1\.30/, 'ring framing should retain a safe outer-
 const ringShader = renderer.slice(renderer.indexOf('const RING_FS = \`'), renderer.indexOf('const STAR_VS = \`'));
 assert.match(ringShader, /vec2 radialDirection=normalize\(vLocal\.xz\)/, 'ring noise must use seamless Cartesian 3D coordinates');
 assert.doesNotMatch(ringShader, /atan\(/, 'ring material must not have a polar-angle noise seam');
-assert.match(renderer, /Cartesian 3D sampling keeps the procedural bands continuous/);
+assert.match(renderer, /Preserve the original broad, overlapping cloudy bands/);
 assert.match(renderer, /const CLOUD_VS/);
 assert.match(renderer, /const CLOUD_FS/);
 assert.match(renderer, /this\.cloudShell=this\.createIndexedMesh/);
