@@ -12,6 +12,7 @@ export class Engine {
   }
   setScene(scene){this.scenes.set(scene);}
   resize(){const rect=this.canvas.parentElement.getBoundingClientRect();this.renderer.resize(rect.width,rect.height);this.scenes.resize(rect.width,rect.height);if(this.running&&this.input.reducedMotion)this.renderStatic();}
+  renderStatic(){this.input.update(0);this.scenes.update(0,this.elapsed,this.input);this.scenes.render(this.renderer,this.elapsed);}
   onVisibilityChange(){if(document.hidden){this.stop();}else{this.start();}}
   onContextLost(){this.stop();if(this.statusElement)this.statusElement.textContent='GRAPHICS CONTEXT LOST';if(this.errorPanel){this.errorPanel.hidden=false;const title=this.errorPanel.querySelector('.error-panel__title');const detail=this.errorPanel.querySelector('p:last-child');if(title)title.textContent='3D-renderingen avbröts';if(detail)detail.textContent='Webbläsaren tappade grafikanslutningen. Ladda om sidan för att starta om upplevelsen.';}if(this.hintElement)this.hintElement.hidden=true;}
   fail(error){console.error('[Portfolio Engine]',error);this.stop();if(this.statusElement)this.statusElement.textContent='RENDERER UNAVAILABLE';if(this.errorPanel)this.errorPanel.hidden=false;if(this.hintElement)this.hintElement.hidden=true;}
