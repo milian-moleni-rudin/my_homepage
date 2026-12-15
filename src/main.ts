@@ -264,88 +264,53 @@ planet.add(outerAtmosphere);
 glow(planet, '#657dff', radius * 4.5, .48);
 
 // Static multi-band ring system. No moon, moon path or orbiting companion.
-// A single lightweight radial texture creates many fine dust/ice bands without
-// adding dozens of independently rendered meshes.
-function makeRingTexture(): THREE.CanvasTexture {
-  const width = 8, height = 768;
-  const c = document.createElement('canvas');
-  c.width = width; c.height = height;
-  const ctx = c.getContext('2d')!;
-  const bands = [
-    { at: 0.00, color: [91, 112, 166], alpha: .20 },
-    { at: 0.08, color: [179, 190, 218], alpha: .48 },
-    { at: 0.16, color: [222, 218, 226], alpha: .78 },
-    { at: 0.25, color: [112, 126, 166], alpha: .30 },
-    { at: 0.34, color: [225, 222, 231], alpha: .84 },
-    { at: 0.43, color: [64, 77, 116], alpha: .24 },
-    { at: 0.51, color: [176, 184, 209], alpha: .56 },
-    { at: 0.60, color: [231, 222, 210], alpha: .72 },
-    { at: 0.70, color: [87, 105, 151], alpha: .28 },
-    { at: 0.79, color: [194, 198, 215], alpha: .56 },
-    { at: 0.89, color: [106, 119, 153], alpha: .32 },
-    { at: 0.96, color: [205, 211, 226], alpha: .46 }
-  ];
-  for (let y = 0; y < height; y++) {
-    const t = y / height;
-    const band = bands.reduce((best, item) => Math.abs(item.at - t) < Math.abs(best.at - t) ? item : best);
-    const fine = .82 + hash(y * .17, 3) * .28;
-    const alpha = band.alpha * fine;
-    ctx.fillStyle = `rgba(${band.color[0]},${band.color[1]},${band.color[2]},${alpha})`;
-    ctx.fillRect(0, y, width, 1);
-    if (y % 29 === 0 || y % 47 === 0) {
-      ctx.fillStyle = 'rgba(9,16,39,.32)';
-      ctx.fillRect(0, y, width, 1);
-    }
-  }
-  const texture = new THREE.CanvasTexture(c);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
-  return texture;
-}
+// Concentric thin bands keep the rings visually detailed without broad opaque sheets.
 const ringGroup = new THREE.Group();
 ringGroup.rotation.set(1.13, -.18, -.24);
 planet.add(ringGroup);
 
-const mainRing = new THREE.Mesh(
-  new THREE.RingGeometry(radius * 1.24, radius * 2.02, 384),
-  new THREE.MeshBasicMaterial({
-    map: makeRingTexture(),
-    color: '#dce4ff',
-    transparent: true,
-    side: THREE.DoubleSide,
-    depthWrite: false,
-    opacity: .9
-  })
-);
-ringGroup.add(mainRing);
+const ringBands = [
+  { r: 1.24, tube: .012, color: '#d9def3', opacity: .58 },
+  { r: 1.29, tube: .006, color: '#7389d0', opacity: .30 },
+  { r: 1.34, tube: .010, color: '#c4cce8', opacity: .42 },
+  { r: 1.41, tube: .007, color: '#aeb8dc', opacity: .34 },
+  { r: 1.48, tube: .014, color: '#e2e1ed', opacity: .56 },
+  { r: 1.55, tube: .006, color: '#697bb8', opacity: .28 },
+  { r: 1.62, tube: .009, color: '#c4cbe5', opacity: .42 },
+  { r: 1.69, tube: .006, color: '#8e9ed4', opacity: .30 },
+  { r: 1.76, tube: .013, color: '#d9dced', opacity: .48 },
+  { r: 1.83, tube: .006, color: '#7182bd', opacity: .28 },
+  { r: 1.90, tube: .010, color: '#c0c8e3', opacity: .38 },
+  { r: 1.97, tube: .006, color: '#9eacd9', opacity: .26 },
+  { r: 2.04, tube: .011, color: '#d5d9e9', opacity: .42 },
+  { r: 2.11, tube: .006, color: '#7d90ca', opacity: .25 }
+] as const;
 
-// A separated outer dust band and fine orbital accents give the silhouette depth.
-const outerBand = new THREE.Mesh(
-  new THREE.RingGeometry(radius * 2.08, radius * 2.20, 384),
-  new THREE.MeshBasicMaterial({
-    color: '#8fa4e5',
-    transparent: true,
-    opacity: .19,
-    side: THREE.DoubleSide,
-    depthWrite: false
-  })
-);
-ringGroup.add(outerBand);
+for (const band of ringBands) {
+  const mesh = new THREE.Mesh(
+    new THREE.TorusGeometry(radius * band.r, radius * band.tube, 5, 320),
+    new THREE.MeshBasicMaterial({
+      color: band.color,
+      transparent: true,
+      opacity: band.opacity,
+      depthWrite: false
+    })
+  );
+  ringGroup.add(mesh);
+}
 
-for (const ring of [
-  { r: radius * 1.23, tube: .012, color: '#d9d9f0', opacity: .62 },
-  { r: radius * 1.38, tube: .008, color: '#8298df', opacity: .34 },
-  { r: radius * 1.57, tube: .009, color: '#e2e2f0', opacity: .48 },
-  { r: radius * 1.79, tube: .007, color: '#9eacd9', opacity: .32 },
-  { r: radius * 2.03, tube: .012, color: '#c8cde4', opacity: .44 },
-  { r: radius * 2.21, tube: .008, color: '#778acb', opacity: .25 }
+// A few subtle diffuse arcs soften the gaps between the sharply defined bands.
+for (const band of [
+  { r: 1.37, tube: .025, color: '#b7c5ed', opacity: .10 },
+  { r: 1.72, tube: .032, color: '#d9d9ed', opacity: .09 },
+  { r: 2.08, tube: .022, color: '#8b9edb', opacity: .08 }
 ]) {
   const mesh = new THREE.Mesh(
-    new THREE.TorusGeometry(ring.r, ring.tube, 5, 384),
+    new THREE.TorusGeometry(radius * band.r, radius * band.tube, 5, 320),
     new THREE.MeshBasicMaterial({
-      color: ring.color,
+      color: band.color,
       transparent: true,
-      opacity: ring.opacity,
+      opacity: band.opacity,
       depthWrite: false
     })
   );
