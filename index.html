@@ -39,7 +39,7 @@ if(!gl){
     for(const c of [canvas,starCanvas]){c.width=Math.max(1,Math.floor(w*dpr));c.height=Math.max(1,Math.floor(h*dpr));c.style.width=w+"px";c.style.height=h+"px";}
     ctx.setTransform(dpr,0,0,dpr,0,0);bg.setTransform(dpr,0,0,dpr,0,0);
     stars=Array.from({length:Math.min(380,Math.max(160,Math.floor(w*h/3900)))},()=>({x:rand()*w,y:rand()*h,r:.35+rand()*.95,a:.16+rand()*.48,p:rand()*6.28}));
-    drawFallback(0);
+    drawFallback(0,false);
   }
   function ringArc(cx,cy,rx,ry,rotation,start,end,alpha,front){
     ctx.save();ctx.translate(cx,cy);ctx.rotate(rotation);
@@ -53,7 +53,7 @@ if(!gl){
     }
     ctx.restore();
   }
-  function drawFallback(time){
+  function drawFallback(time,schedule=true){
     if(document.hidden)return;
     const cx=w*.5,cy=h*.5,r=Math.min(w,h)*.225*zoom,tilt=-.27+rot*.018;
     bg.clearRect(0,0,w,h);
@@ -80,13 +80,13 @@ if(!gl){
     ctx.fillStyle=shade;ctx.fillRect(cx-r,cy-r,r*2,r*2);ctx.restore();
     ctx.beginPath();ctx.arc(cx,cy,r*1.008,0,Math.PI*2);ctx.strokeStyle="rgba(104,174,255,.42)";ctx.lineWidth=1.4;ctx.shadowColor="rgba(68,139,255,.8)";ctx.shadowBlur=12;ctx.stroke();ctx.shadowBlur=0;
     ringArc(cx,cy,r*1.83,r*.59,tilt,0,Math.PI,.78,true);
-    if(!reduce)frame=requestAnimationFrame(drawFallback);
+    if(!reduce&&schedule)frame=requestAnimationFrame(drawFallback);
   }
   let drag=null;
   canvas.addEventListener("pointerdown",e=>{canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY};});
-  canvas.addEventListener("pointermove",e=>{if(!drag)return;rot+=(e.clientX-drag.x)*.5;zoom=Math.max(.82,Math.min(1.18,zoom-(e.clientY-drag.y)*.001));drag={x:e.clientX,y:e.clientY};drawFallback(performance.now());});
+  canvas.addEventListener("pointermove",e=>{if(!drag)return;rot+=(e.clientX-drag.x)*.5;zoom=Math.max(.82,Math.min(1.18,zoom-(e.clientY-drag.y)*.001));drag={x:e.clientX,y:e.clientY};if(reduce)drawFallback(performance.now(),false);});
   const stop=()=>{drag=null;};canvas.addEventListener("pointerup",stop);canvas.addEventListener("pointercancel",stop);
-  canvas.addEventListener("wheel",e=>{e.preventDefault();zoom=Math.max(.82,Math.min(1.18,zoom-e.deltaY*.00035));drawFallback(performance.now());},{passive:false});
+  canvas.addEventListener("wheel",e=>{e.preventDefault();zoom=Math.max(.82,Math.min(1.18,zoom-e.deltaY*.00035));if(reduce)drawFallback(performance.now(),false);},{passive:false});
   addEventListener("resize",resizeFallback,{passive:true});
   document.addEventListener("visibilitychange",()=>{if(document.hidden)cancelAnimationFrame(frame);else if(!reduce)frame=requestAnimationFrame(drawFallback);});
   resizeFallback();if(!reduce)frame=requestAnimationFrame(drawFallback);return;
