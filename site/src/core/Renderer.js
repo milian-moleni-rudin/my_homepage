@@ -80,7 +80,8 @@ void main(){
  float spec=pow(max(dot(n,halfDir),0.0),48.0)*.16*diffuse;
  // The ring plane is y=0 in planet-local space. Trace the sun ray to it
  // and attenuate direct sunlight where the ray crosses the visible ring bands.
- float ringT=-vLocal.y/(abs(localLight.y)<.0001?sign(localLight.y)*.0001:localLight.y);
+ float ringDenominator=abs(localLight.y)<.0001?(localLight.y<0.0?-.0001:.0001):localLight.y;
+ float ringT=-vLocal.y/ringDenominator;
  vec3 ringHit=vLocal+localLight*ringT;
  float ringRadius=length(ringHit.xz);
  float ringFootprint=smoothstep(1.175,1.205,ringRadius)*(1.0-smoothstep(1.91,1.96,ringRadius));
