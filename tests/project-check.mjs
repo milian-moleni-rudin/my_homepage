@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+
+const root = new URL('../', import.meta.url).pathname;
+const html = await readFile(join(root, 'site/index.html'), 'utf8');
+const main = await readFile(join(root, 'site/main.js'), 'utf8');
+const renderer = await readFile(join(root, 'site/src/core/Renderer.js'), 'utf8');
+const scene = await readFile(join(root, 'site/src/scenes/PlanetScene.js'), 'utf8');
+const engine = await readFile(join(root, 'site/src/core/Engine.js'), 'utf8');
+assert.match(html, /universe-canvas/);
+assert.match(main, /new PlanetScene\(\)/);
+assert.match(renderer, /function sphereData/);
+assert.match(renderer, /function ringData\(angularSegments=384, radialSegments=160\)/);
+assert.match(renderer, /float cassini = gap\(r, .515/);
+assert.match(renderer, /float outerBand = smoothstep\(\.555, \.605, r\)/);
+assert.match(renderer, /float fineC = ringlet\(r, 296.0/);
+assert.match(renderer, /float encke = gap\(r, \.835/);
+assert.match(renderer, /Draw rings last/);
+assert.match(renderer, /function starData/);
+assert.match(renderer, /createIndexedMesh\(ringData\(\),4\)/);
+assert.match(scene, /rotationSpeed/);
+assert.doesNotMatch(html + main + renderer + scene, /moon|luna|spaceship|atom scene/i);
+assert.doesNotMatch(main + renderer, /from ['"](react|vite|gsap)/i);
+assert.doesNotMatch(renderer, /new Float32Array\(16\)/, 'render path must reuse matrix buffers');
+assert.match(engine, /if\(this\.input\.reducedMotion\)this\.renderStatic\(\)/, 'reduced-motion should render a static frame without an animation loop');
+console.log('project-check: PASS');
