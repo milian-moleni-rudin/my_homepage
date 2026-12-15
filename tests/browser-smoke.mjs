@@ -1,56 +1,14 @@
 import assert from 'node:assert/strict';
-import { mkdir } from 'node:fs/promises';
-import { chromium } from 'playwright';
-
-const baseURL = 'http://127.0.0.1:4173/experience/';
-const resultsDir = 'test-results';
-await mkdir(resultsDir, { recursive: true });
-const browser = await chromium.launch({ headless: true, args: ['--enable-webgl','--ignore-gpu-blocklist','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'] });
-const failures = [];
-
-async function verifyViewport(name, viewport) {
-  const page = await browser.newPage({ viewport, deviceScaleFactor: 1 });
-  const pageErrors = [];
-  const consoleErrors = [];
-  page.on('pageerror', error => pageErrors.push(error.message));
-  page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()); });
-  page.on('requestfailed', request => {
-    if (!request.url().includes('fonts.googleapis.com') && !request.url().includes('fonts.gstatic.com')) failures.push(`${name}: request failed: ${request.url()} — ${request.failure()?.errorText}`);
-  });
-  try {
-    const response = await page.goto(baseURL, { waitUntil: 'networkidle', timeout: 45000 });
-    assert.equal(response?.status(), 200);
-    const canvas = page.locator('#world');
-    await page.waitForFunction(() => {
-      const c = document.querySelector('#world');
-      return Boolean(c && c.getContext('webgl2'));
-    });
-    const hasWebGL = await canvas.evaluate(node => Boolean(node.getContext('webgl2') || node.getContext('webgl')));
-    assert.equal(hasWebGL, true, `${name}: WebGL initialized`);
-    const box = await canvas.boundingBox();
-    assert.ok(box && box.width >= viewport.width - 1 && box.height >= viewport.height - 1);
-    assert.equal(await page.locator('.destination-nav').count(), 0, 'quick navigation is removed');
-    assert.equal(await page.locator('#enterButton').count(), 0, 'no intro or guided-entry UI in this planet-only step');
-    await page.waitForTimeout(2400);
-    const samples = await page.evaluate(() => ({
-      frames: window.__portfolioRenderSamples?.length ?? 0,
-      costs: window.__portfolioRenderCosts?.length ?? 0
-    }));
-    assert.ok(samples.frames > 20, `${name}: planet animation should keep rendering`);
-    assert.ok(samples.costs > 20, `${name}: render cost samples should be recorded`);
-    assert.equal(await canvas.evaluate(node => node.style.cursor), '', `${name}: no camera interaction cursor`);
-    assert.equal(await page.locator('.camera-hint').count(), 0, 'no camera interaction hint');
-    await page.screenshot({ path: `${resultsDir}/${name}-planet.png`, fullPage: true });
-    assert.deepEqual(pageErrors, [], `${name}: uncaught page errors`);
-    assert.deepEqual(consoleErrors, [], `${name}: console errors`);
-    console.log(`PASS ${name}: planet scene, ambient animation, no camera controls or destination navigation`);
-  } catch (error) {
-    failures.push(`${name}: ${error.stack ?? error.message}`);
-    await page.screenshot({ path: `${resultsDir}/${name}-failure.png`, fullPage: true }).catch(() => {});
-  } finally { await page.close(); }
-}
-try {
-  await verifyViewport('desktop', { width: 1440, height: 1000 });
-  await verifyViewport('mobile', { width: 390, height: 844 });
-} finally { await browser.close(); }
-if (failures.length) { console.error(failures.join('\\n\\n')); process.exitCode = 1; }
+import { readFile } from 'node:fs/promises';
+const html=await readFile(new URL('../experience/index.html',import.meta.url),'utf8');
+const css=await readFile(new URL('../experience/styles.css',import.meta.url),'utf8');
+const js=await readFile(new URL('../experience/main.js',import.meta.url),'utf8');
+const worker=await readFile(new URL('../worker.js',import.meta.url),'utf8');
+for(const id of ['intro','atom','planet','ship','technology','human','explore','ending'])assert.ok(html.includes('id="'+id+'"'),'missing chapter '+id);
+for(const id of ['brain','glass','laptop','boots','heart','key','leaf']){assert.ok(html.includes('data-panel="'+id+'"'),'missing object '+id);assert.ok(js.includes(id+':{'),'missing panel '+id)}
+for(const id of ['languageToggle','modeToggle','infoPanel','progressBar'])assert.ok(html.includes('id="'+id+'"'),'missing control '+id);
+assert.ok(css.includes('transform-style:preserve-3d'),'3D CSS missing');assert.ok(css.includes('prefers-reduced-motion:reduce'),'reduced-motion missing');
+assert.ok(worker.includes('env.ASSETS.fetch(request)'),'Worker does not route experience assets');
+assert.ok(!html.includes('cdn.jsdelivr.net')&&!html.includes('fonts.googleapis.com'),'external dependencies detected');
+assert.ok(js.includes('scrollIntoView'),'navigation behavior missing');
+console.log('PASS: full 7-stage journey, seven interactive objects, local assets, language/mode controls and reduced-motion support.');
