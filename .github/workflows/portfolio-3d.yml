@@ -39,3 +39,14 @@ jobs:
           done
           cat /tmp/portfolio-http.log
           exit 1
+      - name: Verify the deployed Cloudflare preview
+        run: |
+          base="https://milian-portfolio-preview.milian-rudin.workers.dev"
+          curl --fail --silent --show-error "$base/experience/" -o /tmp/portfolio-preview.html
+          grep -q "Ett personligt universum" /tmp/portfolio-preview.html
+          curl --fail --silent --show-error "$base/experience/styles.css" -o /tmp/portfolio-preview.css
+          grep -q "preserve-3d" /tmp/portfolio-preview.css
+          curl --fail --silent --show-error "$base/experience/main.js" -o /tmp/portfolio-preview.js
+          grep -q "setLanguage" /tmp/portfolio-preview.js
+          curl --fail --silent --show-error "$base/" -o /tmp/portfolio-home.html
+          grep -q "Milian Moléni Rudin" /tmp/portfolio-home.html
