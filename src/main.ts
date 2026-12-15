@@ -8,40 +8,41 @@ const small = matchMedia('(max-width:760px)').matches;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#070a20');
-scene.fog = new THREE.FogExp2('#070a20', .009);
+scene.fog = new THREE.FogExp2('#070a20', .006);
 
-const camera = new THREE.PerspectiveCamera(small ? 48 : 42, innerWidth / innerHeight, .1, 180);
-camera.position.set(0, 1.1, small ? 13.8 : 12.2);
+const camera = new THREE.PerspectiveCamera(small ? 46 : 39, innerWidth / innerHeight, .1, 220);
+camera.position.set(0, .35, small ? 13.4 : 11.6);
 camera.lookAt(0, 0, 0);
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
-const pixelCap = small ? .95 : 1.25;
-renderer.setPixelRatio(Math.min(devicePixelRatio || 1, pixelCap));
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small ? .9 : 1.15));
 renderer.setSize(innerWidth, innerHeight, false);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.08;
+renderer.toneMappingExposure = 1.12;
 
-const world = new THREE.Group();
-scene.add(world);
-scene.add(new THREE.HemisphereLight('#aebeff', '#080b22', 1.05));
+const sceneRoot = new THREE.Group();
+scene.add(sceneRoot);
+scene.add(new THREE.HemisphereLight('#b8d5ff', '#080b22', 1.12));
 
-const keyLight = new THREE.DirectionalLight('#e5d7ff', 2.7);
-keyLight.position.set(-5, 6, 8);
+const keyLight = new THREE.DirectionalLight('#e4e6ff', 3.1);
+keyLight.position.set(-7, 5, 9);
 scene.add(keyLight);
-const rimLight = new THREE.PointLight('#8c83ff', 22, 30);
-rimLight.position.set(5, -2, -5);
+const rimLight = new THREE.PointLight('#728cff', 34, 42);
+rimLight.position.set(7, -3, -7);
 scene.add(rimLight);
+const warmFill = new THREE.PointLight('#b48be9', 10, 32);
+warmFill.position.set(-8, -5, 4);
+scene.add(warmFill);
 
 function makeGlowTexture(): THREE.CanvasTexture {
   const c = document.createElement('canvas');
   c.width = c.height = 128;
-  const ctx = c.getContext('2d');
-  if (!ctx) throw new Error('Canvas 2D context unavailable');
+  const ctx = c.getContext('2d')!;
   const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
-  g.addColorStop(0, 'rgba(207,190,255,.55)');
-  g.addColorStop(.24, 'rgba(132,111,238,.22)');
-  g.addColorStop(.62, 'rgba(74,76,180,.055)');
+  g.addColorStop(0, 'rgba(207,220,255,.62)');
+  g.addColorStop(.24, 'rgba(132,157,255,.25)');
+  g.addColorStop(.62, 'rgba(74,94,200,.06)');
   g.addColorStop(1, 'rgba(40,45,120,0)');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 128, 128);
@@ -61,20 +62,120 @@ function glow(parent: THREE.Object3D, color: THREE.ColorRepresentation, size: nu
   return sprite;
 }
 
-// Distant star field: retained as part of the existing space environment.
+// Lightweight deterministic value-noise used to paint the planet and its cloud layer.
+function hash(x: number, y: number): number {
+  const n = Math.sin(x * 127.1 + y * 311.7 + 74.7) * 43758.5453;
+  return n - Math.floor(n);
+}
+function smooth(t: number): number { return t * t * (3 - 2 * t); }
+function noise(x: number, y: number, scale: number): number {
+  const px = x * scale, py = y * scale;
+  const ix = Math.floor(px), iy = Math.floor(py);
+  const fx = smooth(px - ix), fy = smooth(py - iy);
+  const a = hash(ix, iy), b = hash(ix + 1, iy);
+  const c = hash(ix, iy + 1), d = hash(ix + 1, iy + 1);
+  return THREE.MathUtils.lerp(THREE.MathUtils.lerp(a, b, fx), THREE.MathUtils.lerp(c, d, fx), fy);
+}
+function fbm(x: number, y: number, scales: number[]): number {
+  let total = 0, weight = 0, amplitude = .56;
+  for (const scale of scales) {
+    total += noise(x, y, scale) * amplitude;
+    weight += amplitude;
+    amplitude *= .5;
+  }
+  return total / weight;
+}
+
+function makeSurfaceTexture(): THREE.CanvasTexture {
+  const width = 1536, height = 768;
+  const c = document.createElement('canvas');
+  c.width = width; c.height = height;
+  const ctx = c.getContext('2d', { willReadFrequently: true })!;
+  const image = ctx.createImageData(width, height);
+  const colors = [
+    [5, 19, 53], [9, 43, 91], [13, 75, 126],
+    [28, 103, 151], [55, 119, 158], [91, 128, 169]
+  ];
+  for (let y = 0; y < height; y++) {
+    const v = y / height;
+    for (let x = 0; x < width; x++) {
+      const u = x / width;
+      const broad = fbm(u, v, [3, 6, 12, 24, 48]);
+      const detail = fbm(u + 1.7, v - 2.4, [18, 36, 72]);
+      const ridges = Math.sin((v * 8 + broad * 2.7 + detail * .55) * Math.PI) * .5 + .5;
+      const field = broad * .74 + detail * .13 + ridges * .13;
+      const band = Math.max(0, Math.min(1, (field - .27) / .55)) * (colors.length - 1);
+      const index = Math.min(colors.length - 2, Math.floor(band));
+      const blend = smooth(band - index);
+      const shade = .76 + broad * .34 + detail * .1;
+      const i = (y * width + x) * 4;
+      for (let channel = 0; channel < 3; channel++) {
+        image.data[i + channel] = Math.min(255, THREE.MathUtils.lerp(colors[index][channel], colors[index + 1][channel], blend) * shade);
+      }
+      image.data[i + 3] = 255;
+    }
+  }
+  ctx.putImageData(image, 0, 0);
+  // Long, soft planetary streaks add visible structure without looking like flat stripes.
+  ctx.globalCompositeOperation = 'screen';
+  for (let i = 0; i < 13; i++) {
+    const y = (i / 13) * height + Math.sin(i * 2.1) * 28;
+    const gradient = ctx.createLinearGradient(0, y - 45, 0, y + 45);
+    gradient.addColorStop(0, 'rgba(130,190,224,0)');
+    gradient.addColorStop(.5, 'rgba(130,190,224,.12)');
+    gradient.addColorStop(1, 'rgba(130,190,224,0)');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, y - 45, width, 90);
+  }
+  const texture = new THREE.CanvasTexture(c);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  return texture;
+}
+
+function makeCloudTexture(): THREE.CanvasTexture {
+  const width = 1536, height = 768;
+  const c = document.createElement('canvas');
+  c.width = width; c.height = height;
+  const ctx = c.getContext('2d', { willReadFrequently: true })!;
+  const image = ctx.createImageData(width, height);
+  for (let y = 0; y < height; y++) {
+    const v = y / height;
+    for (let x = 0; x < width; x++) {
+      const u = x / width;
+      const large = fbm(u + 4.1, v + 1.8, [4, 8, 16, 32, 64]);
+      const wisps = fbm(u - 2.3, v + 5.2, [22, 44, 88]);
+      const pattern = large * .78 + wisps * .22;
+      const edge = THREE.MathUtils.smoothstep(pattern, .52, .69);
+      const alpha = Math.pow(edge, 1.45) * 176;
+      const i = (y * width + x) * 4;
+      image.data[i] = 190 + wisps * 55;
+      image.data[i + 1] = 210 + wisps * 35;
+      image.data[i + 2] = 255;
+      image.data[i + 3] = alpha;
+    }
+  }
+  ctx.putImageData(image, 0, 0);
+  const texture = new THREE.CanvasTexture(c);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  return texture;
+}
+
+// Distant star field and soft nebula: keep the world quiet around the much larger planet.
 const starCount = small ? 520 : 900;
 const starPositions = new Float32Array(starCount * 3);
 const starColors = new Float32Array(starCount * 3);
 const palette = ['#e8e7e2', '#d7a3d8', '#9a8af0', '#7186ff', '#9bd8ed'].map(c => new THREE.Color(c));
 for (let i = 0; i < starCount; i++) {
-  const radius = 19 + Math.random() * 48;
+  const distance = 25 + Math.random() * 58;
   const azimuth = Math.random() * Math.PI * 2;
   const vertical = Math.random() * 2 - 1;
   const horizontal = Math.sqrt(1 - vertical * vertical);
   starPositions.set([
-    Math.cos(azimuth) * horizontal * radius,
-    vertical * radius * .72,
-    Math.sin(azimuth) * horizontal * radius
+    Math.cos(azimuth) * horizontal * distance,
+    vertical * distance * .72,
+    Math.sin(azimuth) * horizontal * distance
   ], i * 3);
   const color = palette[Math.floor(Math.random() * palette.length)]!;
   starColors.set([color.r, color.g, color.b], i * 3);
@@ -83,187 +184,142 @@ const starGeometry = new THREE.BufferGeometry();
 starGeometry.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
 starGeometry.setAttribute('color', new THREE.BufferAttribute(starColors, 3));
 scene.add(new THREE.Points(starGeometry, new THREE.PointsMaterial({
-  size: .065, vertexColors: true, transparent: true, opacity: .84, depthWrite: false
+  size: .07, vertexColors: true, transparent: true, opacity: .84, depthWrite: false
 })));
 
-// Soft nebula layers behind the subject.
 for (const layer of [
-  { x: -9, y: 5, z: -17, w: 21, h: 14, color: '#5962c9', opacity: .27 },
-  { x: 10, y: -5, z: -20, w: 22, h: 15, color: '#8c5eae', opacity: .2 },
-  { x: 0, y: 10, z: -26, w: 25, h: 14, color: '#3e5bba', opacity: .16 }
+  { x: -12, y: 7, z: -24, w: 25, h: 17, color: '#5962c9', opacity: .24 },
+  { x: 13, y: -7, z: -27, w: 27, h: 18, color: '#8c5eae', opacity: .18 },
+  { x: 0, y: 13, z: -32, w: 30, h: 17, color: '#3e5bba', opacity: .14 }
 ]) {
-  const cloud = new THREE.Sprite(new THREE.SpriteMaterial({
+  const nebula = new THREE.Sprite(new THREE.SpriteMaterial({
     map: glowTexture, color: layer.color, transparent: true,
     opacity: layer.opacity, depthWrite: false, blending: THREE.AdditiveBlending
   }));
-  cloud.position.set(layer.x, layer.y, layer.z);
-  cloud.scale.set(layer.w, layer.h, 1);
-  scene.add(cloud);
+  nebula.position.set(layer.x, layer.y, layer.z);
+  nebula.scale.set(layer.w, layer.h, 1);
+  scene.add(nebula);
 }
 
-// Planet body: a custom layered sphere with an atmospheric rim and subtle surface bands.
+// A single monumental world: textured oceanic surface, visible cloud bands and atmospheric depth.
 const planet = new THREE.Group();
-world.add(planet);
-const radius = small ? 2.55 : 2.85;
-const bodyGeometry = new THREE.SphereGeometry(radius, 96, 72);
+sceneRoot.add(planet);
+const radius = small ? 4.05 : 4.35;
+const bodyGeometry = new THREE.SphereGeometry(radius, 128, 96);
 const bodyMaterial = new THREE.MeshStandardMaterial({
-  color: '#8879b7', roughness: .88, metalness: .04,
-  emissive: '#352b69', emissiveIntensity: .28
+  map: makeSurfaceTexture(),
+  roughness: .94,
+  metalness: .015,
+  emissive: '#071a3a',
+  emissiveIntensity: .12
 });
 const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
 planet.add(body);
 
+const cloudLayer = new THREE.Mesh(
+  new THREE.SphereGeometry(radius * 1.009, 112, 80),
+  new THREE.MeshStandardMaterial({
+    map: makeCloudTexture(),
+    transparent: true,
+    opacity: .72,
+    roughness: 1,
+    metalness: 0,
+    depthWrite: false,
+    blending: THREE.NormalBlending
+  })
+);
+planet.add(cloudLayer);
+
+const highClouds = new THREE.Mesh(
+  new THREE.SphereGeometry(radius * 1.014, 96, 72),
+  new THREE.MeshBasicMaterial({
+    map: makeCloudTexture(),
+    color: '#a9c5ff',
+    transparent: true,
+    opacity: .16,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending
+  })
+);
+highClouds.rotation.set(.18, 1.7, -.12);
+planet.add(highClouds);
+
 const atmosphere = new THREE.Mesh(
-  new THREE.SphereGeometry(radius * 1.075, 72, 56),
-  new THREE.MeshBasicMaterial({ color: '#8d8cff', transparent: true, opacity: .105, side: THREE.BackSide, blending: THREE.AdditiveBlending, depthWrite: false })
+  new THREE.SphereGeometry(radius * 1.065, 96, 72),
+  new THREE.MeshBasicMaterial({
+    color: '#789dff', transparent: true, opacity: .12,
+    side: THREE.BackSide, blending: THREE.AdditiveBlending, depthWrite: false
+  })
 );
 planet.add(atmosphere);
-glow(planet, '#8278ef', radius * 4.9, .56);
+const outerAtmosphere = new THREE.Mesh(
+  new THREE.SphereGeometry(radius * 1.12, 72, 56),
+  new THREE.MeshBasicMaterial({
+    color: '#5964d7', transparent: true, opacity: .045,
+    side: THREE.BackSide, blending: THREE.AdditiveBlending, depthWrite: false
+  })
+);
+planet.add(outerAtmosphere);
+glow(planet, '#657dff', radius * 4.5, .48);
 
-// Subtle surface arcs, not a navigation system: thin orbital traces around the planet.
+// Static planetary rings only. No moon, moon path or orbiting companion.
 const ringGroup = new THREE.Group();
-ringGroup.rotation.set(1.12, -.18, -.24);
+ringGroup.rotation.set(1.13, -.18, -.24);
 planet.add(ringGroup);
 for (const ring of [
-  { r: radius * 1.42, tube: .012, color: '#c4b1f1', opacity: .62 },
-  { r: radius * 1.68, tube: .008, color: '#7889e8', opacity: .3 }
+  { r: radius * 1.42, tube: .014, color: '#c4c6f1', opacity: .58 },
+  { r: radius * 1.68, tube: .009, color: '#788fe8', opacity: .28 }
 ]) {
   const mesh = new THREE.Mesh(
-    new THREE.TorusGeometry(ring.r, ring.tube, 6, 220),
+    new THREE.TorusGeometry(ring.r, ring.tube, 6, 260),
     new THREE.MeshBasicMaterial({ color: ring.color, transparent: true, opacity: ring.opacity, depthWrite: false })
   );
   ringGroup.add(mesh);
 }
 
-// One small moon follows a calm, elliptical orbit around the planet.
-const moonOrbit = new THREE.Group();
-moonOrbit.rotation.set(.82, .22, -.38);
-planet.add(moonOrbit);
-const moonPath = new THREE.Mesh(
-  new THREE.TorusGeometry(radius * 1.9, .006, 4, 180),
-  new THREE.MeshBasicMaterial({ color: '#a9a0d8', transparent: true, opacity: .24, depthWrite: false })
-);
-moonOrbit.add(moonPath);
-const moon = new THREE.Mesh(
-  new THREE.SphereGeometry(.19, 28, 22),
-  new THREE.MeshStandardMaterial({ color: '#d7b6df', roughness: .82, emissive: '#4d315f', emissiveIntensity: .2 })
-);
-moon.position.set(radius * 1.9, 0, 0);
-moonOrbit.add(moon);
-glow(moon, '#c69bdc', .8, .36);
-
-// Fine particles near the orbit add depth without introducing other destinations or vehicles.
-const dustCount = small ? 90 : 150;
-const dustPositions = new Float32Array(dustCount * 3);
-for (let i = 0; i < dustCount; i++) {
-  const angle = Math.random() * Math.PI * 2;
-  const r = radius * (1.25 + Math.random() * .95);
-  dustPositions.set([
-    Math.cos(angle) * r,
-    (Math.random() - .5) * radius * .75,
-    Math.sin(angle) * r
-  ], i * 3);
-}
-const dustGeometry = new THREE.BufferGeometry();
-dustGeometry.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
-const dust = new THREE.Points(dustGeometry, new THREE.PointsMaterial({
-  color: '#c9b9f1', size: .025, transparent: true, opacity: .62, depthWrite: false
-}));
-planet.add(dust);
-
 let frame = 0;
 let last = 0;
-let yaw = 0, pitch = .08, distance = small ? 13.8 : 12.2;
-let targetYaw = yaw, targetPitch = pitch, targetDistance = distance;
-let dragging = false, lastX = 0, lastY = 0;
-let elapsed = 0;
-let needsRender = true;
 let lastRenderAt = 0;
 const renderSamples: number[] = [];
 const renderCosts: number[] = [];
 (window as Window & { __portfolioRenderSamples?: number[] }).__portfolioRenderSamples = renderSamples;
 (window as Window & { __portfolioRenderCosts?: number[] }).__portfolioRenderCosts = renderCosts;
 
-function updateCamera(dt: number): boolean {
-  const ease = 1 - Math.exp(-dt * 5);
-  yaw += (targetYaw - yaw) * ease; pitch += (targetPitch - pitch) * ease; distance += (targetDistance - distance) * ease;
-  const horizontal = Math.cos(pitch) * distance;
-  camera.position.set(Math.sin(yaw) * horizontal, Math.sin(pitch) * distance, Math.cos(yaw) * horizontal);
-  camera.lookAt(0, 0, 0);
-  return Math.abs(yaw-targetYaw)>.0005 || Math.abs(pitch-targetPitch)>.0005 || Math.abs(distance-targetDistance)>.001;
-}
-
 function tick(now: number): void {
   frame = 0;
   if (document.hidden) return;
   const dt = Math.min(.04, last ? (now - last) / 1000 : .016);
   last = now;
-  if (!reduced) elapsed += dt;
-  const cameraMoving = updateCamera(dt);
-
   if (!reduced) {
-    body.rotation.y += dt * .035;
-    ringGroup.rotation.y += dt * .012;
-    moonOrbit.rotation.y += dt * .105;
-    dust.rotation.y -= dt * .018;
-    atmosphere.rotation.y -= dt * .012;
+    // Slow independent drift gives the world life without any user interaction.
+    body.rotation.y += dt * .018;
+    cloudLayer.rotation.y += dt * .023;
+    cloudLayer.rotation.x = Math.sin(now * .000035) * .012;
+    highClouds.rotation.y -= dt * .009;
   }
-
-  if (needsRender || !reduced) {
-    const start = performance.now();
-    renderer.render(scene, camera);
-    const cost = performance.now() - start;
-    renderCosts.push(cost);
-    if (renderCosts.length > 180) renderCosts.shift();
-    if (lastRenderAt) renderSamples.push(start - lastRenderAt);
-    lastRenderAt = start;
-    if (renderSamples.length > 180) renderSamples.shift();
-    needsRender = false;
-  }
-  if (!reduced || cameraMoving) frame = requestAnimationFrame(tick);
+  const start = performance.now();
+  renderer.render(scene, camera);
+  const cost = performance.now() - start;
+  renderCosts.push(cost);
+  if (renderCosts.length > 180) renderCosts.shift();
+  if (lastRenderAt) renderSamples.push(start - lastRenderAt);
+  lastRenderAt = start;
+  if (renderSamples.length > 180) renderSamples.shift();
+  if (!reduced) frame = requestAnimationFrame(tick);
 }
 
 function resize(): void {
   camera.aspect = innerWidth / innerHeight;
-  camera.fov = innerWidth < 760 ? 48 : 42;
+  camera.fov = innerWidth < 760 ? 46 : 39;
   camera.updateProjectionMatrix();
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, innerWidth < 760 ? .95 : 1.25));
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, innerWidth < 760 ? .9 : 1.15));
   renderer.setSize(innerWidth, innerHeight, false);
-  needsRender = true;
   if (!frame) frame = requestAnimationFrame(tick);
 }
 addEventListener('resize', resize, { passive: true });
-canvas.addEventListener('pointerdown', event => {
-  if (event.button !== 0) return;
-  dragging = true; lastX = event.clientX; lastY = event.clientY;
-  canvas.setPointerCapture(event.pointerId); canvas.style.cursor = 'grabbing';
-});
-canvas.addEventListener('pointermove', event => {
-  if (!dragging) return;
-  const dx = event.clientX - lastX, dy = event.clientY - lastY;
-  lastX = event.clientX; lastY = event.clientY;
-  targetYaw -= dx * .004;
-  targetPitch = THREE.MathUtils.clamp(targetPitch + dy * .003, -.9, .9);
-  if (!frame) frame = requestAnimationFrame(tick);
-});
-function endDrag(event: PointerEvent): void {
-  if (!dragging) return;
-  dragging = false;
-  if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
-  canvas.style.cursor = 'grab';
-}
-canvas.addEventListener('pointerup', endDrag);
-canvas.addEventListener('pointercancel', endDrag);
-canvas.addEventListener('wheel', event => {
-  event.preventDefault();
-  targetDistance = THREE.MathUtils.clamp(targetDistance + event.deltaY * .012, radius * 2.25, 27);
-  if (!frame) frame = requestAnimationFrame(tick);
-}, { passive: false });
-canvas.style.cursor = 'grab';
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) {
     last = 0;
-    needsRender = true;
     if (!frame) frame = requestAnimationFrame(tick);
   } else if (frame) {
     cancelAnimationFrame(frame);
@@ -273,11 +329,23 @@ document.addEventListener('visibilitychange', () => {
 addEventListener('pagehide', () => {
   if (frame) cancelAnimationFrame(frame);
   renderer.dispose();
+  bodyGeometry.dispose();
+  bodyMaterial.map?.dispose();
+  bodyMaterial.dispose();
+  cloudLayer.geometry.dispose();
+  cloudLayer.material.map?.dispose();
+  cloudLayer.material.dispose();
+  highClouds.geometry.dispose();
+  highClouds.material.map?.dispose();
+  highClouds.material.dispose();
+  atmosphere.geometry.dispose();
+  atmosphere.material.dispose();
+  outerAtmosphere.geometry.dispose();
+  outerAtmosphere.material.dispose();
 }, { once: true });
 
 if (reduced) {
   renderer.render(scene, camera);
-  needsRender = false;
 } else {
   frame = requestAnimationFrame(tick);
 }
