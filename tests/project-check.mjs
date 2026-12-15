@@ -24,7 +24,7 @@ assert.match(input, /dragRotationY\+=dx\*sensitivity/);
 assert.doesNotMatch(input, /isOnPlanet/);
 assert.match(input, /The entire scene is a grab surface/);
 assert.match(input, /setPointerCapture/);
-assert.match(renderer, /Flowing marble/);
+assert.match(renderer, /Soft fluid marble/);
 assert.match(renderer, /vec3 royalBlue=vec3\(\.075,\.16,\.43\)/);
 assert.match(renderer, /float lightVeil=smoothstep/, 'marble highlights should be broad and softly blended');
 assert.match(renderer, /vec3 lavender=vec3\(\.40,\.35,\.65\)/);
