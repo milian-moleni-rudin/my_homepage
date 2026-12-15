@@ -24,27 +24,18 @@ float softBands(vec3 p){float a=fbm3(p*2.1),b=fbm3(p*5.4+vec3(3.1,1.7,2.4));retu
 void main(){
  vec3 n=normalize(vNormal); vec3 viewDir=normalize(uCamera-vWorld); vec3 lightDir=normalize(uLight);
  vec3 p=normalize(vWorld);
- // Flowing marble: nested spherical domain warps bend broad mineral ribbons
- // around the globe. All fields are sampled in 3D, so the pattern has no UV seam.
- vec3 warpA=vec3(
-   fbm3(p*2.35+vec3(1.7,0.4,2.2)),
-   fbm3(p*2.35+vec3(5.2,1.3,0.6)),
-   fbm3(p*2.35+vec3(0.2,4.1,3.7))
+ // Soft fluid marble: low-frequency spherical fields create broad, blurred color veils.
+ // Gentle domain warping gives the clouds a slow swirling flow without hard mineral veins.
+ vec3 warp=vec3(
+   fbm3(p*1.75+vec3(1.7,0.4,2.2)),
+   fbm3(p*1.75+vec3(5.2,1.3,0.6)),
+   fbm3(p*1.75+vec3(0.2,4.1,3.7))
  );
- vec3 warpB=vec3(
-   fbm2(p*4.1+warpA*1.15+vec3(2.4,1.1,3.2)),
-   fbm2(p*4.1+warpA.yzx*1.15+vec3(4.0,2.0,1.0)),
-   fbm2(p*4.1+warpA.zxy*1.15+vec3(7.0,1.0,4.0))
- );
- vec3 flow=p*2.25+(warpA-.5)*2.05+(warpB-.5)*.72;
- float broad=fbm4(flow*1.65);
- float middle=fbm3(flow*3.15+vec3(2.4,1.1,3.2));
- float fineFlow=fbm2(flow*5.4+vec3(4.0,2.0,1.0));
- // A bent directional phase makes wide, meandering ribbons rather than isolated blobs.
- float ribbonPhase=dot(flow,vec3(1.7,-2.05,1.35))+(broad-.5)*7.2+(middle-.5)*3.1+(fineFlow-.5)*1.25;
- float ribbonWave=.5+.5*sin(ribbonPhase*2.15);
- float paleVeins=smoothstep(.47,.80,ribbonWave);
- float broadVeil=smoothstep(.26,.76,fbm2(flow*1.25+vec3(7.0,1.0,4.0)));
+ vec3 flow=p*1.42+(warp-.5)*1.12;
+ float broad=fbm4(flow*1.45);
+ float middle=fbm3(flow*2.55+vec3(2.4,1.1,3.2));
+ float softDetail=fbm2(flow*3.75+vec3(4.0,2.0,1.0));
+ float veil=smoothstep(.24,.76,fbm3(flow*1.05+vec3(7.0,1.0,4.0)));
  vec3 royalBlue=vec3(.075,.16,.43);
  vec3 cobalt=vec3(.12,.27,.62);
  vec3 sapphire=vec3(.19,.35,.72);
@@ -53,20 +44,20 @@ void main(){
  vec3 softWhite=vec3(.74,.79,.90);
  vec3 lavender=vec3(.40,.35,.65);
  vec3 indigo=vec3(.16,.18,.43);
- vec3 base=mix(royalBlue,cobalt,smoothstep(.20,.78,broad)*.82);
- base=mix(base,sapphire,smoothstep(.28,.78,middle)*.38);
- base=mix(base,blueMist,broadVeil*.20);
- float veinStrength=smoothstep(.38,.80,paleVeins)*(.58+.18*smoothstep(.30,.78,middle));
- base=mix(base,iceBlue,veinStrength*.58);
- base=mix(base,softWhite,smoothstep(.82,.96,ribbonWave)*.22);
- float lilacFlow=smoothstep(.43,.77,middle)*smoothstep(.30,.76,1.0-broad);
- base=mix(base,lavender,lilacFlow*.25);
- float deepFlow=smoothstep(.48,.78,broadVeil)*smoothstep(.32,.72,1.0-middle);
- base=mix(base,indigo,deepFlow*.14);
- // Fine mineral grain is deliberately restrained; the separate cloud shell remains
- // the only moving cloud layer above this underlying surface material.
- float micro=fbm2(flow*18.0);
- base*=.988+micro*.025;
+ vec3 base=mix(royalBlue,cobalt,smoothstep(.20,.78,broad)*.76);
+ base=mix(base,sapphire,smoothstep(.30,.75,middle)*.42);
+ base=mix(base,blueMist,smoothstep(.28,.78,softDetail)*.24);
+ // Highlights are wide and low-contrast, like pale blue pigment diffusing through water.
+ float lightVeil=smoothstep(.40,.78,broad*.52+middle*.33+softDetail*.15);
+ base=mix(base,iceBlue,lightVeil*.25);
+ base=mix(base,softWhite,smoothstep(.58,.82,broad*.58+softDetail*.42)*.085);
+ float lilacVeil=smoothstep(.34,.72,middle)*smoothstep(.28,.72,1.0-broad);
+ base=mix(base,lavender,lilacVeil*.16);
+ float deepVeil=smoothstep(.38,.72,1.0-middle)*smoothstep(.28,.72,1.0-veil);
+ base=mix(base,indigo,deepVeil*.13);
+ // Keep the material smooth; the separate animated cloud shell supplies surface detail.
+ float micro=fbm2(flow*9.0);
+ base*=.994+micro*.012;
  float diffuse=max(dot(n,lightDir),0.0); float wrap=max((dot(n,lightDir)+.22)/1.22,0.0);
  vec3 halfDir=normalize(lightDir+viewDir); float spec=pow(max(dot(n,halfDir),0.0),42.0)*.13;
  float fresnel=pow(1.0-max(dot(n,viewDir),0.0),3.0);
@@ -113,15 +104,16 @@ float fbm(vec3 p){float v=0.0,a=.55;for(int i=0;i<4;i++){v+=noise(p)*a;p=p*2.02+
 void main(){
  float r=vRadius;
  float edge=smoothstep(.005,.075,r)*(1.0-smoothstep(.92,.995,r));
- // Cartesian 3D sampling keeps the procedural bands continuous through 360 degrees.
- vec3 ringPoint=vec3(vLocal.x*2.7,r*3.4,vLocal.z*2.7);
- float cloud=fbm(ringPoint*1.65+vec3(uTime*.002,0.0,0.0));
- float drift=fbm(ringPoint*.78+vec3(2.0,-uTime*.001,1.3));
+ // Preserve the original broad, overlapping cloudy bands, sampled on a seamless 3D ring.
+ vec2 radialDirection=normalize(vLocal.xz);
+ vec3 ringCoordinates=vec3(r*8.0,radialDirection.x*1.35,radialDirection.y*1.35);
+ float cloud=fbm(ringCoordinates+vec3(uTime*.002,0.0,0.0));
+ float drift=fbm(vec3(r*3.2,radialDirection.x*.55,radialDirection.y*.55)+vec3(2.0,-uTime*.001,0.0));
  float veil=smoothstep(.18,.82,cloud*.66+drift*.34);
  float inner=smoothstep(.015,.16,r)*(1.0-smoothstep(.45,.57,r));
  float outer=smoothstep(.40,.55,r)*(1.0-smoothstep(.92,.99,r));
  float broadBand=max(inner,outer);
- float wisps=smoothstep(.28,.78,fbm(ringPoint*3.55+vec3(1.4,0.0,-2.1)));
+ float wisps=smoothstep(.28,.78,fbm(vec3(r*18.0,radialDirection.x*2.1,radialDirection.y*2.1)));
  vec3 pearl=vec3(.65,.74,.89);
  vec3 blue=vec3(.34,.49,.75);
  vec3 lilac=vec3(.57,.53,.78);
