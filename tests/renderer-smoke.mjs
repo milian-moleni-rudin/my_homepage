@@ -30,7 +30,7 @@ assert.equal(canvas.height, 1440);
 renderer.render(1.25, { rotation: 0.1, pointerX: 0.2, pointerY: -0.1 });
 assert.equal(calls.arrays, 2, 'background and star field should each use one draw call');
 assert.equal(calls.elements, 4, 'planet, atmosphere, cloud shell and rings should each use one draw call');
-assert.equal(calls.uploaded.length, 8, 'expected four indexed meshes and one star buffer');
+assert.equal(calls.uploaded.length, 9, 'expected four indexed meshes and one star buffer');
 assert.ok(calls.uploaded.every(size => size > 0));
 renderer.dispose();
 assert.ok(calls.deleted >= 10, 'GPU resources should be released');
