@@ -129,7 +129,9 @@ void main(){
  color=mix(color,lilac,smoothstep(.42,.82,drift)*.28);
  color=mix(color,vec3(.76,.82,.92),wisps*.20);
  float alpha=edge*broadBand*(.18+.28*veil+.10*wisps);
- alpha*=.88+.12*sin(atan(vLocal.z,vLocal.x)*2.0+.7);
+ float ringRadiusSquared=max(dot(vLocal.xz,vLocal.xz),.001);
+ float angularPulse=(2.0*vLocal.x*vLocal.z*cos(.7)+(vLocal.x*vLocal.x-vLocal.z*vLocal.z)*sin(.7))/ringRadiusSquared;
+ alpha*=.88+.12*angularPulse;
  outColor=vec4(color,alpha);
 }
 `;
