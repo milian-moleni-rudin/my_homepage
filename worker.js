@@ -4,7 +4,11 @@ export default {
     if (response.status === 404 || response.status === 405) return response;
 
     const pathname = new URL(request.url).pathname.toLowerCase();
-    const extension = pathname.split(".").pop();
+    const lastSegment = pathname.split("/").filter(Boolean).pop() || "";
+    const extension = lastSegment.includes(".")
+      ? lastSegment.split(".").pop()
+      : "html";
+
     const mimeTypes = {
       html: "text/html; charset=utf-8",
       css: "text/css; charset=utf-8",
