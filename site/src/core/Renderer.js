@@ -23,15 +23,15 @@ void main(){
  vec3 n=normalize(vNormal); vec3 viewDir=normalize(uCamera-vWorld); vec3 lightDir=normalize(uLight);
  vec3 p=normalize(vWorld); float warp=fbm3(p*3.2+vec3(0.0,uTime*.006,0.0)); float land=fbm4(p*8.5+warp*1.7);
  float ocean=smoothstep(.22,.62,land);
- vec3 deep=vec3(.012,.085,.19); vec3 sea=vec3(.018,.28,.43); vec3 cyan=vec3(.12,.62,.70); vec3 ice=vec3(.48,.79,.79);
- vec3 base=mix(deep,sea,ocean); base=mix(base,cyan,smoothstep(.42,.78,land)*.38); base=mix(base,ice,smoothstep(.74,.94,land)*.20);
- float cloud=fbm4(p*10.5+vec3(uTime*.004,0.0,0.0)+warp*.65); float cloudMask=smoothstep(.54,.76,cloud)*.085; base=mix(base,vec3(.34,.62,.76),cloudMask);
+ vec3 deep=vec3(.055,.20,.34); vec3 sea=vec3(.055,.39,.56); vec3 cyan=vec3(.20,.65,.76); vec3 ice=vec3(.58,.82,.86);
+ vec3 base=mix(deep,sea,ocean); base=mix(base,cyan,smoothstep(.38,.76,land)*.32); base=mix(base,ice,smoothstep(.70,.93,land)*.16);
+ float cloudField=fbm4(p*7.2+vec3(uTime*.002,0.0,0.0)+warp*.42); float cloudDetail=fbm3(p*15.0+vec3(0.0,uTime*.001,0.0)); float cloudMask=smoothstep(.49,.69,cloudField)*.20; cloudMask*=.72+.28*cloudDetail; base=mix(base,vec3(.68,.82,.88),cloudMask);
  float diffuse=max(dot(n,lightDir),0.0); float wrap=max((dot(n,lightDir)+.22)/1.22,0.0);
  vec3 halfDir=normalize(lightDir+viewDir); float spec=pow(max(dot(n,halfDir),0.0),42.0)*.13;
  float fresnel=pow(1.0-max(dot(n,viewDir),0.0),3.0);
- vec3 lit=base*(.16+.94*wrap)+vec3(.55,.88,1.0)*spec;
+ vec3 lit=base*(.34+.78*wrap)+vec3(.62,.86,.96)*spec;
  lit+=vec3(.018,.12,.19)*fresnel;
- float night=1.0-smoothstep(-.12,.34,dot(n,lightDir)); lit=mix(lit,lit*vec3(.38,.48,.62),night*.58);
+ float night=1.0-smoothstep(-.28,.20,dot(n,lightDir)); lit=mix(lit,lit*vec3(.62,.72,.82),night*.42);
  outColor=vec4(lit,1.0);
 }
 `;
@@ -41,7 +41,7 @@ void main(){vec4 viewPosition=uModelView*vec4(aPosition,1.0);vNormal=normalize(m
 `;
 const ATMOSPHERE_FS = `#version 300 es
 precision highp float; in vec3 vNormal; in vec3 vView; out vec4 outColor;
-void main(){vec3 n=normalize(vNormal); vec3 v=normalize(-vView); float rim=pow(1.0-max(dot(n,v),0.0),2.6); float alpha= rim*.44; vec3 c=mix(vec3(.10,.43,.83),vec3(.22,.88,.91),smoothstep(.15,.9,rim)); outColor=vec4(c,alpha);}
+void main(){vec3 n=normalize(vNormal); vec3 v=normalize(-vView); float facing=max(dot(n,v),0.0); float rim=pow(1.0-facing,2.0); float haze=pow(1.0-facing,5.0); float alpha=rim*.105+haze*.055; vec3 c=mix(vec3(.20,.48,.72),vec3(.42,.76,.84),smoothstep(.1,.95,rim)); outColor=vec4(c,alpha);}
 `;
 const RING_VS = `#version 300 es
 precision highp float; layout(location=0) in vec3 aPosition; layout(location=1) in float aRadius;
@@ -99,7 +99,7 @@ void main() {
 const STAR_VS = `#version 300 es
 precision highp float; layout(location=0) in vec3 aPosition; layout(location=1) in float aSize; layout(location=2) in float aPhase;
 uniform mat4 uViewProjection; uniform float uTime; out float vAlpha;
-void main(){vec4 p=uViewProjection*vec4(aPosition,1.0);gl_Position=p;gl_PointSize=aSize*(.95+.05*sin(uTime*.22+aPhase));vAlpha=.68+.12*(.5+.5*sin(uTime*.18+aPhase));}
+void main(){vec4 p=uViewProjection*vec4(aPosition,1.0);gl_Position=p;gl_PointSize=aSize*(.98+.02*sin(uTime*.12+aPhase));vAlpha=.72+.045*(.5+.5*sin(uTime*.10+aPhase));}
 `;
 const STAR_FS = `#version 300 es
 precision highp float; in float vAlpha; out vec4 outColor;
@@ -199,9 +199,9 @@ export class Renderer {
   setCamera(pointerX=0,pointerY=0){this.camera[0]=pointerX*.24;this.camera[1]=-pointerY*.16;this.camera[2]=7.25;mat4LookAt(this.view,this.camera,this.target,this.up);mat4Multiply(this.viewProjection,this.projection,this.view);}
   render(elapsed,sceneState){const gl=this.gl;gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,this.canvas.width,this.canvas.height);gl.clearColor(.003,.008,.02,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     gl.disable(gl.DEPTH_TEST);gl.useProgram(this.backgroundProgram);gl.bindVertexArray(this.backgroundVao);gl.uniform2f(this.locations.bg.resolution,this.canvas.width,this.canvas.height);gl.uniform1f(this.locations.bg.time,elapsed);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);
-    this.setCamera(sceneState.pointerX,sceneState.pointerY);
+    this.setCamera(0,0);
     gl.useProgram(this.starProgram);gl.bindVertexArray(this.stars.vao);gl.uniformMatrix4fv(this.locations.star.vp,false,this.viewProjection);gl.uniform1f(this.locations.star.time,elapsed);gl.drawArrays(gl.POINTS,0,this.stars.count);
-    const spin=sceneState.rotation;mat4RotationX(this.rotationX,1.02+sceneState.pointerY*.018+(sceneState.dragRotationX||0));mat4RotationY(this.rotationY,spin+sceneState.pointerX*.025);mat4Translation(this.translation,0,0,0);mat4Multiply(this.model,this.translation,this.rotationY);mat4Multiply(this.model,this.model,this.rotationX);mat4Multiply(this.mvp,this.viewProjection,this.model);
+    const spin=sceneState.rotation;mat4RotationX(this.rotationX,1.02+(sceneState.dragRotationX||0));mat4RotationY(this.rotationY,spin);mat4Translation(this.translation,0,0,0);mat4Multiply(this.model,this.translation,this.rotationY);mat4Multiply(this.model,this.model,this.rotationX);mat4Multiply(this.mvp,this.viewProjection,this.model);
     gl.useProgram(this.planetProgram);gl.bindVertexArray(this.planet.vao);gl.uniformMatrix4fv(this.locations.planet.mvp,false,this.mvp);gl.uniformMatrix4fv(this.locations.planet.model,false,this.model);gl.uniformMatrix4fv(this.locations.planet.normal,false,this.model);gl.uniform3f(this.locations.planet.camera,this.camera[0],this.camera[1],this.camera[2]);gl.uniform3f(this.locations.planet.light,-.72,.42,.55);gl.uniform1f(this.locations.planet.time,elapsed);gl.drawElements(gl.TRIANGLES,this.planet.count,this.planet.indexType,0);
     mat4Scale(this.atmosphereScale,1.035,1.035,1.035);mat4Multiply(this.atmosphereModel,this.model,this.atmosphereScale);mat4Multiply(this.atmosphereMvp,this.viewProjection,this.atmosphereModel);
     gl.enable(gl.BLEND);gl.depthMask(false);gl.useProgram(this.atmosphereProgram);gl.bindVertexArray(this.atmosphere.vao);gl.uniformMatrix4fv(this.locations.atmosphere.mvp,false,this.atmosphereMvp);mat4Multiply(this.atmosphereView,this.view,this.atmosphereModel);gl.uniformMatrix4fv(this.locations.atmosphere.modelView,false,this.atmosphereView);gl.drawElements(gl.TRIANGLES,this.atmosphere.count,this.atmosphere.indexType,0);
