@@ -1,38 +1,60 @@
 <!doctype html>
 <html lang="sv">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#070a20">
-  <meta name="description" content="En planet i ett personligt universum av Milian Moléni Rudin.">
-  <title>Milian Moléni Rudin — The Experience</title>
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="stylesheet" href="./styles.css">
-  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js" } }</script>
-  <script type="module" src="./src/main.js"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071126"><meta name="description" content="Ett personligt universum av Milian Moléni Rudin.">
+<title>Milian Moléni Rudin — Ett personligt universum</title>
+<link rel="stylesheet" href="./styles.css"><script defer src="./main.js"></script>
 </head>
-<body>
-  <main class="experience" aria-label="En planet i ett rymdlandskap">
-    <canvas class="world" id="world" aria-label="En stor blå planet med varierad yta, molntäcke och atmosfär."></canvas>
-    <div class="vignette" aria-hidden="true"></div>
-    <div class="loading" id="loading" aria-hidden="true"><div class="loading-mark">MMR</div><div class="loading-track"><i></i></div><p>INITIALIZING WORLD</p></div>
-    <div class="error-message" id="errorMessage" hidden>3D-motorn kunde inte starta. Kontrollera anslutningen och ladda om sidan.</div>
-  </main>
-  <script>
-    const canvas = document.getElementById('world');
-    const loading = document.getElementById('loading');
-    const error = document.getElementById('errorMessage');
-    const observer = new MutationObserver(() => {
-      if (canvas && canvas.getContext('webgl2')) loading.classList.add('is-done');
-    });
-    observer.observe(canvas, { attributes: true, attributeFilter: ['width', 'height'] });
-    setTimeout(() => loading.classList.add('is-done'), 1800);
-    window.addEventListener('error', event => {
-      if (event.target instanceof HTMLScriptElement && event.target.type === 'module') {
-        loading.classList.add('is-done');
-        error.hidden = false;
-      }
-    }, true);
-  </script>
-</body>
-</html>
+<body data-active="intro" data-mode="guided">
+<canvas id="stars" aria-hidden="true"></canvas><div class="nebula n1"></div><div class="nebula n2"></div>
+<header class="topbar">
+<a class="brand" href="#intro">MMR <span>／</span> PORTFOLIO</a>
+<nav aria-label="Huvudnavigation"><a href="#atom" data-nav="atom" data-i18n="navAtom">Atom</a><a href="#planet" data-nav="planet" data-i18n="navPlanet">Planet</a><a href="#ship" data-nav="ship" data-i18n="navShip">Resan</a><a href="#technology" data-nav="technology" data-i18n="navTech">Teknik</a><a href="#human" data-nav="human" data-i18n="navHuman">Människan</a><a href="#explore" data-nav="explore" data-i18n="navExplore">Utforska</a></nav>
+<div class="actions"><button id="languageToggle" type="button">EN</button><button id="modeToggle" type="button" data-i18n="freeMode">Fri utforskning</button></div>
+</header>
+<div class="progress"><span id="progressBar"></span></div>
+<main>
+<section class="chapter hero" id="intro" data-chapter="intro">
+<div class="copy"><p class="eyebrow" data-i18n="heroEyebrow">ETT PERSONLIGT UNIVERSUM</p><h1>Milian <em>Moléni</em><br>Rudin<span>.</span></h1><p class="lede" data-i18n="heroText">En resa genom nyfikenhet, vetenskap, teknik och allt som formar en människa.</p><div class="links"><a class="primary" href="#atom" data-i18n="begin">Börja resan ↗</a><a href="#explore" data-i18n="free">Utforska fritt</a></div><p class="scroll"><i></i><span data-i18n="scroll">RULLA FÖR ATT BÖRJA</span></p></div>
+<div class="stage hero-stage"><div class="atom"><b></b><i class="e e1"></i><i class="e e2"></i><i class="e e3"></i><span class="o o1"></span><span class="o o2"></span><span class="o o3"></span></div><small class="coord c1">59°18' N</small><small class="coord c2">SCIENCE / 001</small></div><div class="index">00 <span>／</span> 07</div>
+</section>
+<section class="chapter" id="atom" data-chapter="atom">
+<div class="copy"><p class="eyebrow" data-i18n="atomEye">01 / URSPRUNG</p><h2 data-i18n="atomTitle">Allt börjar<br><em>i det lilla.</em></h2><p class="lede" data-i18n="atomText">En atom är ett helt universum i miniatyr. Små beståndsdelar, krafter och rörelser bildar något mycket större. Det är den sortens samband jag tycker om att förstå.</p><p class="fact">● <span data-i18n="atomFact">NYFIKENHET · LOGIK · NATURVETENSKAP</span></p><a class="next" href="#planet" data-i18n="nextPlanet">Fortsätt till planeten ↓</a></div>
+<div class="stage"><div class="atom atom-big"><b></b><i class="e e1"></i><i class="e e2"></i><i class="e e3"></i><span class="o o1"></span><span class="o o2"></span><span class="o o3"></span></div><small class="scene-label left">10<sup>−10</sup> M · <span data-i18n="atomScale">ATOMENS SKALA</span></small><small class="scene-label right">H · 01</small></div><div class="index">01 <span>／</span> 07</div>
+</section>
+<section class="chapter" id="planet" data-chapter="planet">
+<div class="copy"><p class="eyebrow" data-i18n="planetEye">02 / PERSPEKTIV</p><h2 data-i18n="planetTitle">Från det lilla<br><em>till det stora.</em></h2><p class="lede" data-i18n="planetText">Samma nyfikenhet som börjar i naturvetenskapen leder vidare ut i rymden. Jag fascineras av planeter, system och hur allting hänger ihop.</p><div class="profile"><b>01</b><span><strong data-i18n="interest">Intressen</strong><small data-i18n="interestText">Rymden · fysik · kemi · biologi</small></span></div><a class="next" href="#ship" data-i18n="nextShip">Följ med vidare ↓</a></div>
+<div class="stage"><div class="planet-system"><div class="ring back"></div><div class="planet"><i></i></div><div class="ring front"></div><div class="moon"></div></div><small class="scene-label left">WORLD / 02</small><small class="scene-label right" data-i18n="planetCaption">EN VÄRLD AV MÖJLIGHETER</small></div><div class="index">02 <span>／</span> 07</div>
+</section>
+<section class="chapter" id="ship" data-chapter="ship">
+<div class="copy"><p class="eyebrow" data-i18n="shipEye">03 / RÖRELSE</p><h2 data-i18n="shipTitle">Idéer är till<br>för att <em>utforskas.</em></h2><p class="lede" data-i18n="shipText">Ett rymdskepp blir en symbol för att ta sig vidare: testa, lära, bygga och upptäcka nya perspektiv. Jag gillar projekt där fantasi möter problemlösning.</p><div class="profile"><b>02</b><span><strong data-i18n="approach">Mitt sätt att arbeta</strong><small data-i18n="approachText">Självständigt · nyfiket · strukturerat</small></span></div><a class="next" href="#technology" data-i18n="nextTech">Mot tekniken ↓</a></div>
+<div class="stage ship-stage"><div class="ship"><i class="wing w1"></i><i class="wing w2"></i><div class="hull"><b></b></div><i class="engine en1"></i><i class="engine en2"></i></div><div class="ship-orbit"></div><small class="scene-label left">EXPLORATION / 03</small><small class="scene-label right" data-i18n="shipCaption">ALLTID PÅ VÄG</small></div><div class="index">03 <span>／</span> 07</div>
+</section>
+<section class="chapter" id="technology" data-chapter="technology">
+<div class="copy"><p class="eyebrow" data-i18n="techEye">04 / SKAPANDE</p><h2 data-i18n="techTitle">Tanke blir<br><em>teknik.</em></h2><p class="lede" data-i18n="techText">Jag tycker om att förstå hur teknik fungerar och använda den för att skapa saker. Programmering, digital design och AI är verktyg jag utforskar vidare.</p><div class="tags"><span>HTML / CSS</span><span>JavaScript</span><span>Python</span><span>Design</span></div><a class="next" href="#human" data-i18n="nextHuman">Möt människan bakom ↓</a></div>
+<div class="stage"><div class="computer"><div class="screen"><div class="screen-orbit"></div><b></b><i></i><i></i><i></i></div><div class="neck"></div><div class="base"></div><div class="keyboard"></div></div><small class="scene-label left">IDEA → CODE</small><small class="scene-label right">SYSTEM / 04</small></div><div class="index">04 <span>／</span> 07</div>
+</section>
+<section class="chapter" id="human" data-chapter="human">
+<div class="copy"><p class="eyebrow" data-i18n="humanEye">05 / MÄNNISKAN</p><h2 data-i18n="humanTitle">Bakom varje<br><em>idé finns en person.</em></h2><p class="lede" data-i18n="humanText">Jag är en motiverad och ansvarstagande elev som gillar att lära mig, arbeta självständigt och ta mig an nya utmaningar. Här är några delar av min bakgrund.</p><div class="facts"><div><b data-i18n="education">Utbildning</b><span data-i18n="school">Bäckahagens skola · årskurs 9</span></div><div><b data-i18n="languages">Språk</b><span data-i18n="languageList">Svenska · schweizertyska · engelska · franska</span></div><div><b data-i18n="strengths">Styrkor</b><span data-i18n="strengthList">Ansvar · nyfikenhet · problemlösning</span></div></div><a class="next" href="#explore" data-i18n="nextExplore">Utforska mitt universum ↓</a></div>
+<div class="stage"><div class="human-orbit"></div><div class="person"><i class="head"></i><i class="neck"></i><i class="body"></i><i class="arm a1"></i><i class="arm a2"></i><i class="leg l1"></i><i class="leg l2"></i></div><small class="scene-label left">MILIAN / 05</small><small class="scene-label right" data-i18n="humanCaption">NYFIKENHET I RÖRELSE</small></div><div class="index">05 <span>／</span> 07</div>
+</section>
+<section class="chapter explore" id="explore" data-chapter="explore">
+<div class="explore-heading"><p class="eyebrow" data-i18n="exploreEye">06 / FRI UTFORSKNING</p><h2 data-i18n="exploreTitle">Mitt lilla<br><em>universum.</em></h2><p class="lede" data-i18n="exploreText">Sju föremål. Sju ingångar till sådant jag tycker om, värdesätter eller vill lära mig mer om. Välj ett och öppna en närmare vy.</p></div>
+<div class="relic-world"><div class="orbit-line l1"></div><div class="orbit-line l2"></div><div class="core"><b>MMR</b><small>PERSONAL ORBIT</small></div>
+<button class="relic brain" data-panel="brain"><i class="art brain-art"></i><b data-i18n="brain">Hjärnan</b><small data-i18n="thinking">Tänkande</small></button>
+<button class="relic glass" data-panel="glass"><i class="art glass-art"></i><b data-i18n="glass">Förstoringsglaset</b><small data-i18n="discovery">Upptäckter</small></button>
+<button class="relic laptop" data-panel="laptop"><i class="art laptop-art"></i><b data-i18n="laptop">Datorn</b><small data-i18n="technology">Teknik</small></button>
+<button class="relic boots" data-panel="boots"><i class="art boots-art"></i><b data-i18n="boots">Fotbollsskorna</b><small data-i18n="teamwork">Laganda</small></button>
+<button class="relic heart" data-panel="heart"><i class="art heart-art"></i><b data-i18n="heart">Hjärtat</b><small data-i18n="values">Värderingar</small></button>
+<button class="relic key" data-panel="key"><i class="art key-art"></i><b data-i18n="key">Den gamla nyckeln</b><small data-i18n="possibility">Möjligheter</small></button>
+<button class="relic leaf" data-panel="leaf"><i class="art leaf-art"></i><b data-i18n="leaf">Lövet</b><small data-i18n="growth">Utveckling</small></button></div><div class="index">06 <span>／</span> 07</div>
+</section>
+<section class="chapter ending" id="ending" data-chapter="ending">
+<div class="copy"><p class="eyebrow" data-i18n="endEye">07 / FORTSÄTTNINGEN</p><h2 data-i18n="endTitle">Universumet<br><em>fortsätter.</em></h2><p class="lede" data-i18n="endText">Det här är bara en ögonblicksbild. Jag vill fortsätta lära mig, utforska och skapa nya saker. Tack för att du tog dig tid att resa genom mitt universum.</p><a class="email" href="mailto:milian.rudin@gmail.com">milian.rudin@gmail.com ↗</a><div class="end-links"><a href="https://github.com/milian-moleni-rudin" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="#intro" data-i18n="return">Tillbaka till början ↑</a></div></div>
+<div class="stage"><div class="sun"><i></i><b></b></div></div><div class="index">07 <span>／</span> 07</div>
+</section>
+</main>
+<aside class="panel" id="infoPanel" aria-hidden="true" hidden><button id="panelClose" type="button" aria-label="Stäng">×</button><p class="eyebrow" id="panelEyebrow">PERSONLIGT UNIVERSUM</p><h2 id="panelTitle"></h2><p id="panelText"></p><small id="panelDetail"></small></aside>
+<div class="signature">MILIAN MOLÉNI RUDIN <span>·</span> STOCKHOLM, SWEDEN</div>
+</body></html>
