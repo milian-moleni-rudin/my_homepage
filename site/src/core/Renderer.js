@@ -51,7 +51,7 @@ void main(){
  // Keep fine detail low amplitude so the surface reads as polished marble.
  float micro=fbm3(flow*28.0);
  base*=.985+micro*.035;
- float cloudField=fbm4(p*6.4+vec3(uTime*.0018,0.0,uTime*.0007)+domain*.36);
+ float cloudField=fbm4(p*6.4+vec3(uTime*.0018,0.0,uTime*.0007)+warp*.36);
  float cloudDetail=fbm3(p*18.0+vec3(0.0,uTime*.0012,0.0));
  float cloudMask=smoothstep(.48,.70,cloudField)*(.10+.12*cloudDetail);
  base=mix(base,vec3(.66,.80,.85),cloudMask);
