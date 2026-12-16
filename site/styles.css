@@ -57,8 +57,9 @@ body { min-width: 320px; background: #030914; }
   top: 0;
   margin: 0;
   color: rgba(250, 252, 255, .96);
-  font: 600 clamp(8px, .75vw, 10px)/1.2 "Courier New", "Lucida Console", monospace;
-  letter-spacing: .085em;
+  font: 500 clamp(9px, .82vw, 11px)/1.2 "Avenir Next", "Montserrat", "Inter", "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: .16em;
+  text-transform: uppercase;
   white-space: nowrap;
   pointer-events: none;
   text-shadow: 0 0 8px rgba(235, 246, 255, .2);
