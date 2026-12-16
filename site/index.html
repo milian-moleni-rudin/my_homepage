@@ -13,22 +13,15 @@
   <main class="universe" aria-label="Interaktiv planetmiljö">
     <canvas id="universe-canvas" aria-label="En blå planet med ringar i rymden" role="img" tabindex="0"></canvas>
     <div class="vignette" aria-hidden="true"></div>
-    <header class="identity" aria-label="Projektidentitet">
-      <p class="identity__eyebrow">PERSONAL PORTFOLIO / ENGINE STUDY</p>
-      <p class="identity__name">MILIAN <span>MOLÉNI RUDIN</span></p>
-    </header>
-    <div class="coordinates" aria-hidden="true">
-      <span class="coordinates__dot"></span>
-      <span>DEEP SPACE</span>
-      <span class="coordinates__divider"></span>
-      <span id="render-status">INITIALIZING</span>
-    </div>
-    <div class="scene-caption" aria-hidden="true">
-      <span class="scene-caption__index">01</span>
-      <span class="scene-caption__line"></span>
-      <span class="scene-caption__label">A WORLD OF ITS OWN</span>
-    </div>
-    <p class="interaction-hint" id="interaction-hint">DRA I PLANETEN FÖR ATT ROTERA</p>
+
+    <svg class="explore-leader" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M 282 352 C 263 338, 250 309, 229 282 L 105 282" />
+    </svg>
+    <button class="explore-button" type="button" aria-label="Click to explore">
+      CLICK TO EXPLORE
+    </button>
+
+    <span class="sr-only" id="render-status" role="status" aria-live="polite">INITIALIZING</span>
     <div class="error-panel" id="webgl-error" role="status" hidden>
       <p class="error-panel__title">3D-rendering är inte tillgänglig</p>
       <p>Den här upplevelsen kräver en webbläsare med stöd för WebGL 2.</p>

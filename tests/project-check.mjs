@@ -11,8 +11,14 @@ const input = await readFile(join(root, 'site/src/core/Input.js'), 'utf8');
 const engine = await readFile(join(root, 'site/src/core/Engine.js'), 'utf8');
 
 assert.match(html, /universe-canvas/);
+assert.match(html, /CLICK TO EXPLORE/);
+assert.match(html, /class="explore-leader"/);
+assert.match(html, /M 282 352 C 263 338, 250 309, 229 282 L 105 282/);
+assert.doesNotMatch(html, /identity__name|scene-caption|interaction-hint/);
+assert.doesNotMatch(html, /<circle\b/i, 'the explore callout must not add a circle marker');
 assert.match(main, /new PlanetScene\(\)/);
 assert.match(renderer, /function sphereData/);
+assert.ok(renderer.includes('mat4RotationX(this.rotationX,.32+(sceneState.dragRotationX||0))'), 'the opening ring tilt should match the lower, more frontal reference angle');
 assert.match(renderer, /function ringData\(angularSegments=384, radialSegments=160\)/);
 assert.match(renderer, /outerRadius=1\.96/, 'ring radius must stay inside the visible frame');
 assert.match(renderer, /Draw both ring faces/);
