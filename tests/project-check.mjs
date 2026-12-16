@@ -118,7 +118,7 @@ assert.doesNotMatch(styles, /clip-path: circle/, 'avoid costly clip-path animati
 assert.match(styles, /rgba\(0,0,0,\.82\)/, 'glass should strongly darken and obscure the planet at its center');
 assert.match(styles, /left:clamp\(7%,31\.5vw,430px\)/, 'information typography should sit freely in the scene');
 assert.doesNotMatch(styles.slice(styles.indexOf('/* Dark liquid-glass information layer.'), styles.indexOf('.info-panel[hidden]')), /border:\s*1px solid|rgba\(3,10,25/, 'information layer must not look like a framed modal');
-assert.match(styles, /\.info-panel \{[\s\S]*?box-shadow: none;/, 'information layer must not cast a modal shadow');
+assert.match(styles, /\.info-panel\s*\{[\s\S]*?box-shadow:\s*none;/, 'information layer must not cast a modal shadow');
 assert.doesNotMatch(html, /info-panel__eyebrow|info-panel__index/, 'remove secondary UI labels from the information view');
 assert.match(callout, /is-positioned/, 'callout should not flash at the top-left before positioning');
 assert.match(panel, /Escape/, 'panel should close with Escape');
