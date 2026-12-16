@@ -110,7 +110,11 @@ assert.match(html, /role=\x22button\x22/, 'planet canvas should be keyboard disc
 assert.match(renderer, /isPlanetHit\(clientX,clientY\)/, 'renderer should expose planet surface hit testing');
 assert.match(styles, /clip-path: circle\(150%/, 'panel should expand from the planet origin');
 assert.match(styles, /prefers-reduced-motion: reduce/, 'panel animation should respect reduced motion');
-assert.match(styles, /radial-gradient\(ellipse at 50% 48%/, 'panel should blend into the space scene');
+assert.match(styles, /background: transparent;/, 'information panel should not cover the scene with a card background');
+assert.match(styles, /backdrop-filter: none;/, 'stars must remain crisp through the information layer');
+assert.match(styles, /left: clamp\(7%, 31\.5vw, 430px\)/, 'information typography should sit freely in the scene');
+assert.doesNotMatch(styles.slice(styles.indexOf('/* Transparent information experience'), styles.indexOf('.info-panel[hidden]')), /border: 1px solid|box-shadow:|rgba\(3,10,25/, 'information layer must not look like a framed modal');
+assert.doesNotMatch(html, /info-panel__eyebrow|info-panel__index/, 'remove secondary UI labels from the information view');
 assert.match(callout, /is-positioned/, 'callout should not flash at the top-left before positioning');
 assert.match(panel, /Escape/, 'panel should close with Escape');
 assert.match(panel, /\.focus\(\{preventScroll:true\}\)/, 'panel should manage keyboard focus');
