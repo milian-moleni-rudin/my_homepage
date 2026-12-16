@@ -8,6 +8,7 @@ const styles = await readFile(join(root, 'site/styles.css'), 'utf8');
 const callout = await readFile(join(root, 'site/src/ui/ExploreCallout.js'), 'utf8');
 const main = await readFile(join(root, 'site/main.js'), 'utf8');
 const renderer = await readFile(join(root, 'site/src/core/Renderer.js'), 'utf8');
+const math = await readFile(join(root, 'site/src/core/math.js'), 'utf8');
 const scene = await readFile(join(root, 'site/src/scenes/PlanetScene.js'), 'utf8');
 const input = await readFile(join(root, 'site/src/core/Input.js'), 'utf8');
 const engine = await readFile(join(root, 'site/src/core/Engine.js'), 'utf8');
