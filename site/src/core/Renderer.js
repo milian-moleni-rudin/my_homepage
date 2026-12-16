@@ -281,8 +281,8 @@ export class Renderer {
     this.setCamera(0,0);
     const m=this.viewProjection;
     const clipX=m[12]+m[4];
-    const clipY=m[13]+m[5];
-    const clipW=m[15]+m[7];
+    const clipY=m[13]+m[5]+m[13]*.12;
+    const clipW=m[15]+m[7]+m[15]*.12;
     if(!Number.isFinite(clipW)||Math.abs(clipW)<1e-6)return {x:this.width*.5,y:this.height*.25};
     const ndcX=clipX/clipW;
     const ndcY=clipY/clipW;
@@ -295,7 +295,7 @@ export class Renderer {
     gl.disable(gl.DEPTH_TEST);gl.useProgram(this.backgroundProgram);gl.bindVertexArray(this.backgroundVao);gl.uniform2f(this.locations.bg.resolution,this.canvas.width,this.canvas.height);gl.uniform1f(this.locations.bg.time,elapsed);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);
     this.setCamera(0,0);
     gl.useProgram(this.starProgram);gl.bindVertexArray(this.stars.vao);gl.uniformMatrix4fv(this.locations.star.vp,false,this.viewProjection);gl.uniform1f(this.locations.star.time,elapsed);gl.drawArrays(gl.POINTS,0,this.stars.count);
-    const spin=sceneState.rotation;mat4RotationX(this.rotationX,.32+(sceneState.dragRotationX||0));mat4RotationY(this.rotationY,spin);mat4RotationZ(this.rotationZ,-.22);mat4Translation(this.translation,0,0,0);mat4Multiply(this.model,this.translation,this.rotationZ);mat4Multiply(this.model,this.model,this.rotationY);mat4Multiply(this.model,this.model,this.rotationX);mat4Multiply(this.mvp,this.viewProjection,this.model);
+    const spin=sceneState.rotation;mat4RotationX(this.rotationX,.32+(sceneState.dragRotationX||0));mat4RotationY(this.rotationY,spin);mat4RotationZ(this.rotationZ,-.22);mat4Translation(this.translation,0,.12,0);mat4Multiply(this.model,this.translation,this.rotationZ);mat4Multiply(this.model,this.model,this.rotationY);mat4Multiply(this.model,this.model,this.rotationX);mat4Multiply(this.mvp,this.viewProjection,this.model);
     gl.useProgram(this.planetProgram);gl.bindVertexArray(this.planet.vao);gl.uniformMatrix4fv(this.locations.planet.mvp,false,this.mvp);gl.uniformMatrix4fv(this.locations.planet.model,false,this.model);gl.uniformMatrix4fv(this.locations.planet.normal,false,this.model);gl.uniform3f(this.locations.planet.camera,this.camera[0],this.camera[1],this.camera[2]);const worldLight=[-.72,.42,.55];const localLight=[this.model[0]*worldLight[0]+this.model[1]*worldLight[1]+this.model[2]*worldLight[2],this.model[4]*worldLight[0]+this.model[5]*worldLight[1]+this.model[6]*worldLight[2],this.model[8]*worldLight[0]+this.model[9]*worldLight[1]+this.model[10]*worldLight[2]];gl.uniform3f(this.locations.planet.light,...worldLight);gl.uniform3f(this.locations.planet.localLight,...localLight);gl.uniform1f(this.locations.planet.time,elapsed);gl.drawElements(gl.TRIANGLES,this.planet.count,this.planet.indexType,0);
     mat4Scale(this.atmosphereScale,1.035,1.035,1.035);mat4Multiply(this.atmosphereModel,this.model,this.atmosphereScale);mat4Multiply(this.atmosphereMvp,this.viewProjection,this.atmosphereModel);
     gl.enable(gl.BLEND);gl.depthMask(false);gl.useProgram(this.atmosphereProgram);gl.bindVertexArray(this.atmosphere.vao);gl.uniformMatrix4fv(this.locations.atmosphere.mvp,false,this.atmosphereMvp);mat4Multiply(this.atmosphereView,this.view,this.atmosphereModel);gl.uniformMatrix4fv(this.locations.atmosphere.modelView,false,this.atmosphereView);const viewLight=[this.view[0]*worldLight[0]+this.view[4]*worldLight[1]+this.view[8]*worldLight[2],this.view[1]*worldLight[0]+this.view[5]*worldLight[1]+this.view[9]*worldLight[2],this.view[2]*worldLight[0]+this.view[6]*worldLight[1]+this.view[10]*worldLight[2]];gl.uniform3f(this.locations.atmosphere.viewLight,...viewLight);gl.drawElements(gl.TRIANGLES,this.atmosphere.count,this.atmosphere.indexType,0);
