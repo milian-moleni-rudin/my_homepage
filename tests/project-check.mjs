@@ -51,11 +51,14 @@ assert.match(engine, /renderStatic\(\)/, 'reduced-motion should render a static 
 console.log('project-check: PASS');
 assert.match(renderer, /uniform vec3 uLocalLight/, 'shared local sun vector drives physically consistent lighting and occlusion');
 assert.match(renderer, /ringT=-vLocal\.y/, 'ring plane should cast a geometric shadow onto the planet');
-assert.match(renderer, /planetOcclusion=\(1\.0-smoothstep\(-\.012,\.018,discriminant\)\)/, 'planet should softly occlude sunlight reaching ring fragments');
+assert.match(renderer, /planetOcclusion=smoothstep\(-\.012,\.018,discriminant\)\*step\(0\.0,hitT\)/, 'only forward ray intersections through the planet should shadow ring fragments');
 assert.match(renderer, /float ambient=\.105/, 'night side should retain only subtle ambient illumination');
 assert.match(renderer, /sunRim=smoothstep/, 'atmosphere rim should be strongest on the sunlit edge');
 assert.doesNotMatch(renderer, /vec3\(\.42,\.76,\.84\)/, 'remove the previous cyan-green hard rim palette');
-assert.match(renderer, /float light=\.16\+\.84\*max\(dot\(n,normalize\(uLocalLight\)\)/, 'cloud shell should share the directional sun');
+assert.match(renderer, /float light=\.32\+\.68\*max\(dot\(n,normalize\(uLocalLight\)\)/, 'cloud shell should retain visible ambient fill while responding to the sun');
+assert.match(renderer, /density=smoothstep\(\.45,\.68,broad\+detail\*\.20\)/, 'cloud coverage should remain visible at normal viewing angles');
+assert.match(renderer, /alpha=density\*\(\.18\+\.28\*detail\)/, 'cloud shell should have enough opacity to read as a separate layer');
+assert.match(renderer, /gl\.disable\(gl\.CULL_FACE\)/, 'both ring faces must render regardless of winding');
 assert.match(renderer, /float ringLight=\.30\+\.70\*/, 'ring surface should retain more light at grazing sun angles');
 
 assert.match(renderer, /ringDenominator=abs\(localLight\.y\)<\.0001/, 'ring-plane ray intersection must remain stable for grazing illumination');
