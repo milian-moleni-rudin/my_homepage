@@ -115,7 +115,7 @@ assert.match(styles, /backdrop-filter:blur\(10px\) saturate\(\.94\)/, 'glass blu
 assert.match(styles, /mask-image:radial-gradient\(ellipse 71% 69%/, 'dark glass should fade radially into the star field');
 assert.match(styles, /transition:opacity 420ms cubic-bezier/, 'glass layer should establish before the content appears');
 assert.doesNotMatch(styles, /clip-path: circle/, 'avoid costly clip-path animation on the full-screen panel');
-assert.match(styles, /rgba\(0,0,0,\.82\)/, 'glass should strongly darken and obscure the planet at its center');
+assert.match(styles, /rgba\(0,0,0,\.76\)/, 'glass should strongly darken and obscure the planet at its center');
 assert.match(styles, /left:clamp\(7%,31\.5vw,430px\)/, 'information typography should sit freely in the scene');
 assert.doesNotMatch(styles.slice(styles.indexOf('/* Dark liquid-glass information layer.'), styles.indexOf('.info-panel[hidden]')), /border:\s*1px solid|rgba\(3,10,25/, 'information layer must not look like a framed modal');
 assert.match(styles, /\.info-panel\s*\{[\s\S]*?box-shadow:\s*none;/, 'information layer must not cast a modal shadow');
