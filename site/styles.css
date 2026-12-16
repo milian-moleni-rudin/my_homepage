@@ -33,30 +33,67 @@ body { min-width: 320px; background: #030914; }
   position: absolute; inset: 0; pointer-events: none;
   background: radial-gradient(ellipse at 50% 48%, transparent 34%, rgba(1, 5, 13, .22) 72%, rgba(1, 4, 10, .7) 125%);
 }
-.identity { position: absolute; top: clamp(24px, 4.2vw, 58px); left: clamp(24px, 5vw, 76px); pointer-events: none; }
-.identity__eyebrow { margin: 0 0 10px; color: rgba(177, 220, 243, .48); font-size: 9px; font-weight: 600; letter-spacing: .24em; }
-.identity__name { margin: 0; color: rgba(235, 248, 255, .9); font-size: 12px; font-weight: 550; letter-spacing: .16em; }
-.identity__name span { color: rgba(193, 224, 242, .56); font-weight: 400; }
-.coordinates { position: absolute; top: clamp(28px, 4.4vw, 62px); right: clamp(24px, 5vw, 76px); display: flex; align-items: center; gap: 10px; color: rgba(190, 220, 239, .48); font-size: 8px; font-weight: 600; letter-spacing: .2em; pointer-events: none; }
-.coordinates__dot { width: 5px; height: 5px; border-radius: 50%; background: #65d8e9; box-shadow: 0 0 10px rgba(101, 216, 233, .8); }
-.coordinates__divider { width: 24px; height: 1px; background: var(--hairline); }
-.scene-caption { position: absolute; left: clamp(24px, 5vw, 76px); bottom: clamp(28px, 5vw, 68px); display: flex; align-items: center; gap: 13px; pointer-events: none; }
-.scene-caption__index { color: rgba(111, 218, 237, .9); font-size: 10px; letter-spacing: .16em; }
-.scene-caption__line { width: clamp(30px, 5vw, 64px); height: 1px; background: linear-gradient(90deg, rgba(91, 211, 235, .7), transparent); }
-.scene-caption__label { color: rgba(190, 220, 239, .45); font-size: 8px; letter-spacing: .24em; }
-.interaction-hint { position: absolute; right: clamp(24px, 5vw, 76px); bottom: clamp(30px, 5vw, 70px); margin: 0; color: rgba(190, 220, 239, .35); font-size: 8px; letter-spacing: .18em; pointer-events: none; }
-.error-panel { position: absolute; left: 50%; top: 50%; width: min(360px, calc(100% - 48px)); padding: 22px 24px; transform: translate(-50%, -50%); border: 1px solid rgba(151, 207, 232, .2); background: rgba(4, 15, 28, .9); color: rgba(225, 242, 251, .72); font-size: 13px; line-height: 1.6; }
+.explore-leader {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 2;
+}
+.explore-leader path {
+  fill: none;
+  stroke: rgba(246, 250, 255, .9);
+  stroke-width: 1.35;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: square;
+  stroke-linejoin: round;
+}
+.explore-button {
+  position: absolute;
+  z-index: 3;
+  left: 10.5%;
+  top: calc(47% - 2.45rem);
+  margin: 0;
+  padding: 5px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: rgba(250, 252, 255, .96);
+  font: 600 clamp(9px, .92vw, 13px)/1.25 "Courier New", "Lucida Console", monospace;
+  letter-spacing: .075em;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  text-shadow: 0 0 9px rgba(235, 246, 255, .18);
+  transition: opacity 180ms ease, text-shadow 180ms ease;
+}
+.explore-button:hover { opacity: .78; text-shadow: 0 0 12px rgba(235, 246, 255, .42); }
+.explore-button:focus-visible { outline: 1px solid rgba(246, 250, 255, .8); outline-offset: 7px; }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.error-panel { position: absolute; left: 50%; top: 50%; width: min(360px, calc(100% - 48px)); padding: 22px 24px; transform: translate(-50%, -50%); border: 1px solid rgba(151, 207, 232, .2); background: rgba(4, 15, 28, .9); color: rgba(225, 242, 251, .72); font-size: 13px; line-height: 1.6; z-index: 5; }
 .error-panel__title { margin: 0 0 8px; color: #e8f7ff; font-size: 14px; }
 .error-panel p:last-child { margin-bottom: 0; }
 
 @media (max-width: 620px) {
-  .identity__eyebrow { font-size: 7px; letter-spacing: .17em; }
-  .identity__name { font-size: 10px; letter-spacing: .11em; }
-  .coordinates { top: auto; right: 24px; bottom: 76px; font-size: 7px; gap: 7px; }
-  .coordinates__divider { width: 14px; }
-  .interaction-hint { left: 24px; right: auto; bottom: 52px; font-size: 7px; }
-  .scene-caption { bottom: 82px; }
+  .explore-button {
+    left: 7%;
+    top: calc(43% - 2.15rem);
+    font-size: 9px;
+  }
+  .explore-leader path { stroke-width: 1.1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { scroll-behavior: auto !important; }
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
 }
