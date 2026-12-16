@@ -77,8 +77,9 @@ assert.match(renderer, /float ambient=\.105/, 'night side should retain only sub
 assert.match(renderer, /sunRim=smoothstep/, 'atmosphere rim should be strongest on the sunlit edge');
 assert.doesNotMatch(renderer, /vec3\(\.42,\.76,\.84\)/, 'remove the previous cyan-green hard rim palette');
 assert.match(renderer, /float light=\.32\+\.68\*max\(dot\(n,normalize\(uLocalLight\)\)/, 'cloud shell should retain visible ambient fill while responding to the sun');
-assert.match(renderer, /density=smoothstep\(\.45,\.68,broad\+detail\*\.20\)/, 'cloud coverage should remain visible at normal viewing angles');
-assert.match(renderer, /alpha=density\*\(\.18\+\.28\*detail\)/, 'cloud shell should have enough opacity to read as a separate layer');
+assert.match(renderer, /density=smoothstep\(\.43,\.69,broad\*\.78\+detail\*\.22\)/, 'cloud coverage should remain visible at normal viewing angles');
+assert.match(renderer, /alpha=density\*\.24/, 'cloud fragments should use consistent opacity across the visible sphere');
+assert.doesNotMatch(renderer, /float limb=pow\(1\.0-facing/, 'cloud opacity must not accumulate at the planetary limb');
 assert.match(renderer, /gl\.disable\(gl\.CULL_FACE\)/, 'both ring faces must render regardless of winding');
 assert.match(renderer, /float ringLight=\.36\+\.64\*/, 'ring should retain a little more light at grazing sun angles');
 assert.match(renderer, /alpha\*=1\.0-planetOcclusion\*\.86/, 'planet shadow should remain strong but preserve a little more ring visibility');
