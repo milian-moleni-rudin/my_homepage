@@ -43,7 +43,6 @@ void main(){
  float bandLight=smoothstep(-.05,.82,bandSignal);
  float bandDark=smoothstep(-.82,.12,-bandSignal);
  // Large turbulent eddies break up the bands into flowing, irregular storms.
- float turbulence=smoothstep(.30,.78,broadStorm*.62+midStorm*.38);
  float brightCloud=smoothstep(.53,.82,midStorm*.62+fineStorm*.38);
  float deepCurrent=smoothstep(.54,.84,1.0-broadStorm*.68-midStorm*.32);
  vec3 midnightBlue=vec3(.012,.035,.15);
