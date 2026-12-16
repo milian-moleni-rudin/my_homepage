@@ -125,6 +125,7 @@ assert.match(panel, /Escape/, 'panel should close with Escape');
 assert.match(panel, /\.focus\(\{preventScroll:true\}\)/, 'panel should manage keyboard focus');
 
 assert.match(panel, /transitionend/, 'panel close should follow the actual opacity transition instead of a fixed timer');
+assert.match(panel, /event\.pseudoElement==='::before'/, 'panel close should wait for the glass pseudo-element fade to finish');
 assert.match(panel, /finishClose\(\)/, 'panel should restore focus and hide only after closing completes');
 assert.doesNotMatch(panel, /closeTimer|setTimeout/, 'panel lifecycle must not depend on a guessed animation timeout');
 assert.match(styles, /transition:opacity 280ms ease 240ms/, 'content should appear after the glass layer begins to establish');
