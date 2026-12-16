@@ -102,13 +102,13 @@ assert.ok(renderer.includes('float alpha=density*.24;'), 'cloud opacity should r
 assert.ok(!renderer.includes('float limb=pow(1.0-facing,.65)'), 'cloud opacity must not accumulate at the planetary limb');
 
 assert.match(html, /id="information-panel"/, 'information panel should be present in the main scene');
-assert.match(updatedMain, /new InformationPanel/, 'main should initialize the information panel');
-assert.match(updatedMain, /isPlanetHit\(event\.clientX,event\.clientY\)/, 'only clicks on the planet surface should open the panel');
+assert.match(main, /new InformationPanel/, 'main should initialize the information panel');
+assert.match(main, /isPlanetHit\(event\.clientX,event\.clientY\)/, 'only clicks on the planet surface should open the panel');
 assert.match(input, /moved<6/, 'a drag must not be interpreted as a click');
 assert.match(renderer, /isPlanetHit\(clientX,clientY\)/, 'renderer should expose planet surface hit testing');
-assert.match(updatedCss, /clip-path: circle\(150%/, 'panel should expand from the planet origin');
-assert.match(updatedCss, /prefers-reduced-motion: reduce/, 'panel animation should respect reduced motion');
-assert.match(updatedCss, /radial-gradient\(ellipse at 50% 48%/, 'panel should blend into the space scene');
-assert.match(updatedCallout, /is-positioned/, 'callout should not flash at the top-left before positioning');
+assert.match(styles, /clip-path: circle\(150%/, 'panel should expand from the planet origin');
+assert.match(styles, /prefers-reduced-motion: reduce/, 'panel animation should respect reduced motion');
+assert.match(styles, /radial-gradient\(ellipse at 50% 48%/, 'panel should blend into the space scene');
+assert.match(callout, /is-positioned/, 'callout should not flash at the top-left before positioning');
 assert.match(panel, /Escape/, 'panel should close with Escape');
 assert.match(panel, /focus\(\)/, 'panel should manage keyboard focus');
