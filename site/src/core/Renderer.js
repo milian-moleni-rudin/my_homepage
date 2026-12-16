@@ -23,56 +23,52 @@ float ridged(vec3 p){float value=0.0,weight=1.0,amplitude=.52;for(int i=0;i<4;i+
 float softBands(vec3 p){float a=fbm3(p*2.1),b=fbm3(p*5.4+vec3(3.1,1.7,2.4));return sin((a*.72+b*.28)*19.0+fbm2(p*11.0)*2.2);}
 void main(){
  vec3 n=normalize(vNormal); vec3 localN=normalize(vLocal); vec3 viewDir=normalize(uCamera-vWorld); vec3 lightDir=normalize(uLight); vec3 localLight=normalize(uLocalLight);
- vec3 p=normalize(vWorld);
- // Soft fluid marble: low-frequency spherical fields create broad, blurred color veils.
- // Gentle domain warping gives the clouds a slow swirling flow without hard mineral veins.
+ vec3 p=normalize(vLocal);
+ // Spherical, latitude-driven gas-giant bands. Noise is sampled in 3D
+ // direction space, so the pattern has no longitude seam or pole singularity.
  vec3 warp=vec3(
-   fbm3(p*1.75+vec3(1.7,0.4,2.2)),
-   fbm3(p*1.75+vec3(5.2,1.3,0.6)),
-   fbm3(p*1.75+vec3(0.2,4.1,3.7))
+   fbm3(p*2.1+vec3(1.7,.4,2.2)),
+   fbm3(p*2.1+vec3(5.2,1.3,.6)),
+   fbm3(p*2.1+vec3(.2,4.1,3.7))
  );
- vec3 flow=p*1.42+(warp-.5)*1.12;
- float broad=fbm4(flow*1.45);
- float middle=fbm3(flow*2.55+vec3(2.4,1.1,3.2));
- float softDetail=fbm2(flow*3.75+vec3(4.0,2.0,1.0));
- float veil=smoothstep(.24,.76,fbm3(flow*1.05+vec3(7.0,1.0,4.0)));
- vec3 royalBlue=vec3(.045,.105,.36);
- vec3 cobalt=vec3(.075,.20,.57);
- vec3 sapphire=vec3(.15,.30,.70);
- vec3 electricBlue=vec3(.23,.39,.82);
- vec3 blueMist=vec3(.34,.47,.82);
- vec3 iceBlue=vec3(.53,.64,.91);
- vec3 softWhite=vec3(.72,.76,.92);
- vec3 lavender=vec3(.55,.39,.82);
- vec3 violet=vec3(.40,.29,.76);
- vec3 periwinkle=vec3(.43,.43,.83);
- vec3 rose=vec3(.76,.43,.73);
- vec3 pink=vec3(.72,.34,.65);
- vec3 indigo=vec3(.12,.13,.40);
- vec3 base=mix(royalBlue,cobalt,smoothstep(.20,.78,broad)*.78);
- base=mix(base,sapphire,smoothstep(.30,.75,middle)*.48);
- base=mix(base,electricBlue,smoothstep(.38,.72,softDetail)*.26);
- base=mix(base,blueMist,smoothstep(.28,.78,softDetail)*.22);
- // Broad, overlapping color fields reuse the exact same soft spatial signals.
- // Their masks are deliberately wide so hue changes diffuse like aurora through pigment.
- float lightVeil=smoothstep(.39,.76,broad*.52+middle*.33+softDetail*.15);
- base=mix(base,iceBlue,lightVeil*.30);
- base=mix(base,softWhite,smoothstep(.58,.82,broad*.58+softDetail*.42)*.09);
- float lilacVeil=smoothstep(.40,.60,middle)*smoothstep(.38,.62,1.0-broad);
- base=mix(base,lavender,lilacVeil*.46);
- float violetVeil=smoothstep(.39,.61,softDetail)*smoothstep(.38,.62,1.0-middle)*smoothstep(.34,.66,broad);
- base=mix(base,violet,violetVeil*.34);
- float periwinkleVeil=smoothstep(.38,.62,broad)*smoothstep(.36,.64,1.0-softDetail);
- base=mix(base,periwinkle,periwinkleVeil*.24);
- float pinkVeil=smoothstep(.43,.61,softDetail)*smoothstep(.37,.63,1.0-middle)*smoothstep(.36,.64,veil);
- base=mix(base,rose,pinkVeil*.34);
- float roseCore=smoothstep(.48,.64,middle)*smoothstep(.38,.62,1.0-veil)*smoothstep(.36,.64,softDetail);
- base=mix(base,pink,roseCore*.20);
- float deepVeil=smoothstep(.38,.72,1.0-middle)*smoothstep(.28,.72,1.0-veil);
- base=mix(base,indigo,deepVeil*.15);
- // Keep the material smooth; the separate animated cloud shell supplies surface detail.
- float micro=fbm2(flow*9.0);
- base*=.994+micro*.012;
+ float broadStorm=fbm4(p*2.35+(warp-.5)*1.25);
+ float midStorm=fbm3(p*5.2+vec3(2.4,1.1,3.2)+(warp-.5)*.55);
+ float fineStorm=fbm2(p*10.5+vec3(4.0,2.0,1.0));
+ float latitude=p.y;
+ float bandWarp=(broadStorm-.5)*.22+(midStorm-.5)*.075;
+ float stormLatitude=latitude+bandWarp;
+ float bandWave=sin(stormLatitude*47.0+(midStorm-.5)*5.2+(fineStorm-.5)*1.8);
+ float bandDetail=sin(stormLatitude*91.0+(broadStorm-.5)*7.0);
+ float bandSignal=bandWave*.72+bandDetail*.12+(broadStorm-.5)*.52;
+ float bandLight=smoothstep(-.05,.82,bandSignal);
+ float bandDark=smoothstep(-.82,.12,-bandSignal);
+ // Large turbulent eddies break up the bands into flowing, irregular storms.
+ float turbulence=smoothstep(.30,.78,broadStorm*.62+midStorm*.38);
+ float brightCloud=smoothstep(.53,.82,midStorm*.62+fineStorm*.38);
+ float deepCurrent=smoothstep(.54,.84,1.0-broadStorm*.68-midStorm*.32);
+ vec3 midnightBlue=vec3(.012,.035,.15);
+ vec3 royalBlue=vec3(.025,.075,.29);
+ vec3 sapphire=vec3(.045,.15,.46);
+ vec3 cobalt=vec3(.055,.25,.68);
+ vec3 electricBlue=vec3(.12,.38,.82);
+ vec3 iceBlue=vec3(.34,.58,.91);
+ vec3 blueWhite=vec3(.68,.79,.96);
+ vec3 base=mix(midnightBlue,royalBlue,smoothstep(.18,.76,broadStorm));
+ base=mix(base,sapphire,smoothstep(.22,.78,midStorm)*.68);
+ base=mix(base,cobalt,bandLight*.40);
+ base=mix(base,electricBlue,brightCloud*.34);
+ base=mix(base,iceBlue,smoothstep(.58,.88,bandSignal+brightCloud*.28)*.34);
+ base=mix(base,blueWhite,smoothstep(.82,.98,bandSignal+fineStorm*.12)*.10);
+ base=mix(base,midnightBlue,bandDark*.28);
+ base=mix(base,vec3(.018,.055,.22),deepCurrent*.28);
+ // A few broad storm swirls are formed by overlapping spherical fields,
+ // rather than repeated circles or a polar-coordinate texture.
+ float eddy=smoothstep(.58,.82,fbm3(p*3.1+vec3(7.2,2.6,4.1)+(warp-.5)*1.8));
+ float eddyRim=smoothstep(.56,.78,fbm3(p*4.4+vec3(1.3,6.1,2.8)+(warp-.5)*1.1));
+ base=mix(base,vec3(.19,.39,.76),eddy*.22);
+ base=mix(base,vec3(.46,.64,.91),eddy*eddyRim*.18);
+ float micro=fbm2(p*18.0);
+ base*=.985+micro*.03;
  float ndl=dot(n,lightDir);
  float diffuse=max(ndl,0.0);
  float terminator=smoothstep(-.12,.12,ndl);
