@@ -11,7 +11,8 @@ const files = [
   'site/src/core/Renderer.js',
   'site/src/core/SceneManager.js',
   'site/src/core/math.js',
-  'site/src/scenes/PlanetScene.js'
+  'site/src/scenes/PlanetScene.js',
+  'site/src/ui/ExploreCallout.js'
 ];
 for (const file of files) {
   const source = await readFile(join(root, file), 'utf8');
