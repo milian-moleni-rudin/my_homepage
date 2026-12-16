@@ -4,8 +4,13 @@ export class InformationPanel {
     this.element=container.querySelector('#information-panel');
     this.closeButton=this.element?.querySelector('.info-panel__close');
     this.isOpen=false;this.onClose=this.close.bind(this);this.onKeyDown=this.onKeyDown.bind(this);
-    this.onTransitionEnd=this.onTransitionEnd.bind(this);
+    this.onTransitionEnd=this.onTransitionEnd.bind(this);this.onPointerMove=this.onPointerMove.bind(this);this.onPointerLeave=this.onPointerLeave.bind(this);
+    this.sheen=document.createElement('div');this.sheen.className='info-panel__sheen';this.sheen.setAttribute('aria-hidden','true');
+    this.element?.append(this.sheen);
     this.element?.addEventListener('transitionend',this.onTransitionEnd);
+    this.element?.addEventListener('pointermove',this.onPointerMove,{passive:true});
+    this.element?.addEventListener('pointerleave',this.onPointerLeave);
+    this.element?.addEventListener('pointercancel',this.onPointerLeave);
     this.closeButton?.addEventListener('click',this.onClose);
     document.addEventListener('keydown',this.onKeyDown);
   }
@@ -22,12 +27,19 @@ export class InformationPanel {
   }
   close(){
     if(!this.isOpen||!this.element)return;
-    this.isOpen=false;this.element.classList.remove('is-open');this.element.inert=true;
+    this.isOpen=false;this.element.classList.remove('is-open');this.element.inert=true;this.onPointerLeave();
     this.element.setAttribute('aria-hidden','true');this.container.classList.remove('is-panel-open');
     if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
       this.finishClose();
     }
   }
+  onPointerMove(event){
+    if(!this.isOpen||event.pointerType==='touch'||!this.sheen)return;
+    this.sheen.style.setProperty('--shine-x',event.clientX+'px');
+    this.sheen.style.setProperty('--shine-y',event.clientY+'px');
+    this.sheen.classList.add('is-active');
+  }
+  onPointerLeave(){this.sheen?.classList.remove('is-active');}
   onTransitionEnd(event){
     if(event.target===this.element&&event.pseudoElement==='::before'&&event.propertyName==='opacity'&&!this.isOpen)this.finishClose();
   }
@@ -38,6 +50,9 @@ export class InformationPanel {
   onKeyDown(event){if(event.key==='Escape'&&this.isOpen){event.preventDefault();this.close();}}
   dispose(){
     this.element?.removeEventListener('transitionend',this.onTransitionEnd);
+    this.element?.removeEventListener('pointermove',this.onPointerMove);
+    this.element?.removeEventListener('pointerleave',this.onPointerLeave);
+    this.element?.removeEventListener('pointercancel',this.onPointerLeave);
     this.closeButton?.removeEventListener('click',this.onClose);
     document.removeEventListener('keydown',this.onKeyDown);
   }
