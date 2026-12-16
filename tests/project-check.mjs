@@ -21,7 +21,9 @@ assert.doesNotMatch(html, /<button[^>]*explore/i, 'the explore label is decorati
 assert.match(callout, /getPlanetTopAnchor\(\)/, 'callout must attach to the projected geometric top of the planet');
 assert.match(callout, /labelWidth-14/, 'horizontal line must be only slightly longer than the label');
 assert.match(callout, /bounds\.height\*\.095/, 'diagonal leader must scale with the viewport');
-assert.match(styles, /font: 600 clamp\(8px, \.75vw, 10px\)/);
+assert.match(styles, /font: 500 clamp\(9px, \.82vw, 11px\)/);
+assert.match(styles, /letter-spacing: \.16em/);
+assert.match(styles, /text-transform: uppercase/);
 assert.match(styles, /stroke-width:\s*1\.15/);
 assert.doesNotMatch(html, /M\\s*[^\"]*C\\s/, 'explore leader must not use hand-drawn bezier curves');
 assert.doesNotMatch(html, /identity__name|scene-caption|interaction-hint/);
@@ -32,6 +34,7 @@ assert.ok(renderer.includes('mat4RotationX(this.rotationX,.32+(sceneState.dragRo
 assert.ok(renderer.includes('mat4RotationZ(this.rotationZ,-.22)'), 'the opening planet and ring system should have the reference diagonal roll');
 assert.ok(renderer.includes('mat4Translation(this.translation,0,.12,0)'), 'the opening planet and ring system should sit slightly higher on the Y axis');
 assert.ok(renderer.includes('m[13]+m[5]+m[13]*.12'), 'the explore callout anchor should follow the planet vertical offset');
+assert.ok(renderer.includes('Math.min(18,this.height*.025)'), 'the callout origin should sit slightly higher on the planet silhouette');
 assert.match(renderer, /mat4RotationZ, mat4Scale/, 'renderer should import the reusable Z-axis rotation');
 assert.match(math, /export function mat4RotationZ\(out, a\)/, 'shared math should provide a reusable Z-axis rotation');
 assert.match(renderer, /function ringData\(angularSegments=384, radialSegments=160\)/);
