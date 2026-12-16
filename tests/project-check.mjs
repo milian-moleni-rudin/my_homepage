@@ -123,18 +123,21 @@ assert.doesNotMatch(html, /info-panel__eyebrow|info-panel__index/, 'remove secon
 assert.match(callout, /is-positioned/, 'callout should not flash at the top-left before positioning');
 assert.match(panel, /Escape/, 'panel should close with Escape');
 assert.match(panel, /\.focus\(\{preventScroll:true\}\)/, 'panel should manage keyboard focus');
-
 assert.match(panel, /transitionend/, 'panel close should follow the actual opacity transition instead of a fixed timer');
 assert.match(panel, /event\.pseudoElement==='::before'/, 'panel close should wait for the glass pseudo-element fade to finish');
 assert.match(panel, /finishClose\(\)/, 'panel should restore focus and hide only after closing completes');
-assert.match(panel, /addEventListener\('pointermove',this\.onPointerMove/, 'the entire information panel should react to pointer movement');
-assert.match(panel, /event\.pointerType==='touch'/, 'touch interaction should not create a cursor-only reflection');
-assert.match(panel, /this\.sheen\.style\.setProperty\('--shine-x'/, 'pointer position should drive the glass reflection');
-assert.match(panel, /pointerleave/, 'the glass reflection should fade when the pointer leaves the panel');
-assert.match(styles, /\.info-panel__sheen[\s\S]*?mix-blend-mode:screen/, 'cursor reflection should blend as a subtle specular glass highlight');
-assert.match(styles, /transition:opacity 150ms ease,transform 90ms/, 'cursor reflection should follow smoothly and fade quickly');
-assert.match(styles, /\.info-panel__sheen\.is-active \{ opacity:1; \}/, 'cursor reflection should only be visible while the pointer is over the panel');
+assert.match(panel, /addEventListener\('pointermove',this\.onPointerMove/, 'the entire information panel should react to pointer movement, including text');
+assert.match(panel, /spawnParticle\(/, 'pointer movement should paint a procedural particle trail');
+assert.match(panel, /this\.particles\.length>=260/, 'particle count should be bounded');
+assert.match(panel, /requestAnimationFrame\(this\.animate\.bind\(this\)\)/, 'particle rendering should be animation-frame driven');
+assert.match(panel, /ResizeObserver/, 'particle canvas should track responsive panel size');
+assert.match(panel, /prefers-reduced-motion/, 'particle motion should respect reduced motion');
+assert.match(panel, /cancelAnimationFrame/, 'particle animation should stop on disposal');
+assert.match(styles, /\.info-panel__sparkles[\s\S]*?pointer-events:none/, 'sparkle canvas must not block text or controls');
+assert.match(styles, /\.info-panel__content \{[\s\S]*?z-index:2/, 'text must remain above the sparkle layer');
+assert.doesNotMatch(panel, /info-panel__sheen|shine-x|shine-y/, 'replace the old cursor-following highlight with a painted particle trail');
 assert.doesNotMatch(panel, /closeTimer|setTimeout/, 'panel lifecycle must not depend on a guessed animation timeout');
+
 assert.match(styles, /transition:opacity 280ms ease 240ms/, 'content should appear after the glass layer begins to establish');
 assert.match(styles, /transition:opacity 160ms ease,transform 200ms/, 'content should disappear promptly before the glass layer fades');
 assert.match(styles, /transition:opacity 300ms cubic-bezier\(\.2,\.7,\.2,1\) 90ms/, 'glass should begin fading after the content on close');
