@@ -92,3 +92,6 @@ assert.match(renderer, /vec3 localLight=normalize\(uLocalLight\)/, 'local lighti
 
 assert.match(renderer, /smoothstep\(\.002,\.035,ringT\)/, 'ring shadow should have a stable soft geometric edge');
 assert.match(renderer, /smoothstep\(-\.012,\.018,discriminant\)/, 'planet occlusion on transparent rings should have a subtle penumbra');
+
+assert.ok(renderer.includes('float alpha=density*.24;'), 'cloud opacity should remain consistent across the visible sphere');
+assert.ok(!renderer.includes('float limb=pow(1.0-facing,.65)'), 'cloud opacity must not accumulate at the planetary limb');
