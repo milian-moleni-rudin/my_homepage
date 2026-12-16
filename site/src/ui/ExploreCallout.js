@@ -35,6 +35,7 @@ export class ExploreCallout {
       +' L '+lineStartX.toFixed(2)+' '+elbowY.toFixed(2));
     this.label.style.left=lineStartX.toFixed(2)+'px';
     this.label.style.top=labelTop.toFixed(2)+'px';
+    this.label.classList.add('is-positioned');
   }
 
   dispose(){
