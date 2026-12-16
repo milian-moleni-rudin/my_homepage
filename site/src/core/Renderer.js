@@ -271,7 +271,7 @@ export class Renderer {
     const halfFov=Math.PI/4.2*.5;
     const limitingAxis=Math.min(1,aspect);
     // Fit the complete outer ring radius with a calm margin on portrait and landscape screens.
-    this.cameraDistance=(1.96*1.30)/(Math.tan(halfFov)*Math.max(.35,limitingAxis));
+    this.cameraDistance=(2.00*1.30)/(Math.tan(halfFov)*Math.max(.35,limitingAxis));
   }
   setCamera(pointerX=0,pointerY=0){this.camera[0]=pointerX*.12;this.camera[1]=-pointerY*.08;this.camera[2]=this.cameraDistance;mat4LookAt(this.view,this.camera,this.target,this.up);mat4Multiply(this.viewProjection,this.projection,this.view);}
   getPlanetTopAnchor(){
