@@ -29,7 +29,7 @@ export class InformationPanel {
     }
   }
   onTransitionEnd(event){
-    if(event.target===this.element&&event.propertyName==='opacity'&&!this.isOpen)this.finishClose();
+    if(event.target===this.element&&event.pseudoElement==='::before'&&event.propertyName==='opacity'&&!this.isOpen)this.finishClose();
   }
   finishClose(){
     if(this.isOpen||!this.element||this.element.hidden)return;
