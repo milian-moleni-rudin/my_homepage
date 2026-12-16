@@ -113,7 +113,7 @@ assert.match(styles, /prefers-reduced-motion: reduce/, 'panel animation should r
 assert.match(styles, /background: transparent;/, 'information panel should not cover the scene with a card background');
 assert.match(styles, /backdrop-filter: none;/, 'stars must remain crisp through the information layer');
 assert.match(styles, /left: clamp\(7%, 31\.5vw, 430px\)/, 'information typography should sit freely in the scene');
-assert.doesNotMatch(styles.slice(styles.indexOf('/* Transparent information experience'), styles.indexOf('.info-panel[hidden]')), /border: 1px solid|box-shadow:|rgba\(3,10,25/, 'information layer must not look like a framed modal');
+assert.doesNotMatch(styles.slice(styles.indexOf('/* Transparent information experience'), styles.indexOf('.info-panel[hidden]')), /border: 1px solid|box-shadow:\s*(?!none)|rgba\(3,10,25/, 'information layer must not look like a framed modal');
 assert.doesNotMatch(html, /info-panel__eyebrow|info-panel__index/, 'remove secondary UI labels from the information view');
 assert.match(callout, /is-positioned/, 'callout should not flash at the top-left before positioning');
 assert.match(panel, /Escape/, 'panel should close with Escape');
