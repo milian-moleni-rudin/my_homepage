@@ -288,7 +288,7 @@ export class Renderer {
     const ndcY=clipY/clipW;
     return {
       x:(ndcX*.5+.5)*this.width,
-      y:(.5-ndcY*.5)*this.height
+      y:(.5-ndcY*.5)*this.height-Math.min(18,this.height*.025)
     };
   }
   render(elapsed,sceneState){const gl=this.gl;gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,this.canvas.width,this.canvas.height);gl.clearColor(.003,.008,.02,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
