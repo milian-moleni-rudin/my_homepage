@@ -127,6 +127,13 @@ assert.match(panel, /\.focus\(\{preventScroll:true\}\)/, 'panel should manage ke
 assert.match(panel, /transitionend/, 'panel close should follow the actual opacity transition instead of a fixed timer');
 assert.match(panel, /event\.pseudoElement==='::before'/, 'panel close should wait for the glass pseudo-element fade to finish');
 assert.match(panel, /finishClose\(\)/, 'panel should restore focus and hide only after closing completes');
+assert.match(panel, /addEventListener\('pointermove',this\.onPointerMove/, 'the entire information panel should react to pointer movement');
+assert.match(panel, /event\.pointerType==='touch'/, 'touch interaction should not create a cursor-only reflection');
+assert.match(panel, /this\.sheen\.style\.setProperty\('--shine-x'/, 'pointer position should drive the glass reflection');
+assert.match(panel, /pointerleave/, 'the glass reflection should fade when the pointer leaves the panel');
+assert.match(styles, /\.info-panel__sheen[\s\S]*?mix-blend-mode:screen/, 'cursor reflection should blend as a subtle specular glass highlight');
+assert.match(styles, /transition:opacity 150ms ease,transform 90ms/, 'cursor reflection should follow smoothly and fade quickly');
+assert.match(styles, /\.info-panel__sheen\.is-active \{ opacity:1; \}/, 'cursor reflection should only be visible while the pointer is over the panel');
 assert.doesNotMatch(panel, /closeTimer|setTimeout/, 'panel lifecycle must not depend on a guessed animation timeout');
 assert.match(styles, /transition:opacity 280ms ease 240ms/, 'content should appear after the glass layer begins to establish');
 assert.match(styles, /transition:opacity 160ms ease,transform 200ms/, 'content should disappear promptly before the glass layer fades');
