@@ -29,7 +29,7 @@ assert.match(main, /new PlanetScene\(\)/);
 assert.match(renderer, /function sphereData/);
 assert.ok(renderer.includes('mat4RotationX(this.rotationX,.32+(sceneState.dragRotationX||0))'), 'the opening ring tilt should match the lower, more frontal reference angle');
 assert.match(renderer, /function ringData\(angularSegments=384, radialSegments=160\)/);
-assert.match(renderer, /outerRadius=1\.96/, 'ring radius must stay inside the visible frame');
+assert.match(renderer, /const innerRadius=1\.16, outerRadius=2\.00/, 'ring should be only slightly wider than the approved version');
 assert.match(renderer, /Draw both ring faces/);
 assert.match(renderer, /function starData/);
 assert.match(renderer, /createIndexedMesh\(ringData\(\),4\)/);
@@ -46,7 +46,7 @@ assert.match(renderer, /vec3 iceBlue=vec3\(\.34,\.58,\.91\)/, 'planet palette sh
 assert.match(renderer, /vec3 blueWhite=vec3\(\.68,\.79,\.96\)/, 'planet palette should include blue-white storm highlights');
 assert.match(renderer, /float bandWarp=/, 'storm bands should be warped by organic turbulence');
 assert.match(renderer, /updateCameraDistance\(\)/);
-assert.match(renderer, /1\.96\*1\.30/, 'ring framing should retain a safe outer-radius margin');
+assert.match(renderer, /2\.00\*1\.30/, 'camera framing should account for the slightly wider ring');
 const ringShader = renderer.slice(renderer.indexOf('const RING_FS = \`'), renderer.indexOf('const STAR_VS = \`'));
 assert.match(ringShader, /vec2 radialDirection=normalize\(vLocal\.xz\)/, 'ring noise must use seamless Cartesian 3D coordinates');
 assert.doesNotMatch(ringShader, /atan\(/, 'ring material must not have a polar-angle noise seam');
@@ -74,7 +74,8 @@ assert.match(renderer, /float light=\.32\+\.68\*max\(dot\(n,normalize\(uLocalLig
 assert.match(renderer, /density=smoothstep\(\.45,\.68,broad\+detail\*\.20\)/, 'cloud coverage should remain visible at normal viewing angles');
 assert.match(renderer, /alpha=density\*\(\.18\+\.28\*detail\)/, 'cloud shell should have enough opacity to read as a separate layer');
 assert.match(renderer, /gl\.disable\(gl\.CULL_FACE\)/, 'both ring faces must render regardless of winding');
-assert.match(renderer, /float ringLight=\.30\+\.70\*/, 'ring surface should retain more light at grazing sun angles');
+assert.match(renderer, /float ringLight=\.34\+\.66\*/, 'ring should retain a little more light at grazing sun angles');
+assert.match(renderer, /alpha\*=1\.0-planetOcclusion\*\.90/, 'planet shadow should remain strong but preserve a little more ring visibility');
 
 assert.match(renderer, /ringDenominator=abs\(localLight\.y\)<\.0001/, 'ring-plane ray intersection must remain stable for grazing illumination');
 assert.match(renderer, /float ringT=-vLocal\.y\/ringDenominator/, 'ring shadow ray must use a nonzero denominator');

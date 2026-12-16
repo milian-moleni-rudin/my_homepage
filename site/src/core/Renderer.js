@@ -154,8 +154,8 @@ void main(){
  float discriminant=along*along-(dot(vLocal,vLocal)-1.0);
  float hitT=-along-sqrt(max(discriminant,0.0));
  float planetOcclusion=smoothstep(-.012,.018,discriminant)*step(0.0,hitT);
- alpha*=1.0-planetOcclusion*.94;
- float ringLight=.30+.70*abs(sunRay.y);
+ alpha*=1.0-planetOcclusion*.90;
+ float ringLight=.34+.66*abs(sunRay.y);
  color*=ringLight;
  float ringRadiusSquared=max(dot(vLocal.xz,vLocal.xz),.001);
  float angularPulse=(2.0*vLocal.x*vLocal.z*cos(.7)+(vLocal.x*vLocal.x-vLocal.z*vLocal.z)*sin(.7))/ringRadiusSquared;
@@ -207,7 +207,7 @@ function sphereData(lat=88,lon=128){
 }
 function ringData(angularSegments=384, radialSegments=160){
   const vertices=[], indices=[];
-  const innerRadius=1.18, outerRadius=1.96;
+  const innerRadius=1.16, outerRadius=2.00;
   for(let radial=0;radial<=radialSegments;radial++){
     const t=radial/radialSegments;
     const radius=innerRadius+(outerRadius-innerRadius)*t;
@@ -271,7 +271,7 @@ export class Renderer {
     const halfFov=Math.PI/4.2*.5;
     const limitingAxis=Math.min(1,aspect);
     // Fit the complete outer ring radius with a calm margin on portrait and landscape screens.
-    this.cameraDistance=(1.96*1.30)/(Math.tan(halfFov)*Math.max(.35,limitingAxis));
+    this.cameraDistance=(2.00*1.30)/(Math.tan(halfFov)*Math.max(.35,limitingAxis));
   }
   setCamera(pointerX=0,pointerY=0){this.camera[0]=pointerX*.12;this.camera[1]=-pointerY*.08;this.camera[2]=this.cameraDistance;mat4LookAt(this.view,this.camera,this.target,this.up);mat4Multiply(this.viewProjection,this.projection,this.view);}
   getPlanetTopAnchor(){
