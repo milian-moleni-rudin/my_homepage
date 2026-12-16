@@ -166,11 +166,11 @@ void main(){
 const STAR_VS = `#version 300 es
 precision highp float; layout(location=0) in vec3 aPosition; layout(location=1) in float aSize; layout(location=2) in float aPhase;
 uniform mat4 uViewProjection; uniform float uTime; out float vAlpha;
-void main(){vec4 p=uViewProjection*vec4(aPosition,1.0);gl_Position=p;gl_PointSize=aSize*(.98+.02*sin(uTime*.12+aPhase));vAlpha=.72+.045*(.5+.5*sin(uTime*.10+aPhase));}
+void main(){vec4 p=uViewProjection*vec4(aPosition,1.0);gl_Position=p;gl_PointSize=aSize*(.98+.02*sin(uTime*.12+aPhase));vAlpha=.88+.06*(.5+.5*sin(uTime*.10+aPhase));}
 `;
 const STAR_FS = `#version 300 es
 precision highp float; in float vAlpha; out vec4 outColor;
-void main(){vec2 p=gl_PointCoord-.5;float d=length(p);float a=(1.0-smoothstep(.12,.5,d))*vAlpha;outColor=vec4(vec3(.60,.79,1.0),a);}
+void main(){vec2 p=gl_PointCoord-.5;float d=length(p);float a=(1.0-smoothstep(.12,.5,d))*vAlpha;outColor=vec4(vec3(.68,.82,1.0),a);}
 `;
 const BACKGROUND_VS = `#version 300 es
 precision highp float; const vec2 P[3]=vec2[3](vec2(-1.,-1.),vec2(3.,-1.),vec2(-1.,3.)); out vec2 vUv; void main(){vec2 p=P[gl_VertexID];vUv=p*.5+.5;gl_Position=vec4(p,0.,1.);}
