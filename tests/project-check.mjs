@@ -51,7 +51,7 @@ assert.match(engine, /renderStatic\(\)/, 'reduced-motion should render a static 
 console.log('project-check: PASS');
 assert.match(renderer, /uniform vec3 uLocalLight/, 'shared local sun vector drives physically consistent lighting and occlusion');
 assert.match(renderer, /ringT=-vLocal\.y/, 'ring plane should cast a geometric shadow onto the planet');
-assert.match(renderer, /planetOcclusion=step\(0\.0,discriminant\)/, 'planet should occlude sunlight reaching ring fragments');
+assert.match(renderer, /planetOcclusion=\(1\.0-smoothstep\(-\.012,\.018,discriminant\)\)/, 'planet should softly occlude sunlight reaching ring fragments');
 assert.match(renderer, /float ambient=\.105/, 'night side should retain only subtle ambient illumination');
 assert.match(renderer, /sunRim=smoothstep/, 'atmosphere rim should be strongest on the sunlit edge');
 assert.doesNotMatch(renderer, /vec3\(\.42,\.76,\.84\)/, 'remove the previous cyan-green hard rim palette');
