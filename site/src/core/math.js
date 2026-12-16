@@ -27,6 +27,10 @@ export function mat4Translation(out, x, y, z) {
   mat4Identity(out); out[12]=x; out[13]=y; out[14]=z; return out;
 }
 
+export function mat4RotationZ(out, a) {
+  const c=Math.cos(a),s=Math.sin(a); mat4Identity(out); out[0]=c; out[1]=s; out[4]=-s; out[5]=c; return out;
+}
+
 export function mat4RotationY(out, a) {
   const c=Math.cos(a),s=Math.sin(a); mat4Identity(out); out[0]=c; out[2]=-s; out[8]=s; out[10]=c; return out;
 }

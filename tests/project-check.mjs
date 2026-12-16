@@ -8,6 +8,7 @@ const styles = await readFile(join(root, 'site/styles.css'), 'utf8');
 const callout = await readFile(join(root, 'site/src/ui/ExploreCallout.js'), 'utf8');
 const main = await readFile(join(root, 'site/main.js'), 'utf8');
 const renderer = await readFile(join(root, 'site/src/core/Renderer.js'), 'utf8');
+const math = await readFile(join(root, 'site/src/core/math.js'), 'utf8');
 const scene = await readFile(join(root, 'site/src/scenes/PlanetScene.js'), 'utf8');
 const input = await readFile(join(root, 'site/src/core/Input.js'), 'utf8');
 const engine = await readFile(join(root, 'site/src/core/Engine.js'), 'utf8');
@@ -28,6 +29,9 @@ assert.doesNotMatch(html, /<circle\b/i, 'the explore callout must not add a circ
 assert.match(main, /new PlanetScene\(\)/);
 assert.match(renderer, /function sphereData/);
 assert.ok(renderer.includes('mat4RotationX(this.rotationX,.32+(sceneState.dragRotationX||0))'), 'the opening ring tilt should match the lower, more frontal reference angle');
+assert.ok(renderer.includes('mat4RotationZ(this.rotationZ,-.31)'), 'the opening planet and ring system should have the reference diagonal roll');
+assert.match(renderer, /mat4RotationZ, mat4Scale/, 'renderer should import the reusable Z-axis rotation');
+assert.match(math, /export function mat4RotationZ\(out, a\)/, 'shared math should provide a reusable Z-axis rotation');
 assert.match(renderer, /function ringData\(angularSegments=384, radialSegments=160\)/);
 assert.match(renderer, /const innerRadius=1\.14, outerRadius=2\.04/, 'ring should be only slightly wider than the approved version');
 assert.match(renderer, /Draw both ring faces/);
