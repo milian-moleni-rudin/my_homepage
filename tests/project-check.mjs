@@ -61,4 +61,6 @@ assert.match(renderer, /float ringLight=\.12\+\.88\*/, 'ring surface should resp
 assert.match(renderer, /ringDenominator=abs\(localLight\.y\)<\.0001/, 'ring-plane ray intersection must remain stable for grazing illumination');
 assert.match(renderer, /float ringT=-vLocal\.y\/ringDenominator/, 'ring shadow ray must use a nonzero denominator');
 assert.match(renderer, /float sunRim=smoothstep/, 'rim lighting should be solar-direction aware');
+assert.match(renderer, /normalize\(mat3\(uModelView\)\*aPosition\)/, 'atmosphere normals must be transformed into view space');
+assert.match(renderer, /uViewLight/, 'atmosphere Fresnel must use the sun vector in the same view space as its normals');
 assert.match(renderer, /vec3 localLight=normalize\(uLocalLight\)/, 'local lighting should follow the planet transform');
