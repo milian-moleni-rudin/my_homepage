@@ -15,7 +15,7 @@ const engine = await readFile(join(root, 'site/src/core/Engine.js'), 'utf8');
 const panel = await readFile(join(root, 'site/src/ui/InformationPanel.js'), 'utf8');
 
 assert.match(html, /universe-canvas/);
-assert.match(html, /CLICK TO EXPLORE/);
+assert.match(html, /TRYCK FÖR ATT UTFORSKA/, 'explore prompt should be Swedish');
 assert.match(html, /class="explore-leader"/);
 assert.match(html, /class="explore-label"/);
 assert.doesNotMatch(html, /<button[^>]*explore/i, 'the explore label is decorative text, not a button');
@@ -111,7 +111,10 @@ assert.match(renderer, /isPlanetHit\(clientX,clientY\)/, 'renderer should expose
 assert.match(styles, /clip-path: circle\(150%/, 'panel should expand from the planet origin');
 assert.match(styles, /prefers-reduced-motion: reduce/, 'panel animation should respect reduced motion');
 assert.match(styles, /background: transparent;/, 'information panel should not cover the scene with a card background');
-assert.match(styles, /backdrop-filter: none;/, 'stars must remain crisp through the information layer');
+assert.match(styles, /backdrop-filter: blur\(20px\) saturate\(1\.12\)/, 'the center of the information layer should blur the planet');
+assert.match(styles, /mask-image: radial-gradient\(ellipse 66% 64%/, 'the blur should fade radially to clear stars at the edges');
+assert.ok(styles.includes('.info-panel.is-open::before') && styles.includes('filter: blur(0);'), 'the blur should smudge into focus as the panel opens');
+assert.ok(styles.includes('.info-panel::before') && styles.includes('filter: blur(24px);'), 'the blur should begin diffused and resolve smoothly');
 assert.match(styles, /left: clamp\(7%, 31\.5vw, 430px\)/, 'information typography should sit freely in the scene');
 assert.doesNotMatch(styles.slice(styles.indexOf('/* Transparent information experience'), styles.indexOf('.info-panel[hidden]')), /border: 1px solid|rgba\(3,10,25/, 'information layer must not look like a framed modal');
 assert.match(styles, /\.info-panel \{[\s\S]*?box-shadow: none;/, 'information layer must not cast a modal shadow');
