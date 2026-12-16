@@ -274,6 +274,19 @@ export class Renderer {
     this.cameraDistance=(2.04*1.30)/(Math.tan(halfFov)*Math.max(.35,limitingAxis));
   }
   setCamera(pointerX=0,pointerY=0){this.camera[0]=pointerX*.12;this.camera[1]=-pointerY*.08;this.camera[2]=this.cameraDistance;mat4LookAt(this.view,this.camera,this.target,this.up);mat4Multiply(this.viewProjection,this.projection,this.view);}
+  isPlanetHit(clientX,clientY){
+    const rect=this.canvas.getBoundingClientRect();
+    const centerX=rect.left+rect.width*.5;
+    const focal=this.height/(2*Math.tan(Math.PI/4.2*.5));
+    const radius=focal/this.cameraDistance*1.04;
+    const centerY=rect.top+rect.height*.5-focal*.12/this.cameraDistance;
+    const dx=clientX-centerX,dy=clientY-centerY;
+    return dx*dx+dy*dy<=radius*radius;
+  }
+  getPlanetCenter(){
+    const focal=this.height/(2*Math.tan(Math.PI/4.2*.5));
+    return {x:this.width*.5,y:this.height*.5-focal*.12/this.cameraDistance};
+  }
   getPlanetTopAnchor(){
     // The top silhouette of a sphere is fixed in screen space even while its
     // surface rotates. Project that geometric point instead of following a
