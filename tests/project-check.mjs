@@ -4,6 +4,7 @@ import { join } from 'node:path';
 
 const root = new URL('../', import.meta.url).pathname;
 const html = await readFile(join(root, 'site/index.html'), 'utf8');
+const styles = await readFile(join(root, 'site/styles.css'), 'utf8');
 const main = await readFile(join(root, 'site/main.js'), 'utf8');
 const renderer = await readFile(join(root, 'site/src/core/Renderer.js'), 'utf8');
 const scene = await readFile(join(root, 'site/src/scenes/PlanetScene.js'), 'utf8');
@@ -13,7 +14,9 @@ const engine = await readFile(join(root, 'site/src/core/Engine.js'), 'utf8');
 assert.match(html, /universe-canvas/);
 assert.match(html, /CLICK TO EXPLORE/);
 assert.match(html, /class="explore-leader"/);
-assert.match(html, /M 477 299 L 438 337 L 315 337/, 'explore leader must be a compact, straight two-segment L anchored at the ring');
+assert.match(html, /M 477 299 L 435 255 L 155 255/, 'leader must start on the left ring edge, angle outward up-left, then run horizontally left');
+assert.match(styles, /\.explore-button\s*\{[\s\S]*?left:\s*15\.5%;[\s\S]*?top:\s*35\.3%;[\s\S]*?font:\s*600 clamp\(7px, \.58vw, 8px\)/, 'small explore label must sit above the horizontal leader');
+assert.match(styles, /stroke-width:\s*1\.15/);
 assert.doesNotMatch(html, /M\\s*[^\"]*C\\s/, 'explore leader must not use hand-drawn bezier curves');
 assert.doesNotMatch(html, /identity__name|scene-caption|interaction-hint/);
 assert.doesNotMatch(html, /<circle\b/i, 'the explore callout must not add a circle marker');
