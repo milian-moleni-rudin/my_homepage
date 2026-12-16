@@ -105,6 +105,8 @@ assert.match(html, /id="information-panel"/, 'information panel should be presen
 assert.match(main, /new InformationPanel/, 'main should initialize the information panel');
 assert.match(main, /isPlanetHit\(event\.clientX,event\.clientY\)/, 'only clicks on the planet surface should open the panel');
 assert.match(input, /moved<6/, 'a drag must not be interpreted as a click');
+assert.match(input, /event.type!==\x27pointercancel\x27/, 'cancelled pointers must not activate the planet');
+assert.match(html, /role=\x22button\x22/, 'planet canvas should be keyboard discoverable as an interactive control');
 assert.match(renderer, /isPlanetHit\(clientX,clientY\)/, 'renderer should expose planet surface hit testing');
 assert.match(styles, /clip-path: circle\(150%/, 'panel should expand from the planet origin');
 assert.match(styles, /prefers-reduced-motion: reduce/, 'panel animation should respect reduced motion');
