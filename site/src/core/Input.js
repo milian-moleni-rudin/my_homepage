@@ -35,7 +35,7 @@ export class Input {
     this.targetY=((event.clientY-rect.top)/rect.height-.5)*2;
   }
   onPointerUp(event){
-    const moved=Math.hypot(event.clientX-this.pointerDownX,event.clientY-this.pointerDownY);this.dragging=false;this.velocityX=0;this.velocityY=0;this.element.classList.remove('is-dragging');if(moved<6)this.onTap?.(event);
+    const moved=Math.hypot(event.clientX-this.pointerDownX,event.clientY-this.pointerDownY);this.dragging=false;this.velocityX=0;this.velocityY=0;this.element.classList.remove('is-dragging');if(event.type!=='pointercancel'&&moved<6)this.onTap?.(event);
     if(event.pointerId!==undefined&&this.element.hasPointerCapture?.(event.pointerId))this.element.releasePointerCapture(event.pointerId);
   }
   onPointerLeave(){if(this.dragging)return;this.targetX=0;this.targetY=0;this.keys.clear();}
