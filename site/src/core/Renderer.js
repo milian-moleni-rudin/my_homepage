@@ -274,6 +274,23 @@ export class Renderer {
     this.cameraDistance=(1.96*1.30)/(Math.tan(halfFov)*Math.max(.35,limitingAxis));
   }
   setCamera(pointerX=0,pointerY=0){this.camera[0]=pointerX*.12;this.camera[1]=-pointerY*.08;this.camera[2]=this.cameraDistance;mat4LookAt(this.view,this.camera,this.target,this.up);mat4Multiply(this.viewProjection,this.projection,this.view);}
+  getPlanetTopAnchor(){
+    // The top silhouette of a sphere is fixed in screen space even while its
+    // surface rotates. Project that geometric point instead of following a
+    // texture feature, so the callout never drifts when the user drags/spins.
+    this.setCamera(0,0);
+    const m=this.viewProjection;
+    const clipX=m[12]+m[4];
+    const clipY=m[13]+m[5];
+    const clipW=m[15]+m[7];
+    if(!Number.isFinite(clipW)||Math.abs(clipW)<1e-6)return {x:this.width*.5,y:this.height*.25};
+    const ndcX=clipX/clipW;
+    const ndcY=clipY/clipW;
+    return {
+      x:(ndcX*.5+.5)*this.width,
+      y:(.5-ndcY*.5)*this.height
+    };
+  }
   render(elapsed,sceneState){const gl=this.gl;gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,this.canvas.width,this.canvas.height);gl.clearColor(.003,.008,.02,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     gl.disable(gl.DEPTH_TEST);gl.useProgram(this.backgroundProgram);gl.bindVertexArray(this.backgroundVao);gl.uniform2f(this.locations.bg.resolution,this.canvas.width,this.canvas.height);gl.uniform1f(this.locations.bg.time,elapsed);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);
     this.setCamera(0,0);
