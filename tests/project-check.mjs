@@ -113,4 +113,4 @@ assert.match(styles, /prefers-reduced-motion: reduce/, 'panel animation should r
 assert.match(styles, /radial-gradient\(ellipse at 50% 48%/, 'panel should blend into the space scene');
 assert.match(callout, /is-positioned/, 'callout should not flash at the top-left before positioning');
 assert.match(panel, /Escape/, 'panel should close with Escape');
-assert.match(panel, /focus\(\)/, 'panel should manage keyboard focus');
+assert.match(panel, /\.focus\(\{preventScroll:true\}\)/, 'panel should manage keyboard focus');
