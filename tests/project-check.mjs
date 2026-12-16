@@ -108,7 +108,7 @@ assert.match(input, /moved<6/, 'a drag must not be interpreted as a click');
 assert.match(input, /event.type!==\x27pointercancel\x27/, 'cancelled pointers must not activate the planet');
 assert.match(html, /role=\x22button\x22/, 'planet canvas should be keyboard discoverable as an interactive control');
 assert.match(renderer, /isPlanetHit\(clientX,clientY\)/, 'renderer should expose planet surface hit testing');
-assert.match(styles, /opacity:0; visibility:hidden; pointer-events:none;/, 'panel should fade in without an expensive full-screen clip-path animation');
+assert.match(styles, /opacity:1; visibility:hidden; pointer-events:none;/, 'panel wrapper should stay visually neutral while its glass and content layers animate independently');
 assert.match(styles, /prefers-reduced-motion: reduce/, 'panel animation should respect reduced motion');
 assert.match(styles, /background:transparent; border:0; box-shadow:none;/, 'information panel should remain an unframed transparent layer');
 assert.match(styles, /backdrop-filter:blur\(10px\) saturate\(\.94\)/, 'glass blur should be clean, restrained and static rather than animated per frame');
