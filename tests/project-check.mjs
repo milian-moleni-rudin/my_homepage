@@ -56,7 +56,7 @@ assert.match(renderer, /float ambient=\.105/, 'night side should retain only sub
 assert.match(renderer, /sunRim=smoothstep/, 'atmosphere rim should be strongest on the sunlit edge');
 assert.doesNotMatch(renderer, /vec3\(\.42,\.76,\.84\)/, 'remove the previous cyan-green hard rim palette');
 assert.match(renderer, /float light=\.16\+\.84\*max\(dot\(n,normalize\(uLocalLight\)\)/, 'cloud shell should share the directional sun');
-assert.match(renderer, /float ringLight=\.12\+\.88\*/, 'ring surface should respond to directional sunlight');
+assert.match(renderer, /float ringLight=\.30\+\.70\*/, 'ring surface should retain more light at grazing sun angles');
 
 assert.match(renderer, /ringDenominator=abs\(localLight\.y\)<\.0001/, 'ring-plane ray intersection must remain stable for grazing illumination');
 assert.match(renderer, /float ringT=-vLocal\.y\/ringDenominator/, 'ring shadow ray must use a nonzero denominator');
