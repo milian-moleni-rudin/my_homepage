@@ -1,7 +1,7 @@
 export class Input {
   constructor(element) {
     this.element=element;this.pointerX=0;this.pointerY=0;this.targetX=0;this.targetY=0;
-    this.dragRotationX=0;this.dragRotationY=0;this.dragging=false;this.lastPointerX=0;this.lastPointerY=0;this.velocityX=0;this.velocityY=0;this.lastMoveTime=0;
+    this.dragRotationX=0;this.dragRotationY=0;this.dragging=false;this.lastPointerX=0;this.lastPointerY=0;this.pointerDownX=0;this.pointerDownY=0;this.onTap=null;this.velocityX=0;this.velocityY=0;this.lastMoveTime=0;
     this.keys=new Set();this.reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.onPointerMove=this.onPointerMove.bind(this);this.onPointerLeave=this.onPointerLeave.bind(this);
     this.onPointerDown=this.onPointerDown.bind(this);this.onPointerUp=this.onPointerUp.bind(this);
@@ -17,7 +17,7 @@ export class Input {
   onPointerDown(event){
     // The entire scene is a grab surface: dragging can begin anywhere on the canvas.
     if(event.button!==0)return;
-    this.dragging=true;this.velocityX=0;this.velocityY=0;this.lastMoveTime=performance.now();this.lastPointerX=event.clientX;this.lastPointerY=event.clientY;
+    this.dragging=true;this.velocityX=0;this.velocityY=0;this.lastMoveTime=performance.now();this.lastPointerX=event.clientX;this.lastPointerY=event.clientY;this.pointerDownX=event.clientX;this.pointerDownY=event.clientY;
     this.element.classList.add('is-dragging');
     this.element.setPointerCapture?.(event.pointerId);
   }
@@ -35,7 +35,7 @@ export class Input {
     this.targetY=((event.clientY-rect.top)/rect.height-.5)*2;
   }
   onPointerUp(event){
-    this.dragging=false;this.velocityX=0;this.velocityY=0;this.element.classList.remove('is-dragging');
+    const moved=Math.hypot(event.clientX-this.pointerDownX,event.clientY-this.pointerDownY);this.dragging=false;this.velocityX=0;this.velocityY=0;this.element.classList.remove('is-dragging');if(event.type!=='pointercancel'&&moved<6)this.onTap?.(event);
     if(event.pointerId!==undefined&&this.element.hasPointerCapture?.(event.pointerId))this.element.releasePointerCapture(event.pointerId);
   }
   onPointerLeave(){if(this.dragging)return;this.targetX=0;this.targetY=0;this.keys.clear();}

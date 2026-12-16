@@ -1,6 +1,7 @@
 import { Engine } from './src/core/Engine.js';
 import { PlanetScene } from './src/scenes/PlanetScene.js';
 import { ExploreCallout } from './src/ui/ExploreCallout.js';
+import { InformationPanel } from './src/ui/InformationPanel.js';
 
 const canvas=document.querySelector('#universe-canvas');
 const status=document.querySelector('#render-status');
@@ -10,6 +11,10 @@ const hint=document.querySelector('#interaction-hint');
 try {
   const engine=new Engine(canvas,status,errorPanel,hint);
   const exploreCallout=new ExploreCallout(canvas.parentElement,engine.renderer);
+  const informationPanel=new InformationPanel(canvas.parentElement,canvas);
+  engine.input.onTap=(event)=>{if(!informationPanel.isOpen&&engine.renderer.isPlanetHit(event.clientX,event.clientY))informationPanel.open(engine.renderer.getPlanetCenter());};
+  canvas.addEventListener('keydown',(event)=>{if((event.key==='Enter'||event.key===' ')&&!informationPanel.isOpen){event.preventDefault();informationPanel.open(engine.renderer.getPlanetCenter());}});
+  window.addEventListener('pagehide',()=>informationPanel.dispose(),{once:true});
   engine.setScene(new PlanetScene());
   engine.start();
   window.addEventListener('pagehide',()=>{exploreCallout.dispose();engine.dispose();},{once:true});
