@@ -25,7 +25,7 @@ jobs:
         run: node tests/worker-smoke.mjs
 
   deploy:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main'
     needs: checks
     runs-on: ubuntu-latest
     steps:
