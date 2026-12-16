@@ -64,3 +64,6 @@ assert.match(renderer, /float sunRim=smoothstep/, 'rim lighting should be solar-
 assert.match(renderer, /normalize\(mat3\(uModelView\)\*aPosition\)/, 'atmosphere normals must be transformed into view space');
 assert.match(renderer, /uViewLight/, 'atmosphere Fresnel must use the sun vector in the same view space as its normals');
 assert.match(renderer, /vec3 localLight=normalize\(uLocalLight\)/, 'local lighting should follow the planet transform');
+
+assert.match(renderer, /smoothstep\(\.002,\.035,ringT\)/, 'ring shadow should have a stable soft geometric edge');
+assert.match(renderer, /smoothstep\(-\.012,\.018,discriminant\)/, 'planet occlusion on transparent rings should have a subtle penumbra');
