@@ -111,7 +111,7 @@ precision highp float; in vec3 vNormal; in vec3 vView; in vec3 vLocal; uniform f
 float chash(vec3 p){p=fract(p*.3183099+vec3(.1,.2,.3));p*=17.0;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float cnoise(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(mix(chash(i),chash(i+vec3(1,0,0)),f.x),mix(chash(i+vec3(0,1,0)),chash(i+vec3(1,1,0)),f.x),f.y),mix(mix(chash(i+vec3(0,0,1)),chash(i+vec3(1,0,1)),f.x),mix(chash(i+vec3(0,1,1)),chash(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float cfbm(vec3 p){float v=0.0,a=.54;for(int i=0;i<5;i++){v+=cnoise(p)*a;p=p*2.03+vec3(1.7,2.1,.8);a*=.49;}return v;}
-void main(){vec3 n=normalize(vNormal);vec3 viewDir=normalize(-vView);float facing=max(dot(n,viewDir),0.0);vec3 p=normalize(vLocal);vec3 drift=vec3(uTime*.003,0.0,uTime*.0017);float broad=cfbm(p*5.2+drift);float detail=cfbm(p*13.0-drift*1.8);float wisps=cfbm(p*25.0+drift*.7);float density=smoothstep(.49,.70,broad+detail*.20);density*=smoothstep(.36,.63,wisps*.36+broad*.64);float limb=pow(1.0-facing,.65);float alpha=density*(.10+.17*detail)*(.62+.38*limb);vec3 cloud=mix(vec3(.30,.49,.70),vec3(.68,.78,.91),smoothstep(.42,.72,detail));float light=.16+.84*max(dot(n,normalize(uLocalLight)),0.0);outColor=vec4(cloud*light,alpha);}
+void main(){vec3 n=normalize(vNormal);vec3 viewDir=normalize(-vView);float facing=max(dot(n,viewDir),0.0);vec3 p=normalize(vLocal);vec3 drift=vec3(uTime*.003,0.0,uTime*.0017);float broad=cfbm(p*5.2+drift);float detail=cfbm(p*13.0-drift*1.8);float wisps=cfbm(p*25.0+drift*.7);float density=smoothstep(.45,.68,broad+detail*.20);density*=smoothstep(.34,.58,wisps*.36+broad*.64);float limb=pow(1.0-facing,.65);float alpha=density*(.18+.28*detail)*(.72+.28*limb);vec3 cloud=mix(vec3(.30,.49,.70),vec3(.68,.78,.91),smoothstep(.42,.72,detail));float light=.32+.68*max(dot(n,normalize(uLocalLight)),0.0);outColor=vec4(cloud*light,alpha);}
 `;
 const RING_VS = `#version 300 es
 precision highp float; layout(location=0) in vec3 aPosition; layout(location=1) in float aRadius;
@@ -153,7 +153,7 @@ void main(){
  float along=dot(vLocal,sunRay);
  float discriminant=along*along-(dot(vLocal,vLocal)-1.0);
  float hitT=-along-sqrt(max(discriminant,0.0));
- float planetOcclusion=(1.0-smoothstep(-.012,.018,discriminant))*step(0.0,hitT);
+ float planetOcclusion=smoothstep(-.012,.018,discriminant)*step(0.0,hitT);
  alpha*=1.0-planetOcclusion*.94;
  float ringLight=.30+.70*abs(sunRay.y);
  color*=ringLight;
@@ -292,7 +292,8 @@ export class Renderer {
     gl.uniformMatrix4fv(this.locations.cloud.modelView,false,this.atmosphereView);
     gl.uniform1f(this.locations.cloud.time,elapsed);gl.uniform3f(this.locations.cloud.localLight,...localLight);
     gl.drawElements(gl.TRIANGLES,this.cloudShell.count,this.cloudShell.indexType,0);
-    // Draw rings last: the planet depth buffer hides the far side while the near side stays visible.
+    // Draw both ring faces. The planet depth buffer hides the far side while the near side remains visible.
+    gl.disable(gl.CULL_FACE);
     gl.depthMask(false);gl.useProgram(this.ringProgram);gl.bindVertexArray(this.ring.vao);
     gl.uniformMatrix4fv(this.locations.ring.mvp,false,this.mvp);gl.uniform1f(this.locations.ring.time,elapsed);gl.uniform3f(this.locations.ring.localLight,...localLight);
     gl.drawElements(gl.TRIANGLES,this.ring.count,this.ring.indexType,0);gl.depthMask(true);
