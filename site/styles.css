@@ -38,39 +38,38 @@ body { min-width: 320px; background: #030914; }
   inset: 0;
   width: 100%;
   height: 100%;
-  overflow: visible;
   pointer-events: none;
   z-index: 2;
 }
 .explore-leader path {
   fill: none;
-  stroke: rgba(246, 250, 255, .9);
-  stroke-width: 1.35;
+  stroke: rgba(246, 250, 255, .92);
+  stroke-width: 1.15;
   vector-effect: non-scaling-stroke;
   stroke-linecap: square;
-  stroke-linejoin: round;
+  stroke-linejoin: miter;
 }
 .explore-button {
   position: absolute;
   z-index: 3;
-  left: 10.5%;
-  top: calc(47% - 2.45rem);
+  left: 15.5%;
+  top: 35.3%;
   margin: 0;
-  padding: 5px 0;
+  padding: 2px 0;
   border: 0;
   border-radius: 0;
   background: transparent;
   color: rgba(250, 252, 255, .96);
-  font: 600 clamp(9px, .92vw, 13px)/1.25 "Courier New", "Lucida Console", monospace;
+  font: 600 clamp(7px, .58vw, 8px)/1.2 "Courier New", "Lucida Console", monospace;
   letter-spacing: .075em;
   text-align: left;
   white-space: nowrap;
   cursor: pointer;
-  text-shadow: 0 0 9px rgba(235, 246, 255, .18);
+  text-shadow: 0 0 7px rgba(235, 246, 255, .16);
   transition: opacity 180ms ease, text-shadow 180ms ease;
 }
-.explore-button:hover { opacity: .78; text-shadow: 0 0 12px rgba(235, 246, 255, .42); }
-.explore-button:focus-visible { outline: 1px solid rgba(246, 250, 255, .8); outline-offset: 7px; }
+.explore-button:hover { opacity: .78; text-shadow: 0 0 10px rgba(235, 246, 255, .38); }
+.explore-button:focus-visible { outline: 1px solid rgba(246, 250, 255, .8); outline-offset: 5px; }
 .sr-only {
   position: absolute;
   width: 1px;
@@ -88,11 +87,11 @@ body { min-width: 320px; background: #030914; }
 
 @media (max-width: 620px) {
   .explore-button {
-    left: 7%;
-    top: calc(43% - 2.15rem);
-    font-size: 9px;
+    left: 8%;
+    top: 32%;
+    font-size: 7px;
   }
-  .explore-leader path { stroke-width: 1.1; }
+  .explore-leader path { stroke-width: 1px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
