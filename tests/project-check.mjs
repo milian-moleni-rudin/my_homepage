@@ -15,7 +15,7 @@ assert.match(main, /new PlanetScene\(\)/);
 assert.match(renderer, /function sphereData/);
 assert.match(renderer, /function ringData\(angularSegments=384, radialSegments=160\)/);
 assert.match(renderer, /outerRadius=1\.96/, 'ring radius must stay inside the visible frame');
-assert.match(renderer, /Draw rings last/);
+assert.match(renderer, /Draw both ring faces/);
 assert.match(renderer, /function starData/);
 assert.match(renderer, /createIndexedMesh\(ringData\(\),4\)/);
 assert.match(renderer, /locations\.ring\.mvp,false,this\.mvp/);
