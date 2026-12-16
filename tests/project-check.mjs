@@ -112,7 +112,7 @@ assert.match(styles, /clip-path: circle\(150%/, 'panel should expand from the pl
 assert.match(styles, /prefers-reduced-motion: reduce/, 'panel animation should respect reduced motion');
 assert.match(styles, /background: transparent;/, 'information panel should not cover the scene with a card background');
 assert.match(styles, /backdrop-filter: blur\(20px\) saturate\(1\.12\)/, 'the center of the information layer should blur the planet');
-assert.match(styles, /mask-image: radial-gradient\(ellipse 66% 64%/, 'the blur should fade radially to clear stars at the edges');
+assert.match(styles, /mask-image:radial-gradient\(ellipse 69% 67%/, 'dark glass should fade radially into the star field');
 assert.ok(styles.includes('.info-panel.is-open::before') && styles.includes('filter: blur(0);'), 'the blur should smudge into focus as the panel opens');
 assert.ok(styles.includes('.info-panel::before') && styles.includes('filter: blur(24px);'), 'the blur should begin diffused and resolve smoothly');
 assert.match(styles, /left: clamp\(7%, 31\.5vw, 430px\)/, 'information typography should sit freely in the scene');
