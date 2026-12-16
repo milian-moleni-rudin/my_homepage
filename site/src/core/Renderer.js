@@ -80,7 +80,8 @@ void main(){
  vec3 ringHit=vLocal+localLight*ringT;
  float ringRadius=length(ringHit.xz);
  float ringFootprint=smoothstep(1.175,1.205,ringRadius)*(1.0-smoothstep(1.91,1.96,ringRadius));
- float ringPattern=.52+.20*sin(ringRadius*92.0)+.12*sin(ringRadius*211.0+1.4);
+ float ringSmudge=fbm3(ringHit*vec3(3.2,1.15,3.2)+vec3(1.4,.2,2.1));
+ float ringPattern=.58+.10*sin(ringRadius*34.0)+.16*(ringSmudge-.5);
  float ringShadow=smoothstep(.002,.035,ringT)*ringFootprint*clamp(ringPattern,.12,.88);
  float directShadow=1.0-ringShadow*.68;
  float ambient=.105;
@@ -154,7 +155,7 @@ void main(){
  float hitT=-along-sqrt(max(discriminant,0.0));
  float planetOcclusion=(1.0-smoothstep(-.012,.018,discriminant))*step(0.0,hitT);
  alpha*=1.0-planetOcclusion*.94;
- float ringLight=.12+.88*abs(sunRay.y);
+ float ringLight=.30+.70*abs(sunRay.y);
  color*=ringLight;
  float ringRadiusSquared=max(dot(vLocal.xz,vLocal.xz),.001);
  float angularPulse=(2.0*vLocal.x*vLocal.z*cos(.7)+(vLocal.x*vLocal.x-vLocal.z*vLocal.z)*sin(.7))/ringRadiusSquared;
