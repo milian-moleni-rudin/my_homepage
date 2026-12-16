@@ -6,7 +6,6 @@ const root = new URL('../', import.meta.url).pathname;
 const html = await readFile(join(root, 'site/index.html'), 'utf8');
 const styles = await readFile(join(root, 'site/styles.css'), 'utf8');
 const callout = await readFile(join(root, 'site/src/ui/ExploreCallout.js'), 'utf8');
-const styles = await readFile(join(root, 'site/styles.css'), 'utf8');
 const main = await readFile(join(root, 'site/main.js'), 'utf8');
 const renderer = await readFile(join(root, 'site/src/core/Renderer.js'), 'utf8');
 const scene = await readFile(join(root, 'site/src/scenes/PlanetScene.js'), 'utf8');
