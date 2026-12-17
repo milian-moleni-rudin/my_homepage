@@ -128,7 +128,9 @@ assert.match(panel, /event\.pseudoElement==='::before'/, 'panel close should wai
 assert.match(panel, /finishClose\(\)/, 'panel should restore focus and hide only after closing completes');
 assert.match(panel, /addEventListener\('pointermove',this\.onPointerMove/, 'the entire information panel should react to pointer movement, including text');
 assert.match(panel, /addEventListener\('pointerdown',this\.onPointerDown/, 'pressing or tapping the glass should trigger a local reflection');
-assert.ok(panel.includes('this.drawBrush(ctx,previous,this.pointer,.62)'), 'pointer movement should paint a continuous moving brush, not a stationary light spot');\nassert.match(panel, /createRadialGradient/, 'brush and press response should have soft diffuse edges');\nassert.ok(panel.includes('this.trailEnergy*=Math.exp'), 'the brush should fade smoothly and stop its animation when empty');
+assert.ok(panel.includes('this.drawBrush(ctx,previous,this.pointer,.62)'), 'pointer movement should paint a continuous moving brush, not a stationary light spot');
+assert.match(panel, /createRadialGradient/, 'brush and press response should have soft diffuse edges');
+assert.ok(panel.includes('this.trailEnergy*=Math.exp'), 'the brush should fade smoothly and stop its animation when empty');
 assert.match(panel, /ctx\.clearRect\(0,0,this\.width,this\.height\)/, 'each brush frame should redraw cleanly without accumulating stale pixels');
 assert.match(panel, /requestAnimationFrame\(this\.renderBrush\.bind\(this\)\)/, 'only active reflection and its short fade should use animation frames');
 assert.match(panel, /ResizeObserver/, 'reflection canvas should track responsive panel size');
@@ -136,7 +138,8 @@ assert.match(panel, /prefers-reduced-motion/, 'reflection motion should respect 
 assert.match(panel, /cancelAnimationFrame/, 'reflection animation should stop on disposal');
 assert.match(styles, /\.info-panel__light-trail[\s\S]*?pointer-events:none/, 'light trail canvas must not block text or controls');
 assert.match(styles, /\.info-panel__content \{[\s\S]*?z-index:3/, 'text must remain above the painted light trail');
-assert.doesNotMatch(panel, /spawnParticle|info-panel__sheen|shine-x|shine-y|shadowBlur|fadeTrail/, 'avoid particles, leftover effects and expensive shadow-based rendering');\nassert.match(panel, /globalCompositeOperation='destination-out'/, 'brush fade should erase the existing canvas uniformly');
+assert.doesNotMatch(panel, /spawnParticle|info-panel__sheen|shine-x|shine-y|shadowBlur|fadeTrail/, 'avoid particles, leftover effects and expensive shadow-based rendering');
+assert.match(panel, /globalCompositeOperation='destination-out'/, 'brush fade should erase the existing canvas uniformly');
 assert.doesNotMatch(panel, /closeTimer|setTimeout/, 'panel lifecycle must not depend on a guessed animation timeout');
 
 assert.match(styles, /transition:opacity 280ms ease 240ms/, 'content should appear after the glass layer begins to establish');
