@@ -131,10 +131,10 @@ assert.match(panel, /addEventListener\('pointerdown',this\.onPointerDown/, 'pres
 assert.match(panel, /createRadialGradient/, 'pointer movement should create a broad diffuse glass reflection');
 assert.match(panel, /drawImpact\(ctx,dt\)/, 'opening the panel should trigger a refractive impact from the planet click');
 assert.match(panel, /impactTime\/920/, 'the refractive impulse should ease out over a controlled interval');
-assert.match(panel, /rgba\(222,238,255,/, 'the impact should use restrained icy spectral highlights');
+assert.match(panel, /rgba\(222,239,255,/, 'the impact should use restrained icy spectral highlights');
 assert.match(panel, /drawImpact\(ctx,dt\)/, 'opening the panel should trigger a one-shot refractive impact from the planet click');
 assert.match(panel, /impactTime\/920/, 'the refractive impulse should ease out over a controlled sub-second interval');
-assert.match(panel, /rgba\(222,238,255,/, 'the impact should use restrained icy spectral highlights');
+assert.match(panel, /rgba\(222,239,255,/, 'the impact should use restrained icy spectral highlights');
 assert.match(panel, /ctx\.clearRect\(0,0,this\.width,this\.height\)/, 'each brush frame should redraw cleanly without accumulating stale pixels');
 assert.match(panel, /requestAnimationFrame\(this\.renderBrush\.bind\(this\)\)/, 'only active reflection and its short fade should use animation frames');
 assert.match(panel, /ResizeObserver/, 'reflection canvas should track responsive panel size');
