@@ -111,11 +111,11 @@ assert.match(renderer, /isPlanetHit\(clientX,clientY\)/, 'renderer should expose
 assert.match(styles, /opacity:1; visibility:hidden; pointer-events:none;/, 'panel wrapper should stay visually neutral while its glass and content layers animate independently');
 assert.match(styles, /prefers-reduced-motion: reduce/, 'panel animation should respect reduced motion');
 assert.match(styles, /background:transparent; border:0; box-shadow:none;/, 'information panel should remain an unframed transparent layer');
-assert.match(styles, /backdrop-filter:blur\(5px\) saturate\(1\.16\) brightness\(1\.045\)/, 'glass should use restrained blur and a neutral silver tint');
+assert.match(styles, /backdrop-filter:blur\(7px\) saturate\(\.88\) brightness\(\.66\)/, 'glass should be darker and slightly more frosted');
 assert.match(styles, /mask-image:radial-gradient\(ellipse 85% 82%/, 'glass should fade softly into the star field');
 assert.match(styles, /transition:opacity 440ms cubic-bezier/, 'glass layer should establish before the content appears');
 assert.doesNotMatch(styles, /clip-path: circle/, 'avoid costly clip-path animation on the full-screen panel');
-assert.match(styles, /rgba\(177,190,207,\.205\)/, 'glass should have a neutral silver-grey center while preserving background depth');
+assert.match(styles, /rgba\(8,16,31,\.76\)/, 'glass should have a deep navy center while preserving subtle background depth');
 assert.match(styles, /left:clamp\(7%,31\.5vw,430px\)/, 'information typography should sit freely in the scene');
 assert.doesNotMatch(styles.slice(styles.indexOf('/* Dark liquid-glass information layer.'), styles.indexOf('.info-panel[hidden]')), /border:\s*1px solid|rgba\(3,10,25/, 'information layer must not look like a framed modal');
 assert.match(styles, /\.info-panel\s*\{[\s\S]*?box-shadow:\s*none;/, 'information layer must not cast a modal shadow');
@@ -129,6 +129,9 @@ assert.match(panel, /finishClose\(\)/, 'panel should restore focus and hide only
 assert.match(panel, /addEventListener\('pointermove',this\.onPointerMove/, 'the entire information panel should react to pointer movement, including text');
 assert.match(panel, /addEventListener\('pointerdown',this\.onPointerDown/, 'pressing or tapping the glass should trigger a local reflection');
 assert.match(panel, /createRadialGradient/, 'pointer movement should create a broad diffuse glass reflection');
+assert.match(panel, /drawImpact\(ctx,dt\)/, 'opening the panel should trigger a refractive impact from the planet click');
+assert.match(panel, /impactTime\/920/, 'the refractive impulse should ease out over a controlled interval');
+assert.match(panel, /rgba\(222,238,255,/, 'the impact should use restrained icy spectral highlights');
 assert.match(panel, /drawImpact\(ctx,dt\)/, 'opening the panel should trigger a one-shot refractive impact from the planet click');
 assert.match(panel, /impactTime\/920/, 'the refractive impulse should ease out over a controlled sub-second interval');
 assert.match(panel, /rgba\(222,238,255,/, 'the impact should use restrained icy spectral highlights');
