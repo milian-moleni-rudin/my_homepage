@@ -6,7 +6,7 @@ export class InformationPanel {
     this.isOpen=false;this.onClose=this.close.bind(this);this.onKeyDown=this.onKeyDown.bind(this);
     this.onTransitionEnd=this.onTransitionEnd.bind(this);this.onPointerMove=this.onPointerMove.bind(this);
     this.onPointerLeave=this.onPointerLeave.bind(this);this.onResize=this.onResize.bind(this);
-    this.trail=[];this.lastPoint=null;this.frame=0;this.lastFrame=0;
+    this.lastPoint=null;this.frame=0;this.lastFrame=0;this.fadeElapsed=0;
     this.reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.canvas=document.createElement('canvas');this.canvas.className='info-panel__light-trail';this.canvas.setAttribute('aria-hidden','true');
     this.context=this.canvas.getContext('2d',{alpha:true});
@@ -40,61 +40,52 @@ export class InformationPanel {
   }
   onResize(){
     if(!this.canvas||!this.element)return;
-    const rect=this.element.getBoundingClientRect();const dpr=Math.min(window.devicePixelRatio||1,1.5);
-    this.width=rect.width;this.height=rect.height;this.canvas.width=Math.max(1,Math.round(rect.width*dpr));this.canvas.height=Math.max(1,Math.round(rect.height*dpr));
-    this.canvas.style.width=rect.width+'px';this.canvas.style.height=rect.height+'px';
-    this.context?.setTransform(dpr,0,0,dpr,0,0);
+    const rect=this.element.getBoundingClientRect();const dpr=Math.min(window.devicePixelRatio||1,1.35);
+    this.width=rect.width;this.height=rect.height;
+    const pixelWidth=Math.max(1,Math.round(rect.width*dpr)),pixelHeight=Math.max(1,Math.round(rect.height*dpr));
+    if(this.canvas.width!==pixelWidth||this.canvas.height!==pixelHeight){
+      this.canvas.width=pixelWidth;this.canvas.height=pixelHeight;
+      this.context?.setTransform(dpr,0,0,dpr,0,0);
+    }
   }
   onPointerMove(event){
-    if(!this.isOpen||event.pointerType==='touch'||!this.context)return;
-    const rect=this.element.getBoundingClientRect();const point={x:event.clientX-rect.left,y:event.clientY-rect.top};
-    if(this.lastPoint){
-      const dx=point.x-this.lastPoint.x,dy=point.y-this.lastPoint.y;
-      const distance=Math.hypot(dx,dy);const steps=Math.min(36,Math.ceil(distance/3));
-      for(let i=1;i<=steps;i++){
-        const t=i/steps;const x=this.lastPoint.x+dx*t,y=this.lastPoint.y+dy*t;
-        this.trail.push({x1:this.lastPoint.x+dx*(i-1)/steps,y1:this.lastPoint.y+dy*(i-1)/steps,x2:x,y2:y,age:0,life:this.reducedMotion?260:760,tone:(i%7)/7});
+    if(!this.isOpen||event.pointerType==='touch'||this.reducedMotion||!this.context)return;
+    const rect=this.element.getBoundingClientRect();
+    const events=event.getCoalescedEvents?event.getCoalescedEvents():[event];
+    const ctx=this.context;
+    ctx.save();ctx.globalCompositeOperation='screen';ctx.lineCap='round';ctx.lineJoin='round';
+    ctx.shadowColor='rgba(160,190,255,.12)';ctx.shadowBlur=this.reducedMotion?2:10;
+    ctx.strokeStyle='rgba(176,204,255,.075)';ctx.lineWidth=this.reducedMotion?12:42;
+    for(let i=0;i<events.length;i++){
+      const point={x:events[i].clientX-rect.left,y:events[i].clientY-rect.top};
+      if(this.lastPoint){
+        const midX=(this.lastPoint.x+point.x)*.5,midY=(this.lastPoint.y+point.y)*.5;
+        ctx.beginPath();ctx.moveTo(this.lastPoint.x,this.lastPoint.y);
+        ctx.quadraticCurveTo(this.lastPoint.x,this.lastPoint.y,midX,midY);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(midX,midY);ctx.lineTo(point.x,point.y);ctx.stroke();
       }
-    }else this.trail.push({x1:point.x,y1:point.y,x2:point.x+.01,y2:point.y+.01,age:0,life:this.reducedMotion?260:760,tone:.35});
-    this.lastPoint=point;
-    if(this.trail.length>520)this.trail.splice(0,this.trail.length-420);
-    this.startAnimation();
+      this.lastPoint=point;
+    }
+    ctx.shadowBlur=0;ctx.strokeStyle='rgba(210,225,255,.055)';ctx.lineWidth=this.reducedMotion?5:21;
+    if(events.length&&this.lastPoint){
+      ctx.beginPath();ctx.moveTo(this.lastPoint.x,this.lastPoint.y);ctx.lineTo(this.lastPoint.x+.01,this.lastPoint.y+.01);ctx.stroke();
+    }
+    ctx.restore();
+    this.startFade();
   }
-  startAnimation(){
-    if(!this.frame)this.frame=requestAnimationFrame(this.animate.bind(this));
+  startFade(){
+    this.fadeElapsed=0;
+    if(!this.frame&&!this.reducedMotion)this.frame=requestAnimationFrame(this.fadeTrail.bind(this));
   }
-  animate(timestamp){
+  fadeTrail(timestamp){
     this.frame=0;
     if(!this.context||!this.canvas)return;
-    const dt=this.lastFrame?Math.min(32,timestamp-this.lastFrame):16.7;this.lastFrame=timestamp;
-    const ctx=this.context;ctx.clearRect(0,0,this.width,this.height);
-    let alive=0;
-    for(let i=0;i<this.trail.length;i++){
-      const segment=this.trail[i];segment.age+=dt;
-      if(segment.age>=segment.life)continue;
-      this.trail[alive++]=segment;
-      const fade=Math.pow(1-segment.age/segment.life,1.45);
-      const alpha=fade*(this.reducedMotion ? .20 : .46);
-      const width=this.reducedMotion?6:20;
-      ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
-      ctx.shadowColor='rgba(166,194,255,'+(alpha*.72)+')';
-      ctx.shadowBlur=this.reducedMotion?4:18;
-      ctx.strokeStyle='rgba(177,202,255,'+(alpha*.42)+')';
-      ctx.lineWidth=width;
-      ctx.beginPath();ctx.moveTo(segment.x1,segment.y1);ctx.lineTo(segment.x2,segment.y2);ctx.stroke();
-      ctx.shadowBlur=this.reducedMotion?1:7;
-      ctx.strokeStyle=segment.tone<.5
-        ?'rgba(220,235,255,'+(alpha*.48)+')'
-        :'rgba(207,196,255,'+(alpha*.34)+')';
-      ctx.lineWidth=width*.48;
-      ctx.beginPath();ctx.moveTo(segment.x1,segment.y1);ctx.lineTo(segment.x2,segment.y2);ctx.stroke();
-      ctx.shadowBlur=0;ctx.strokeStyle='rgba(247,250,255,'+(alpha*.28)+')';
-      ctx.lineWidth=this.reducedMotion?1:2.2;
-      ctx.beginPath();ctx.moveTo(segment.x1,segment.y1);ctx.lineTo(segment.x2,segment.y2);ctx.stroke();
-      ctx.restore();
-    }
-    this.trail.length=alive;
-    if(alive)this.frame=requestAnimationFrame(this.animate.bind(this));else this.lastFrame=0;
+    const dt=this.lastFrame?Math.min(40,timestamp-this.lastFrame):16.7;this.lastFrame=timestamp;this.fadeElapsed+=dt;
+    const ctx=this.context;
+    ctx.save();ctx.globalCompositeOperation='destination-out';
+    ctx.fillStyle='rgba(0,0,0,'+(1-Math.pow(.965,dt/16.7))+')';
+    ctx.fillRect(0,0,this.width,this.height);ctx.restore();
+    if(this.isOpen&&this.fadeElapsed<1250)this.frame=requestAnimationFrame(this.fadeTrail.bind(this));else{ctx.clearRect(0,0,this.width,this.height);this.lastFrame=0;this.fadeElapsed=0;}
   }
   onPointerLeave(){this.lastPoint=null;}
   onTransitionEnd(event){
@@ -106,7 +97,7 @@ export class InformationPanel {
   }
   onKeyDown(event){if(event.key==='Escape'&&this.isOpen){event.preventDefault();this.close();}}
   dispose(){
-    if(this.frame)cancelAnimationFrame(this.frame);this.frame=0;this.trail.length=0;
+    if(this.frame)cancelAnimationFrame(this.frame);this.frame=0;this.lastPoint=null;
     this.resizeObserver?.disconnect();
     this.element?.removeEventListener('transitionend',this.onTransitionEnd);
     this.element?.removeEventListener('pointermove',this.onPointerMove);
