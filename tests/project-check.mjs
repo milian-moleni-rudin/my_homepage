@@ -81,8 +81,8 @@ assert.match(renderer, /float ambient=\.105/, 'night side should retain only sub
 assert.match(renderer, /sunRim=smoothstep/, 'atmosphere rim should be strongest on the sunlit edge');
 assert.doesNotMatch(renderer, /vec3\(\.42,\.76,\.84\)/, 'remove the previous cyan-green hard rim palette');
 assert.match(renderer, /float light=\.32\+\.68\*max\(dot\(n,normalize\(uLocalLight\)\)/, 'cloud shell should retain visible ambient fill while responding to the sun');
-assert.match(renderer, /density=smoothstep\(\.43,\.69,broad\*\.78\+detail\*\.22\)/, 'cloud coverage should remain visible at normal viewing angles');
-assert.match(renderer, /alpha=density\*\.24/, 'cloud fragments should use consistent opacity across the visible sphere');
+assert.match(renderer, /density=smoothstep\(\.415,\.675,broad\*\.76\+detail\*\.24\)/, 'cloud coverage should be subtly more visible without changing the overall surface');
+assert.match(renderer, /alpha=density\*\.265/, 'cloud fragments should receive only a subtle opacity increase');
 assert.doesNotMatch(renderer, /float limb=pow\(1\.0-facing/, 'cloud opacity must not accumulate at the planetary limb');
 assert.match(renderer, /gl\.disable\(gl\.CULL_FACE\)/, 'both ring faces must render regardless of winding');
 assert.match(renderer, /float ringLight=\.36\+\.64\*/, 'ring should retain a little more light at grazing sun angles');
@@ -98,7 +98,7 @@ assert.match(renderer, /vec3 localLight=normalize\(uLocalLight\)/, 'local lighti
 assert.match(renderer, /smoothstep\(\.002,\.035,ringT\)/, 'ring shadow should have a stable soft geometric edge');
 assert.match(renderer, /smoothstep\(-\.012,\.018,discriminant\)/, 'planet occlusion on transparent rings should have a subtle penumbra');
 
-assert.ok(renderer.includes('float alpha=density*.24;'), 'cloud opacity should remain consistent across the visible sphere');
+assert.ok(renderer.includes('float alpha=density*.265;'), 'cloud opacity should receive a subtle increase');
 assert.ok(!renderer.includes('float limb=pow(1.0-facing,.65)'), 'cloud opacity must not accumulate at the planetary limb');
 
 assert.match(html, /id="information-panel"/, 'information panel should be present in the main scene');
@@ -127,15 +127,15 @@ assert.match(panel, /transitionend/, 'panel close should follow the actual opaci
 assert.match(panel, /event\.pseudoElement==='::before'/, 'panel close should wait for the glass pseudo-element fade to finish');
 assert.match(panel, /finishClose\(\)/, 'panel should restore focus and hide only after closing completes');
 assert.match(panel, /addEventListener\('pointermove',this\.onPointerMove/, 'the entire information panel should react to pointer movement, including text');
-assert.match(panel, /spawnParticle\(/, 'pointer movement should paint a procedural particle trail');
-assert.match(panel, /this\.particles\.length>=260/, 'particle count should be bounded');
+assert.match(panel, /this\.trail\.push\(/, 'pointer movement should paint a smooth light trail');
+assert.match(panel, /this\.trail\.length>520/, 'trail segment count should be bounded');
 assert.match(panel, /requestAnimationFrame\(this\.animate\.bind\(this\)\)/, 'particle rendering should be animation-frame driven');
 assert.match(panel, /ResizeObserver/, 'particle canvas should track responsive panel size');
 assert.match(panel, /prefers-reduced-motion/, 'particle motion should respect reduced motion');
 assert.match(panel, /cancelAnimationFrame/, 'particle animation should stop on disposal');
-assert.match(styles, /\.info-panel__sparkles[\s\S]*?pointer-events:none/, 'sparkle canvas must not block text or controls');
+assert.match(styles, /\.info-panel__light-trail[\s\S]*?pointer-events:none/, 'light trail canvas must not block text or controls');
 assert.match(styles, /\.info-panel__content \{[\s\S]*?z-index:2/, 'text must remain above the sparkle layer');
-assert.doesNotMatch(panel, /info-panel__sheen|shine-x|shine-y/, 'replace the old cursor-following highlight with a painted particle trail');
+assert.doesNotMatch(panel, /spawnParticle|info-panel__sheen|shine-x|shine-y/, 'use a painted continuous light trail rather than particles or a cursor-following highlight');
 assert.doesNotMatch(panel, /closeTimer|setTimeout/, 'panel lifecycle must not depend on a guessed animation timeout');
 
 assert.match(styles, /transition:opacity 280ms ease 240ms/, 'content should appear after the glass layer begins to establish');
