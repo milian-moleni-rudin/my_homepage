@@ -6,7 +6,7 @@ export class InformationPanel {
     this.isOpen=false;this.onClose=this.close.bind(this);this.onKeyDown=this.onKeyDown.bind(this);
     this.onTransitionEnd=this.onTransitionEnd.bind(this);this.onPointerMove=this.onPointerMove.bind(this);
     this.onPointerLeave=this.onPointerLeave.bind(this);this.onResize=this.onResize.bind(this);
-    this.lastPoint=null;this.frame=0;this.lastFrame=0;
+    this.lastPoint=null;this.frame=0;this.lastFrame=0;this.fadeElapsed=0;
     this.reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.canvas=document.createElement('canvas');this.canvas.className='info-panel__light-trail';this.canvas.setAttribute('aria-hidden','true');
     this.context=this.canvas.getContext('2d',{alpha:true});
@@ -49,7 +49,7 @@ export class InformationPanel {
     }
   }
   onPointerMove(event){
-    if(!this.isOpen||event.pointerType==='touch'||!this.context)return;
+    if(!this.isOpen||event.pointerType==='touch'||this.reducedMotion||!this.context)return;
     const rect=this.element.getBoundingClientRect();
     const events=event.getCoalescedEvents?event.getCoalescedEvents():[event];
     const ctx=this.context;
@@ -74,17 +74,18 @@ export class InformationPanel {
     this.startFade();
   }
   startFade(){
+    this.fadeElapsed=0;
     if(!this.frame&&!this.reducedMotion)this.frame=requestAnimationFrame(this.fadeTrail.bind(this));
   }
   fadeTrail(timestamp){
     this.frame=0;
     if(!this.context||!this.canvas)return;
-    const dt=this.lastFrame?Math.min(40,timestamp-this.lastFrame):16.7;this.lastFrame=timestamp;
+    const dt=this.lastFrame?Math.min(40,timestamp-this.lastFrame):16.7;this.lastFrame=timestamp;this.fadeElapsed+=dt;
     const ctx=this.context;
     ctx.save();ctx.globalCompositeOperation='destination-out';
     ctx.fillStyle='rgba(0,0,0,'+(1-Math.pow(.965,dt/16.7))+')';
     ctx.fillRect(0,0,this.width,this.height);ctx.restore();
-    if(this.isOpen)this.frame=requestAnimationFrame(this.fadeTrail.bind(this));else this.lastFrame=0;
+    if(this.isOpen&&this.fadeElapsed<1250)this.frame=requestAnimationFrame(this.fadeTrail.bind(this));else{ctx.clearRect(0,0,this.width,this.height);this.lastFrame=0;this.fadeElapsed=0;}
   }
   onPointerLeave(){this.lastPoint=null;}
   onTransitionEnd(event){
