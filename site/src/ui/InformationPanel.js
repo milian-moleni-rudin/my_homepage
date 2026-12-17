@@ -111,8 +111,8 @@ export class InformationPanel {
       ctx.save();ctx.globalCompositeOperation='screen';ctx.fillStyle=glow;
       ctx.fillRect(this.pointer.x-radius,this.pointer.y-radius,radius*2,radius*2);ctx.restore();
     }
-    const fading=!moving&&(this.pointer||this.pressStrength>0);
-    if(moving||fading||this.pressStrength>.008)this.frame=requestAnimationFrame(this.renderBrush.bind(this));
+    this.trailEnergy*=Math.exp(-dt/430);
+    if(moving||this.trailEnergy>.012||this.pressStrength>.008)this.frame=requestAnimationFrame(this.renderBrush.bind(this));
     else{
       ctx.clearRect(0,0,this.width,this.height);
       this.pointer=null;this.target=null;this.lastFrame=0;this.trailEnergy=0;
