@@ -111,11 +111,11 @@ assert.match(renderer, /isPlanetHit\(clientX,clientY\)/, 'renderer should expose
 assert.match(styles, /opacity:1; visibility:hidden; pointer-events:none;/, 'panel wrapper should stay visually neutral while its glass and content layers animate independently');
 assert.match(styles, /prefers-reduced-motion: reduce/, 'panel animation should respect reduced motion');
 assert.match(styles, /background:transparent; border:0; box-shadow:none;/, 'information panel should remain an unframed transparent layer');
-assert.match(styles, /backdrop-filter:blur\(5px\) saturate\(1\.16\) brightness\(1\.045\)/, 'glass should use restrained blur and a neutral silver tint');
-assert.match(styles, /mask-image:radial-gradient\(ellipse 85% 82%/, 'glass should fade softly into the star field');
+assert.ok(styles.includes('backdrop-filter:blur(3px) saturate(1.22) brightness(.78)'), 'glass should be dark frosted glass with restrained blur');
+assert.ok(styles.includes('mask-image:radial-gradient(ellipse 86% 83%'), 'dark glass should fade softly into the star field');
 assert.match(styles, /transition:opacity 440ms cubic-bezier/, 'glass layer should establish before the content appears');
 assert.doesNotMatch(styles, /clip-path: circle/, 'avoid costly clip-path animation on the full-screen panel');
-assert.match(styles, /rgba\(177,190,207,\.205\)/, 'glass should have a neutral silver-grey center while preserving background depth');
+assert.ok(styles.includes('rgba(9,17,31,.76)'), 'glass should substantially dim the planet behind it');
 assert.match(styles, /left:clamp\(7%,31\.5vw,430px\)/, 'information typography should sit freely in the scene');
 assert.doesNotMatch(styles.slice(styles.indexOf('/* Dark liquid-glass information layer.'), styles.indexOf('.info-panel[hidden]')), /border:\s*1px solid|rgba\(3,10,25/, 'information layer must not look like a framed modal');
 assert.match(styles, /\.info-panel\s*\{[\s\S]*?box-shadow:\s*none;/, 'information layer must not cast a modal shadow');
@@ -128,7 +128,9 @@ assert.match(panel, /event\.pseudoElement==='::before'/, 'panel close should wai
 assert.match(panel, /finishClose\(\)/, 'panel should restore focus and hide only after closing completes');
 assert.match(panel, /addEventListener\('pointermove',this\.onPointerMove/, 'the entire information panel should react to pointer movement, including text');
 assert.match(panel, /addEventListener\('pointerdown',this\.onPointerDown/, 'pressing or tapping the glass should trigger a local reflection');
-assert.match(panel, /createRadialGradient/, 'pointer movement should create a broad diffuse glass reflection');
+assert.ok(panel.includes('this.drawBrush(ctx,previous,this.pointer,.62)'), 'pointer movement should paint a continuous moving brush, not a stationary light spot');
+assert.match(panel, /createRadialGradient/, 'brush and press response should have soft diffuse edges');
+assert.ok(panel.includes('this.trailEnergy*=Math.exp'), 'the brush should fade smoothly and stop its animation when empty');
 assert.match(panel, /ctx\.clearRect\(0,0,this\.width,this\.height\)/, 'each brush frame should redraw cleanly without accumulating stale pixels');
 assert.match(panel, /requestAnimationFrame\(this\.renderBrush\.bind\(this\)\)/, 'only active reflection and its short fade should use animation frames');
 assert.match(panel, /ResizeObserver/, 'reflection canvas should track responsive panel size');
@@ -136,7 +138,8 @@ assert.match(panel, /prefers-reduced-motion/, 'reflection motion should respect 
 assert.match(panel, /cancelAnimationFrame/, 'reflection animation should stop on disposal');
 assert.match(styles, /\.info-panel__light-trail[\s\S]*?pointer-events:none/, 'light trail canvas must not block text or controls');
 assert.match(styles, /\.info-panel__content \{[\s\S]*?z-index:3/, 'text must remain above the painted light trail');
-assert.doesNotMatch(panel, /spawnParticle|info-panel__sheen|shine-x|shine-y|shadowBlur|destination-out|fadeTrail/, 'avoid particles, accumulated paint and expensive shadow-based rendering');
+assert.doesNotMatch(panel, /spawnParticle|info-panel__sheen|shine-x|shine-y|shadowBlur|fadeTrail/, 'avoid particles, leftover effects and expensive shadow-based rendering');
+assert.match(panel, /globalCompositeOperation='destination-out'/, 'brush fade should erase the existing canvas uniformly');
 assert.doesNotMatch(panel, /closeTimer|setTimeout/, 'panel lifecycle must not depend on a guessed animation timeout');
 
 assert.match(styles, /transition:opacity 280ms ease 240ms/, 'content should appear after the glass layer begins to establish');

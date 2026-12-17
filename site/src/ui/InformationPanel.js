@@ -6,7 +6,7 @@ export class InformationPanel {
     this.isOpen=false;this.onClose=this.close.bind(this);this.onKeyDown=this.onKeyDown.bind(this);
     this.onTransitionEnd=this.onTransitionEnd.bind(this);this.onPointerMove=this.onPointerMove.bind(this);
     this.onPointerDown=this.onPointerDown.bind(this);this.onPointerLeave=this.onPointerLeave.bind(this);this.onResize=this.onResize.bind(this);
-    this.pointer=null;this.target=null;this.frame=0;this.lastFrame=0;this.opacity=0;this.pressTime=0;this.pressStrength=0;
+    this.pointer=null;this.target=null;this.frame=0;this.lastFrame=0;this.opacity=0;this.pressTime=0;this.pressStrength=0;this.trailEnergy=0;
     this.reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.canvas=document.createElement('canvas');this.canvas.className='info-panel__light-trail';this.canvas.setAttribute('aria-hidden','true');
     this.context=this.canvas.getContext('2d',{alpha:true,desynchronized:true});
@@ -50,11 +50,11 @@ export class InformationPanel {
     }
   }
   onPointerMove(event){
-    if(!this.isOpen||event.pointerType==='touch'||this.reducedMotion||!this.context)return;
+    if(!this.isOpen||this.reducedMotion||!this.context)return;
     const rect=this.element.getBoundingClientRect();
     this.target={x:event.clientX-rect.left,y:event.clientY-rect.top};
     if(!this.pointer)this.pointer={...this.target};
-    this.opacity=Math.max(this.opacity,.72);
+    this.opacity=1;
     this.wakeBrush();
   }
   onPointerDown(event){
@@ -62,46 +62,65 @@ export class InformationPanel {
     const rect=this.element.getBoundingClientRect();
     this.target={x:event.clientX-rect.left,y:event.clientY-rect.top};
     if(!this.pointer)this.pointer={...this.target};
-    this.opacity=Math.max(this.opacity,.82);
-    this.pressTime=0;this.pressStrength=1;
+    this.pressTime=0;this.pressStrength=1;this.opacity=Math.max(this.opacity,.9);
     this.wakeBrush();
   }
   wakeBrush(){
     if(!this.frame){this.lastFrame=0;this.frame=requestAnimationFrame(this.renderBrush.bind(this));}
   }
+  drawBrush(ctx,from,to,alpha){
+    const dx=to.x-from.x,dy=to.y-from.y;
+    const distance=Math.hypot(dx,dy);
+    if(distance<.25)return;
+    const steps=Math.max(1,Math.ceil(distance/13));
+    ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.globalCompositeOperation='screen';
+    for(let i=1;i<=steps;i++){
+      const t=i/steps,x=from.x+dx*t,y=from.y+dy*t;
+      const r=ctx.createRadialGradient(x,y,0,x,y,58);
+      r.addColorStop(0,'rgba(205,222,245,'+(alpha*.20)+')');
+      r.addColorStop(.38,'rgba(155,190,229,'+(alpha*.13)+')');
+      r.addColorStop(.78,'rgba(174,180,224,'+(alpha*.045)+')');
+      r.addColorStop(1,'rgba(174,190,230,0)');
+      ctx.fillStyle=r;ctx.beginPath();ctx.ellipse(x,y,58,33,Math.atan2(dy,dx),0,Math.PI*2);ctx.fill();
+    }
+    ctx.restore();
+  }
   renderBrush(timestamp){
     this.frame=0;
-    if(!this.context||!this.canvas||!this.isOpen)return;
+    if(!this.context||!this.canvas)return;
     const dt=this.lastFrame?Math.min(32,timestamp-this.lastFrame):16.7;this.lastFrame=timestamp;
+    const ctx=this.context;
+    // Fade the existing paint evenly; only the short-lived canvas image is retained.
+    ctx.save();ctx.globalCompositeOperation='destination-out';ctx.fillStyle='rgba(0,0,0,'+(1-Math.exp(-dt/430))+')';ctx.fillRect(0,0,this.width,this.height);ctx.restore();
+    let moving=false;
     if(this.target&&this.pointer){
-      const ease=1-Math.exp(-dt/48);
+      const previous={x:this.pointer.x,y:this.pointer.y};
+      const ease=1-Math.exp(-dt/42);
       this.pointer.x+=(this.target.x-this.pointer.x)*ease;
       this.pointer.y+=(this.target.y-this.pointer.y)*ease;
-      if(Math.hypot(this.target.x-this.pointer.x,this.target.y-this.pointer.y)>.35)this.opacity=Math.max(this.opacity,.72);
-      else this.opacity*=Math.exp(-dt/390);
-    }else this.opacity*=Math.exp(-dt/300);
-    if(this.pressStrength>0){this.pressTime+=dt;this.pressStrength=Math.max(0,1-this.pressTime/520);}
-    const ctx=this.context;ctx.clearRect(0,0,this.width,this.height);
-    if(this.opacity>.008&&this.pointer){
-      const pulse=this.pressStrength;
-      const radius=128+pulse*52;
-      ctx.save();ctx.globalCompositeOperation='screen';
-      ctx.translate(this.pointer.x,this.pointer.y);ctx.scale(1.38,.78);
-      const glow=ctx.createRadialGradient(0,0,0,0,0,radius);
-      glow.addColorStop(0,'rgba(194,216,239,'+(this.opacity*.105+pulse*.025)+')');
-      glow.addColorStop(.28,'rgba(151,190,232,'+(this.opacity*.075+pulse*.018)+')');
-      glow.addColorStop(.62,'rgba(173,174,225,'+(this.opacity*.035+pulse*.008)+')');
-      glow.addColorStop(1,'rgba(190,210,245,0)');
-      ctx.fillStyle=glow;ctx.fillRect(-radius,-radius,radius*2,radius*2);
-      ctx.restore();
+      moving=Math.hypot(this.target.x-this.pointer.x,this.target.y-this.pointer.y)>.45;
+      if(moving){this.drawBrush(ctx,previous,this.pointer,.62);this.trailEnergy=1;}
     }
-    const moving=this.target&&this.pointer&&Math.hypot(this.target.x-this.pointer.x,this.target.y-this.pointer.y)>.35;
-    if(moving||this.opacity>.008||this.pressStrength>.008)this.frame=requestAnimationFrame(this.renderBrush.bind(this));
-    else{ctx.clearRect(0,0,this.width,this.height);this.pointer=null;this.target=null;this.lastFrame=0;}
+    if(this.pressStrength>0){
+      this.pressTime+=dt;this.pressStrength=Math.max(0,1-this.pressTime/460);
+      const radius=34+this.pressTime*.075;
+      const glow=ctx.createRadialGradient(this.pointer.x,this.pointer.y,0,this.pointer.x,this.pointer.y,radius);
+      glow.addColorStop(0,'rgba(210,225,245,'+(this.pressStrength*.11)+')');
+      glow.addColorStop(.55,'rgba(160,190,228,'+(this.pressStrength*.055)+')');
+      glow.addColorStop(1,'rgba(160,190,228,0)');
+      ctx.save();ctx.globalCompositeOperation='screen';ctx.fillStyle=glow;
+      ctx.fillRect(this.pointer.x-radius,this.pointer.y-radius,radius*2,radius*2);ctx.restore();
+    }
+    this.trailEnergy*=Math.exp(-dt/430);
+    if(moving||this.trailEnergy>.012||this.pressStrength>.008)this.frame=requestAnimationFrame(this.renderBrush.bind(this));
+    else{
+      ctx.clearRect(0,0,this.width,this.height);
+      this.pointer=null;this.target=null;this.lastFrame=0;this.trailEnergy=0;
+    }
   }
   onPointerLeave(){
     this.target=null;
-    if(!this.frame&&this.opacity>.008&&!this.reducedMotion)this.wakeBrush();
+    if(!this.frame&&this.pointer&&!this.reducedMotion)this.wakeBrush();
   }
   onTransitionEnd(event){
     if(event.target===this.element&&event.pseudoElement==='::before'&&event.propertyName==='opacity'&&!this.isOpen)this.finishClose();
