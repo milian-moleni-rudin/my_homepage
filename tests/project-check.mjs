@@ -113,7 +113,7 @@ assert.match(styles, /prefers-reduced-motion: reduce/, 'panel animation should r
 assert.match(styles, /background:transparent; border:0; box-shadow:none;/, 'information panel should remain an unframed transparent layer');
 assert.match(styles, /backdrop-filter:blur\(5px\) saturate\(1\.16\) brightness\(1\.045\)/, 'glass should use restrained blur and a neutral silver tint');
 assert.match(styles, /mask-image:radial-gradient\(ellipse 85% 82%/, 'glass should fade softly into the star field');
-assert.match(styles, /transition:opacity 420ms cubic-bezier/, 'glass layer should establish before the content appears');
+assert.match(styles, /transition:opacity 440ms cubic-bezier/, 'glass layer should establish before the content appears');
 assert.doesNotMatch(styles, /clip-path: circle/, 'avoid costly clip-path animation on the full-screen panel');
 assert.match(styles, /rgba\(177,190,207,\.205\)/, 'glass should have a neutral silver-grey center while preserving background depth');
 assert.match(styles, /left:clamp\(7%,31\.5vw,430px\)/, 'information typography should sit freely in the scene');
