@@ -112,7 +112,7 @@ assert.match(styles, /opacity:1; visibility:hidden; pointer-events:none;/, 'pane
 assert.match(styles, /prefers-reduced-motion: reduce/, 'panel animation should respect reduced motion');
 assert.match(styles, /background:transparent; border:0; box-shadow:none;/, 'information panel should remain an unframed transparent layer');
 assert.match(styles, /backdrop-filter:blur\(7px\) saturate\(1\.38\) brightness\(1\.08\)/, 'glass should remain transparent while adding depth and saturation');
-assert.match(styles, /mask-image:radial-gradient\(ellipse 71% 69%/, 'dark glass should fade radially into the star field');
+assert.match(styles, /mask-image:radial-gradient\(ellipse 83% 81%/, 'transparent glass should fade softly into the star field');
 assert.match(styles, /transition:opacity 420ms cubic-bezier/, 'glass layer should establish before the content appears');
 assert.doesNotMatch(styles, /clip-path: circle/, 'avoid costly clip-path animation on the full-screen panel');
 assert.match(styles, /rgba\(12,24,49,\.19\)/, 'glass should preserve the stars and planet behind a light tint');
