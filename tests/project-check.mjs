@@ -141,6 +141,6 @@ assert.doesNotMatch(panel, /closeTimer|setTimeout/, 'panel lifecycle must not de
 
 assert.match(styles, /transition:opacity 280ms ease 240ms/, 'content should appear after the glass layer begins to establish');
 assert.match(styles, /transition:opacity 160ms ease,transform 200ms/, 'content should disappear promptly before the glass layer fades');
-assert.match(styles, /transition:opacity 420ms cubic-bezier\(\.2,\.7,\.2,1\) 60ms/, 'glass should establish gently before content appears');
+assert.match(styles, /transition:opacity 440ms cubic-bezier\(\.2,\.7,\.2,1\) 60ms/, 'glass should establish gently before content appears');
 assert.match(styles, /visibility 0s linear 470ms/, 'panel should remain mounted until the glass close transition completes');
 assert.match(styles, /transform:translate3d/, 'panel content should use transform-based motion');
