@@ -135,7 +135,7 @@ assert.match(panel, /prefers-reduced-motion/, 'particle motion should respect re
 assert.match(panel, /cancelAnimationFrame/, 'particle animation should stop on disposal');
 assert.match(styles, /\.info-panel__light-trail[\s\S]*?pointer-events:none/, 'light trail canvas must not block text or controls');
 assert.match(styles, /\.info-panel__content \{[\s\S]*?z-index:2/, 'text must remain above the sparkle layer');
-assert.doesNotMatch(panel, /spawnParticle|info-panel__sheen|shine-x|shine-y/, 'use a painted continuous light trail rather than particles or a cursor-following highlight');
+assert.doesNotMatch(panel, /spawnParticle|info-panel__sheen|shine-x|shine-y|shadowBlur=this\\.reducedMotion\\?4:18/, 'avoid particles, sharp cursor highlights and heavy blur rendering');
 assert.doesNotMatch(panel, /closeTimer|setTimeout/, 'panel lifecycle must not depend on a guessed animation timeout');
 
 assert.match(styles, /transition:opacity 280ms ease 240ms/, 'content should appear after the glass layer begins to establish');
