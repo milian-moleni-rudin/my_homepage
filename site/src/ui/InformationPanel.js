@@ -6,7 +6,7 @@ export class InformationPanel {
     this.isOpen=false;this.onClose=this.close.bind(this);this.onKeyDown=this.onKeyDown.bind(this);
     this.onTransitionEnd=this.onTransitionEnd.bind(this);this.onPointerMove=this.onPointerMove.bind(this);
     this.onPointerDown=this.onPointerDown.bind(this);this.onPointerLeave=this.onPointerLeave.bind(this);this.onResize=this.onResize.bind(this);
-    this.pointer=null;this.target=null;this.frame=0;this.lastFrame=0;this.opacity=0;this.pressTime=0;this.pressStrength=0;
+    this.pointer=null;this.target=null;this.frame=0;this.lastFrame=0;this.opacity=0;this.pressTime=0;this.pressStrength=0;this.trailEnergy=0;
     this.reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.canvas=document.createElement('canvas');this.canvas.className='info-panel__light-trail';this.canvas.setAttribute('aria-hidden','true');
     this.context=this.canvas.getContext('2d',{alpha:true,desynchronized:true});
@@ -99,7 +99,7 @@ export class InformationPanel {
       this.pointer.x+=(this.target.x-this.pointer.x)*ease;
       this.pointer.y+=(this.target.y-this.pointer.y)*ease;
       moving=Math.hypot(this.target.x-this.pointer.x,this.target.y-this.pointer.y)>.45;
-      if(moving)this.drawBrush(ctx,previous,this.pointer,.62);
+      if(moving){this.drawBrush(ctx,previous,this.pointer,.62);this.trailEnergy=1;}
     }
     if(this.pressStrength>0){
       this.pressTime+=dt;this.pressStrength=Math.max(0,1-this.pressTime/460);
@@ -115,7 +115,7 @@ export class InformationPanel {
     if(moving||fading||this.pressStrength>.008)this.frame=requestAnimationFrame(this.renderBrush.bind(this));
     else{
       ctx.clearRect(0,0,this.width,this.height);
-      this.pointer=null;this.target=null;this.lastFrame=0;
+      this.pointer=null;this.target=null;this.lastFrame=0;this.trailEnergy=0;
     }
   }
   onPointerLeave(){
