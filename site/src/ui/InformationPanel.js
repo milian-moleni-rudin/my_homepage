@@ -6,8 +6,9 @@ export class InformationPanel {
     this.isOpen=false;this.onClose=this.close.bind(this);this.onKeyDown=this.onKeyDown.bind(this);
     this.onTransitionEnd=this.onTransitionEnd.bind(this);this.onPointerMove=this.onPointerMove.bind(this);
     this.onPointerLeave=this.onPointerLeave.bind(this);this.onResize=this.onResize.bind(this);
-    this.particles=[];this.lastPoint=null;this.frame=0;this.lastFrame=0;this.reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    this.canvas=document.createElement('canvas');this.canvas.className='info-panel__sparkles';this.canvas.setAttribute('aria-hidden','true');
+    this.trail=[];this.lastPoint=null;this.frame=0;this.lastFrame=0;
+    this.reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.canvas=document.createElement('canvas');this.canvas.className='info-panel__light-trail';this.canvas.setAttribute('aria-hidden','true');
     this.context=this.canvas.getContext('2d',{alpha:true});
     this.element?.append(this.canvas);
     this.resizeObserver=typeof ResizeObserver!=='undefined'?new ResizeObserver(this.onResize):null;
@@ -48,17 +49,16 @@ export class InformationPanel {
     if(!this.isOpen||event.pointerType==='touch'||!this.context)return;
     const rect=this.element.getBoundingClientRect();const point={x:event.clientX-rect.left,y:event.clientY-rect.top};
     if(this.lastPoint){
-      const dx=point.x-this.lastPoint.x,dy=point.y-this.lastPoint.y;const distance=Math.hypot(dx,dy);
-      const spacing=this.reducedMotion?9:5.5;const count=Math.min(24,Math.floor(distance/spacing));
-      for(let i=1;i<=count;i++)this.spawnParticle(this.lastPoint.x+dx*i/(count+1),this.lastPoint.y+dy*i/(count+1),dx,dy);
-    }else this.spawnParticle(point.x,point.y,0,0);
-    this.lastPoint=point;this.startAnimation();
-  }
-  spawnParticle(x,y,dx,dy){
-    if(this.particles.length>=260)this.particles.splice(0,this.particles.length-220);
-    const angle=Math.random()*Math.PI*2;const speed=this.reducedMotion?0:.025+Math.random()*.11;
-    const life=this.reducedMotion?260:560+Math.random()*480;
-    this.particles.push({x,y,vx:Math.cos(angle)*speed+(dx*.0015),vy:Math.sin(angle)*speed+(dy*.0015),size:.55+Math.random()*1.45,phase:Math.random()*Math.PI*2,life,age:0,twinkle:.65+Math.random()*.35,hue:Math.random()});
+      const dx=point.x-this.lastPoint.x,dy=point.y-this.lastPoint.y;
+      const distance=Math.hypot(dx,dy);const steps=Math.min(36,Math.ceil(distance/3));
+      for(let i=1;i<=steps;i++){
+        const t=i/steps;const x=this.lastPoint.x+dx*t,y=this.lastPoint.y+dy*t;
+        this.trail.push({x1:this.lastPoint.x+dx*(i-1)/steps,y1:this.lastPoint.y+dy*(i-1)/steps,x2:x,y2:y,age:0,life:this.reducedMotion?260:760,tone:(i%7)/7});
+      }
+    }else this.trail.push({x1:point.x,y1:point.y,x2:point.x+.01,y2:point.y+.01,age:0,life:this.reducedMotion?260:760,tone:.35});
+    this.lastPoint=point;
+    if(this.trail.length>520)this.trail.splice(0,this.trail.length-420);
+    this.startAnimation();
   }
   startAnimation(){
     if(!this.frame)this.frame=requestAnimationFrame(this.animate.bind(this));
@@ -69,20 +69,31 @@ export class InformationPanel {
     const dt=this.lastFrame?Math.min(32,timestamp-this.lastFrame):16.7;this.lastFrame=timestamp;
     const ctx=this.context;ctx.clearRect(0,0,this.width,this.height);
     let alive=0;
-    for(let i=0;i<this.particles.length;i++){
-      const p=this.particles[i];p.age+=dt;if(p.age>=p.life)continue;
-      const progress=p.age/p.life;const fade=Math.min(1,progress*7,(1-progress)*2.8);
-      p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.997;p.vy*=.997;
-      const shimmer=.56+.44*Math.sin(timestamp*.012+p.phase);const alpha=fade*shimmer*p.twinkle;
-      const color=p.hue<.68?'225,240,255':p.hue<.88?'190,205,255':'255,211,235';
-      ctx.globalAlpha=alpha*.22;ctx.fillStyle='rgba('+color+',1)';
-      ctx.beginPath();ctx.arc(p.x,p.y,p.size*4.2,0,Math.PI*2);ctx.fill();
-      ctx.globalAlpha=alpha*.88;ctx.fillStyle='rgba('+color+',1)';
-      ctx.beginPath();ctx.arc(p.x,p.y,p.size*.72,0,Math.PI*2);ctx.fill();
-      if(shimmer>.91){ctx.globalAlpha=alpha*.46;ctx.fillRect(p.x-p.size*2.2,p.y-.32,p.size*4.4,.64);ctx.fillRect(p.x-.32,p.y-p.size*2.2,.64,p.size*4.4);}
-      this.particles[alive++]=p;
+    for(let i=0;i<this.trail.length;i++){
+      const segment=this.trail[i];segment.age+=dt;
+      if(segment.age>=segment.life)continue;
+      this.trail[alive++]=segment;
+      const fade=Math.pow(1-segment.age/segment.life,1.45);
+      const alpha=fade*(this.reducedMotion ? .20 : .46);
+      const width=this.reducedMotion?6:20;
+      ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+      ctx.shadowColor='rgba(166,194,255,'+(alpha*.72)+')';
+      ctx.shadowBlur=this.reducedMotion?4:18;
+      ctx.strokeStyle='rgba(177,202,255,'+(alpha*.42)+')';
+      ctx.lineWidth=width;
+      ctx.beginPath();ctx.moveTo(segment.x1,segment.y1);ctx.lineTo(segment.x2,segment.y2);ctx.stroke();
+      ctx.shadowBlur=this.reducedMotion?1:7;
+      ctx.strokeStyle=segment.tone<.5
+        ?'rgba(220,235,255,'+(alpha*.48)+')'
+        :'rgba(207,196,255,'+(alpha*.34)+')';
+      ctx.lineWidth=width*.48;
+      ctx.beginPath();ctx.moveTo(segment.x1,segment.y1);ctx.lineTo(segment.x2,segment.y2);ctx.stroke();
+      ctx.shadowBlur=0;ctx.strokeStyle='rgba(247,250,255,'+(alpha*.28)+')';
+      ctx.lineWidth=this.reducedMotion?1:2.2;
+      ctx.beginPath();ctx.moveTo(segment.x1,segment.y1);ctx.lineTo(segment.x2,segment.y2);ctx.stroke();
+      ctx.restore();
     }
-    this.particles.length=alive;ctx.globalAlpha=1;
+    this.trail.length=alive;
     if(alive)this.frame=requestAnimationFrame(this.animate.bind(this));else this.lastFrame=0;
   }
   onPointerLeave(){this.lastPoint=null;}
@@ -95,7 +106,7 @@ export class InformationPanel {
   }
   onKeyDown(event){if(event.key==='Escape'&&this.isOpen){event.preventDefault();this.close();}}
   dispose(){
-    if(this.frame)cancelAnimationFrame(this.frame);this.frame=0;this.particles.length=0;
+    if(this.frame)cancelAnimationFrame(this.frame);this.frame=0;this.trail.length=0;
     this.resizeObserver?.disconnect();
     this.element?.removeEventListener('transitionend',this.onTransitionEnd);
     this.element?.removeEventListener('pointermove',this.onPointerMove);
