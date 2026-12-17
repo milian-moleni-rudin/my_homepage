@@ -5,17 +5,18 @@ export class InformationPanel {
     this.closeButton=this.element?.querySelector('.info-panel__close');
     this.isOpen=false;this.onClose=this.close.bind(this);this.onKeyDown=this.onKeyDown.bind(this);
     this.onTransitionEnd=this.onTransitionEnd.bind(this);this.onPointerMove=this.onPointerMove.bind(this);
-    this.onPointerLeave=this.onPointerLeave.bind(this);this.onResize=this.onResize.bind(this);
-    this.lastPoint=null;this.frame=0;this.lastFrame=0;this.fadeElapsed=0;
+    this.onPointerDown=this.onPointerDown.bind(this);this.onPointerLeave=this.onPointerLeave.bind(this);this.onResize=this.onResize.bind(this);
+    this.pointer=null;this.target=null;this.frame=0;this.lastFrame=0;this.opacity=0;this.pressTime=0;this.pressStrength=0;
     this.reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.canvas=document.createElement('canvas');this.canvas.className='info-panel__light-trail';this.canvas.setAttribute('aria-hidden','true');
-    this.context=this.canvas.getContext('2d',{alpha:true});
+    this.context=this.canvas.getContext('2d',{alpha:true,desynchronized:true});
     this.element?.append(this.canvas);
     this.resizeObserver=typeof ResizeObserver!=='undefined'?new ResizeObserver(this.onResize):null;
     if(this.element)this.resizeObserver?.observe(this.element);
     this.onResize();
     this.element?.addEventListener('transitionend',this.onTransitionEnd);
     this.element?.addEventListener('pointermove',this.onPointerMove,{passive:true});
+    this.element?.addEventListener('pointerdown',this.onPointerDown,{passive:true});
     this.element?.addEventListener('pointerleave',this.onPointerLeave);
     this.element?.addEventListener('pointercancel',this.onPointerLeave);
     this.closeButton?.addEventListener('click',this.onClose);
@@ -40,7 +41,7 @@ export class InformationPanel {
   }
   onResize(){
     if(!this.canvas||!this.element)return;
-    const rect=this.element.getBoundingClientRect();const dpr=Math.min(window.devicePixelRatio||1,1.35);
+    const rect=this.element.getBoundingClientRect();const dpr=Math.min(window.devicePixelRatio||1,1.25);
     this.width=rect.width;this.height=rect.height;
     const pixelWidth=Math.max(1,Math.round(rect.width*dpr)),pixelHeight=Math.max(1,Math.round(rect.height*dpr));
     if(this.canvas.width!==pixelWidth||this.canvas.height!==pixelHeight){
@@ -51,43 +52,57 @@ export class InformationPanel {
   onPointerMove(event){
     if(!this.isOpen||event.pointerType==='touch'||this.reducedMotion||!this.context)return;
     const rect=this.element.getBoundingClientRect();
-    const events=event.getCoalescedEvents?event.getCoalescedEvents():[event];
-    const ctx=this.context;
-    ctx.save();ctx.globalCompositeOperation='screen';ctx.lineCap='round';ctx.lineJoin='round';
-    ctx.shadowColor='rgba(160,190,255,.12)';ctx.shadowBlur=this.reducedMotion?2:10;
-    ctx.strokeStyle='rgba(176,204,255,.075)';ctx.lineWidth=this.reducedMotion?12:42;
-    for(let i=0;i<events.length;i++){
-      const point={x:events[i].clientX-rect.left,y:events[i].clientY-rect.top};
-      if(this.lastPoint){
-        const midX=(this.lastPoint.x+point.x)*.5,midY=(this.lastPoint.y+point.y)*.5;
-        ctx.beginPath();ctx.moveTo(this.lastPoint.x,this.lastPoint.y);
-        ctx.quadraticCurveTo(this.lastPoint.x,this.lastPoint.y,midX,midY);ctx.stroke();
-        ctx.beginPath();ctx.moveTo(midX,midY);ctx.lineTo(point.x,point.y);ctx.stroke();
-      }
-      this.lastPoint=point;
-    }
-    ctx.shadowBlur=0;ctx.strokeStyle='rgba(210,225,255,.055)';ctx.lineWidth=this.reducedMotion?5:21;
-    if(events.length&&this.lastPoint){
-      ctx.beginPath();ctx.moveTo(this.lastPoint.x,this.lastPoint.y);ctx.lineTo(this.lastPoint.x+.01,this.lastPoint.y+.01);ctx.stroke();
-    }
-    ctx.restore();
-    this.startFade();
+    this.target={x:event.clientX-rect.left,y:event.clientY-rect.top};
+    if(!this.pointer)this.pointer={...this.target};
+    this.opacity=Math.max(this.opacity,.72);
+    this.wakeBrush();
   }
-  startFade(){
-    this.fadeElapsed=0;
-    if(!this.frame&&!this.reducedMotion)this.frame=requestAnimationFrame(this.fadeTrail.bind(this));
+  onPointerDown(event){
+    if(!this.isOpen||this.reducedMotion||!this.context)return;
+    const rect=this.element.getBoundingClientRect();
+    this.target={x:event.clientX-rect.left,y:event.clientY-rect.top};
+    if(!this.pointer)this.pointer={...this.target};
+    this.opacity=Math.max(this.opacity,.82);
+    this.pressTime=0;this.pressStrength=1;
+    this.wakeBrush();
   }
-  fadeTrail(timestamp){
+  wakeBrush(){
+    if(!this.frame){this.lastFrame=0;this.frame=requestAnimationFrame(this.renderBrush.bind(this));}
+  }
+  renderBrush(timestamp){
     this.frame=0;
-    if(!this.context||!this.canvas)return;
-    const dt=this.lastFrame?Math.min(40,timestamp-this.lastFrame):16.7;this.lastFrame=timestamp;this.fadeElapsed+=dt;
-    const ctx=this.context;
-    ctx.save();ctx.globalCompositeOperation='destination-out';
-    ctx.fillStyle='rgba(0,0,0,'+(1-Math.pow(.965,dt/16.7))+')';
-    ctx.fillRect(0,0,this.width,this.height);ctx.restore();
-    if(this.isOpen&&this.fadeElapsed<1250)this.frame=requestAnimationFrame(this.fadeTrail.bind(this));else{ctx.clearRect(0,0,this.width,this.height);this.lastFrame=0;this.fadeElapsed=0;}
+    if(!this.context||!this.canvas||!this.isOpen)return;
+    const dt=this.lastFrame?Math.min(32,timestamp-this.lastFrame):16.7;this.lastFrame=timestamp;
+    if(this.target&&this.pointer){
+      const ease=1-Math.exp(-dt/48);
+      this.pointer.x+=(this.target.x-this.pointer.x)*ease;
+      this.pointer.y+=(this.target.y-this.pointer.y)*ease;
+      if(Math.hypot(this.target.x-this.pointer.x,this.target.y-this.pointer.y)>.35)this.opacity=Math.max(this.opacity,.72);
+      else this.opacity*=Math.exp(-dt/390);
+    }else this.opacity*=Math.exp(-dt/300);
+    if(this.pressStrength>0){this.pressTime+=dt;this.pressStrength=Math.max(0,1-this.pressTime/520);}
+    const ctx=this.context;ctx.clearRect(0,0,this.width,this.height);
+    if(this.opacity>.008&&this.pointer){
+      const pulse=this.pressStrength;
+      const radius=128+pulse*52;
+      ctx.save();ctx.globalCompositeOperation='screen';
+      ctx.translate(this.pointer.x,this.pointer.y);ctx.scale(1.38,.78);
+      const glow=ctx.createRadialGradient(0,0,0,0,0,radius);
+      glow.addColorStop(0,'rgba(194,216,239,'+(this.opacity*.105+pulse*.025)+')');
+      glow.addColorStop(.28,'rgba(151,190,232,'+(this.opacity*.075+pulse*.018)+')');
+      glow.addColorStop(.62,'rgba(173,174,225,'+(this.opacity*.035+pulse*.008)+')');
+      glow.addColorStop(1,'rgba(190,210,245,0)');
+      ctx.fillStyle=glow;ctx.fillRect(-radius,-radius,radius*2,radius*2);
+      ctx.restore();
+    }
+    const moving=this.target&&this.pointer&&Math.hypot(this.target.x-this.pointer.x,this.target.y-this.pointer.y)>.35;
+    if(moving||this.opacity>.008||this.pressStrength>.008)this.frame=requestAnimationFrame(this.renderBrush.bind(this));
+    else{ctx.clearRect(0,0,this.width,this.height);this.pointer=null;this.target=null;this.lastFrame=0;}
   }
-  onPointerLeave(){this.lastPoint=null;}
+  onPointerLeave(){
+    this.target=null;
+    if(!this.frame&&this.opacity>.008&&!this.reducedMotion)this.wakeBrush();
+  }
   onTransitionEnd(event){
     if(event.target===this.element&&event.pseudoElement==='::before'&&event.propertyName==='opacity'&&!this.isOpen)this.finishClose();
   }
@@ -97,13 +112,15 @@ export class InformationPanel {
   }
   onKeyDown(event){if(event.key==='Escape'&&this.isOpen){event.preventDefault();this.close();}}
   dispose(){
-    if(this.frame)cancelAnimationFrame(this.frame);this.frame=0;this.lastPoint=null;
+    if(this.frame)cancelAnimationFrame(this.frame);this.frame=0;this.pointer=null;this.target=null;
     this.resizeObserver?.disconnect();
     this.element?.removeEventListener('transitionend',this.onTransitionEnd);
     this.element?.removeEventListener('pointermove',this.onPointerMove);
+    this.element?.removeEventListener('pointerdown',this.onPointerDown);
     this.element?.removeEventListener('pointerleave',this.onPointerLeave);
     this.element?.removeEventListener('pointercancel',this.onPointerLeave);
     this.closeButton?.removeEventListener('click',this.onClose);
     document.removeEventListener('keydown',this.onKeyDown);
+    this.context?.clearRect(0,0,this.width||0,this.height||0);
   }
 }
