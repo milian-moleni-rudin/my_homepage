@@ -144,7 +144,7 @@ assert.match(html, /class="experience"/, 'the page should provide a scrollable e
 assert.match(html, /id="intro-title"[^>]*>[\s\S]*?<span>MILIAN<\/span>[\s\S]*?<span>MOLÉNI<\/span>[\s\S]*?<span>RUDIN<\/span>/, 'the opening title should use three stacked name rows with the correct accent');
 assert.match(html, /id="warp-field"/, 'the cinematic warp should share the existing universe rather than create another canvas');
 assert.ok(styles.includes('font-family:"Barlow Condensed","Arial Narrow",Impact,sans-serif'), 'the title should use a licensed display family');
-assert.ok(html.includes('Bowlby+One+SC&display=swap'), 'the display font should be preloaded');
+assert.ok(html.includes('Barlow+Condensed:wght@800;900&display=swap'), 'the display font should be preloaded');
 assert.ok(styles.includes('gap:clamp(.13em,1.8vh,.23em)'), 'the title rows should have deliberate vertical separation');
 assert.ok(styles.includes('.intro-title span:nth-child(2) { color:#f4f3ef'), 'the middle title row should be white');
 assert.ok(styles.includes('color:#a9c5ff'), 'the outer title rows should be ice blue');
@@ -179,5 +179,5 @@ assert.ok(panel.includes('this.onOpen=null') && panel.includes('this.onClosed?.(
 assert.ok(renderer.includes('this.localLight=new Float32Array(3)') && renderer.includes('this.viewLight=new Float32Array(3)'), 'lighting vectors should be reused instead of allocated per frame');
 assert.ok(main.includes('informationPanel.onOpen=()=>engine.stop()'), 'WebGL animation should pause while the information panel is open');
 assert.ok(main.includes('titleTravel=engine.input.reducedMotion?(progress>0?1:0):smoothstep(0,.40,progress)'), 'the title transition should respect reduced motion');
-assert.ok(main.includes('titleOffset=-titleTravel*112') && main.includes('calc(-50% + ${titleOffset}vh)'), 'the title should start centered and then travel above the viewport');
+assert.ok(main.includes('titleOffset=-titleTravel*window.innerHeight*1.22') && main.includes('calc(-50% + var(--title-y,0px))'), 'the title should start centered and then travel above the viewport');
 assert.ok(scene.includes('(introProgress-.50)/.36'), 'the planet should be revealed continuously after the title leaves');
