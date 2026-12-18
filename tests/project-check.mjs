@@ -147,7 +147,7 @@ assert.match(html, /id="gravity-warp"/, 'the title should use an organic displac
 assert.equal((html.match(/id="universe-canvas"/g)||[]).length,1,'the experience must keep one shared WebGL canvas');
 assert.match(styles, /\.experience \{[^}]*height:220svh/, 'the scene should scroll through one sticky viewport');
 assert.match(styles, /\.universe \{[\s\S]*?position: sticky; top:0/, 'the same universe should remain fixed while the visitor scrolls');
-assert.match(main, /filter:\`url\(#gravity-warp\) blur\(/, 'the title should distort organically while it is pulled away');
+assert.match(main, /title\.style\.filter=.*gravity-warp/, 'the title should distort organically while it is pulled away');
 assert.match(main, /window\.scrollY\//, 'scroll position should continuously drive the intro');
 assert.match(main, /titleY=-viewportHeight/, 'the title should be pulled upward as the visitor scrolls');
 assert.match(main, /setIntroProgress\(visualProgress\)/, 'scroll progress should reach the renderer');
