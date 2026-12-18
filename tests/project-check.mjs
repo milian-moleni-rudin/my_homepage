@@ -169,7 +169,7 @@ assert.match(styles, /-webkit-text-stroke:clamp\(\.4px,\.05vw,\.8px\)/, 'the hea
 assert.match(styles, /transform:scaleX\(\.70\)/, 'the title glyphs should be strongly condensed to match the supplied specimen');
 assert.match(styles, /color:#2868ed/, 'the middle title row should use a saturated royal blue rather than violet');
 assert.match(styles, /rgba\(34,83,205,\.24\)/, 'the nebula should use blue-only atmospheric gradients');
-assert.match(styles, /\.intro-title span \{ display:block; width:auto; transform:none; \}/, 'the display font should retain its native width rather than being horizontally stretched');
+assert.match(styles, /\.intro-title span \{ display:block; width:auto; transform:scaleX\(\.70\); transform-origin:center; \}/, 'the title should use the controlled condensed display width');
 assert.match(styles, /\.intro-nebula[\s\S]*?mix-blend-mode:screen/, 'the nebula should be a subtle screen-blended layer behind the title');
 assert.match(main, /nebulaOpacity=engine\.input\.reducedMotion/, 'the nebula fade must respect reduced-motion preferences');
 assert.match(html, /class="intro-nebula" id="intro-nebula"/, 'a dedicated CSS-only nebula should sit behind the title');
