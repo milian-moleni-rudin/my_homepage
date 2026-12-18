@@ -39,7 +39,7 @@ function updateScrollExperience(){
     title.style.letterSpacing=`${(-.055+morph*.095).toFixed(4)}em`;
   }
   if(scrollHint)scrollHint.style.opacity=String(1-smoothstep(.02,.22,progress));
-  const planetReady=progress>=.985;
+  const planetReady=engine.input.reducedMotion?progress>=.66:progress>=.985;
   universe.classList.toggle('is-planet-ready',planetReady);
   canvas.tabIndex=planetReady?0:-1;
   if(introLayer)introLayer.setAttribute('aria-hidden',progress>.66?'true':'false');
