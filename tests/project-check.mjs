@@ -9,6 +9,7 @@ const main = await readFile(join(root, 'site/main.js'), 'utf8');
 const renderer = await readFile(join(root, 'site/src/core/Renderer.js'), 'utf8');
 const math = await readFile(join(root, 'site/src/core/math.js'), 'utf8');
 const scene = await readFile(join(root, 'site/src/scenes/PlanetScene.js'), 'utf8');
+const manager = await readFile(join(root, 'site/src/core/SceneManager.js'), 'utf8');
 const input = await readFile(join(root, 'site/src/core/Input.js'), 'utf8');
 const engine = await readFile(join(root, 'site/src/core/Engine.js'), 'utf8');
 const panel = await readFile(join(root, 'site/src/ui/InformationPanel.js'), 'utf8');
