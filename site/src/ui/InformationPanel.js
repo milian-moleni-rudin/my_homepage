@@ -208,7 +208,7 @@ export class InformationPanel {
   }
 
   onTransitionEnd(event){
-    if(event.target===this.element&&event.pseudoElement==='::before'&&event.propertyName==='clip-path'&&!this.isOpen)this.finishClose();
+    if(event.target===this.element&&event.pseudoElement==='::before'&&(event.propertyName==='clip-path'||event.propertyName==='-webkit-clip-path')&&!this.isOpen)this.finishClose();
   }
 
   finishClose(){
