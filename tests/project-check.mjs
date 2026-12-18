@@ -105,12 +105,12 @@ assert.match(renderer, /isPlanetHit\(clientX,clientY\)/, 'renderer should expose
 assert.match(styles, /opacity:1; visibility:hidden; pointer-events:none;/, 'panel wrapper should stay neutral while its material layers animate');
 assert.match(styles, /prefers-reduced-motion: reduce/, 'panel animation should respect reduced motion');
 assert.match(styles, /rgba\(8,14,30,\.94\)/, 'glass should use a deep opaque midnight base');
-assert.match(styles, /backdrop-filter:blur\(19px\) saturate\(1\.34\) brightness\(\.66\)/, 'glass should suppress the planet while retaining blurred star depth');
+assert.match(styles, /backdrop-filter:blur\(12px\) saturate\(1\.2\) brightness\(\.72\)/, 'glass should retain its dark material with a lower-cost blur');
 assert.match(styles, /border-radius:clamp\(34px,5\.2vw,72px\)/, 'glass should form a large squircle surface');
 assert.match(styles, /transform:scale\(\.025\) rotate\(-7deg\); transform-origin:var\(--origin-x,50%\) var\(--origin-y,50%\)/, 'glass should merge outward from the planet origin');
 assert.match(styles, /transition:opacity 560ms cubic-bezier/, 'glass material should establish before content appears');
 assert.match(styles, /transform 920ms cubic-bezier\(\.19,1,\.22,1\)/, 'glass merge should use a long, controlled spring-like easing');
-assert.match(styles, /glass-self-reflection 10s ease-in-out/, 'glass should have its own restrained moving reflection');
+assert.match(styles, /glass-self-reflection 16s ease-in-out/, 'glass should have its own restrained moving reflection');
 assert.match(styles, /inset:clamp\(16px,4\.5vh,48px\) clamp\(14px,5\.5vw,84px\)/, 'glass should be a bounded panel rather than a full-screen overlay');
 assert.match(styles, /mix-blend-mode:screen/, 'prismatic reflections should blend into the material');
 assert.match(styles, /\.info-panel__content \{[\s\S]*?z-index:3/, 'text should sit inside the panel composition beneath the subtle reflection');
@@ -129,7 +129,7 @@ assert.match(panel, /event\.pseudoElement==='::before'&&event\.propertyName==='t
 assert.doesNotMatch(panel, /canvas|pointermove|pointerdown|renderBrush/, 'the pointer brush and its animation loop must be removed entirely');
 
 assert.match(styles, /\.info-panel__close \{[\s\S]*?border-radius:18px/, 'close control should be a soft squircle');
-assert.match(styles, /backdrop-filter:blur\(16px\) saturate\(1\.35\)/, 'close control should use a restrained glass material');
+assert.match(styles, /backdrop-filter:blur\(10px\) saturate\(1\.2\)/, 'close control should use a restrained, lower-cost glass material');
 assert.doesNotMatch(styles.slice(styles.indexOf('.info-panel__close::before'),styles.indexOf('.info-panel__close:focus-visible')), /border:|box-shadow:/, 'close control must not have nested decorative outlines');
 assert.match(styles, /\.info-panel__close \{[\s\S]*?opacity:0; visibility:hidden; pointer-events:none;/, 'close control must be hidden whenever the panel is closed');
 assert.match(styles, /\.info-panel\.is-open \.info-panel__close \{[\s\S]*?opacity:1; visibility:visible; pointer-events:auto;/, 'close control must only become visible while the panel is open');
