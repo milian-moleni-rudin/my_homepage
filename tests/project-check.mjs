@@ -152,7 +152,7 @@ assert.match(main, /--title-blur/, 'the title should dissolve with a restrained 
 assert.match(styles, /mix-blend-mode:screen/, 'the hyperspace rays should blend as luminous light');
 assert.match(engine, /this\.scenes\.render\(this\.renderer,this\.elapsed,this\.introProgress\)/, 'the engine should pass scroll progress on every frame');
 assert.match(renderer, /sceneState\.planetVisibility\?\?1/, 'the renderer should support hiding the planet while preserving the background');
-assert.match(renderer, /if\(planetVisibility<=0\)/, 'the renderer must skip planet meshes during the title-only opening');
+assert.match(renderer, /if\(planetVisibility<=0\|\|atmosphereProgress>=\.985\)/, 'the renderer must skip hidden planet meshes during the title-only opening and fully entered atmosphere');
 assert.equal((renderer.match(/this\.stars=this\.createStars\(starData\(\)\)/g)||[]).length,1,'the intro and planet must share the exact same starfield instance');
 assert.match(main, /engine\.input\.reducedMotion/, 'the intro must respect reduced-motion preferences');
 console.log('scroll-intro-check: PASS');
