@@ -13,7 +13,6 @@ const errorPanel=document.querySelector('#webgl-error');
 const hint=document.querySelector('#interaction-hint');
 const introTitle=document.querySelector('#intro-title');
 const introLayer=document.querySelector('#intro-layer');
-const scrollHint=document.querySelector('#scroll-hint');
 const warpField=document.querySelector('#warp-field');
 const clamp=(value,min=0,max=1)=>Math.max(min,Math.min(max,value));
 const smoothstep=(a,b,value)=>{const t=clamp((value-a)/(b-a));return t*t*(3-2*t);};
@@ -26,14 +25,13 @@ function updateScrollExperience(){
   engine.setIntroProgress(progress);
   const titleTravel=engine.input.reducedMotion?(progress>0?1:0):smoothstep(.055,.48,progress);
   const titleOffset=-titleTravel*window.innerHeight*1.22;
-  const titleOpacity=engine.input.reducedMotion?(progress>0?0:1):1-smoothstep(.12,.58,progress);
+  const titleOpacity=engine.input.reducedMotion?(progress>0?0:1):1-smoothstep(.10,.46,progress);
   const titleBlur=engine.input.reducedMotion?0:smoothstep(.24,.60,progress)*4.2;
   if(introTitle){
     introTitle.style.setProperty('--title-y',`${titleOffset}px`);
     introTitle.style.setProperty('--title-opacity',String(titleOpacity));
     introTitle.style.setProperty('--title-blur',`${titleBlur.toFixed(2)}px`);
   }
-  if(scrollHint)scrollHint.style.opacity=String(1-smoothstep(.025,.16,progress));
   if(warpField){
     const warpIn=smoothstep(.13,.43,progress);
     const warpOut=1-smoothstep(.64,.91,progress);
