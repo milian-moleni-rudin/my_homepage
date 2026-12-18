@@ -23,7 +23,7 @@ const container={
 const renderer={getPlanetTopAnchor(){return {x:bounds.width/2,y:280};}};
 const callout=new ExploreCallout(container,renderer);
 
-assert.equal(attributes.d,'M 720.00 280.00 L 678.00 238.00 L 556.00 238.00');
+assert.equal(attributes.d,'M 720.00 280.00 L 682.95 242.95 Q 678.00 238.00 671.00 238.00 L 556.00 238.00');
 assert.equal(label.style.left,'556.00px');
 assert.equal(label.style.top,'217.00px');
 assert.equal(attributes['svg:viewBox'],'0 0 1440 900');
@@ -33,7 +33,7 @@ assert.equal(attributes['svg:viewBox'],'0 0 1440 900');
 bounds.width=390;
 bounds.height=844;
 callout.update();
-assert.equal(attributes.d,'M 195.00 280.00 L 153.00 238.00 L 31.00 238.00');
+assert.equal(attributes.d,'M 195.00 280.00 L 157.95 242.95 Q 153.00 238.00 146.00 238.00 L 31.00 238.00');
 assert.equal(attributes['svg:viewBox'],'0 0 390 844');
 assert.equal(label.style.left,'31.00px');
 
