@@ -15,17 +15,19 @@ const engine = await readFile(join(root, 'site/src/core/Engine.js'), 'utf8');
 const panel = await readFile(join(root, 'site/src/ui/InformationPanel.js'), 'utf8');
 
 assert.match(html, /universe-canvas/);
-assert.match(html, /TRYCK FÖR ATT UTFORSKA/, 'explore prompt should be Swedish');
+assert.match(html, /Tryck för att utforska/, 'explore prompt should use sentence case');
 assert.match(html, /class="explore-leader"/);
 assert.match(html, /class="explore-label"/);
 assert.doesNotMatch(html, /<button[^>]*explore/i, 'the explore label is decorative text, not a button');
 assert.match(callout, /getPlanetTopAnchor\(\)/, 'callout must attach to the projected geometric top of the planet');
 assert.match(callout, /labelWidth-14/, 'horizontal line must be only slightly longer than the label');
 assert.match(callout, /bounds\.height\*\.095/, 'diagonal leader must scale with the viewport');
-assert.match(styles, /font: 500 clamp\(9px, \.82vw, 11px\)/);
-assert.match(styles, /letter-spacing: \.16em/);
-assert.match(styles, /text-transform: uppercase/);
-assert.match(styles, /stroke-width:\s*1\.15/);
+assert.match(styles, /SF Pro Rounded.*ui-rounded/, 'explore label should use a simple rounded system font');
+assert.match(styles, /letter-spacing: \.055em/);
+assert.match(styles, /text-transform: none/);
+assert.match(styles, /stroke-width:\s*1\.65/);
+assert.match(styles, /stroke-linecap: round/);
+assert.match(styles, /stroke-linejoin: round/);
 assert.doesNotMatch(html, /M\\s*[^\"]*C\\s/, 'explore leader must not use hand-drawn bezier curves');
 assert.doesNotMatch(html, /identity__name|scene-caption|interaction-hint/);
 assert.doesNotMatch(html, /<circle\b/i, 'the explore callout must not add a circle marker');
@@ -128,10 +130,14 @@ assert.doesNotMatch(styles.slice(styles.indexOf('/* Dark prismatic glass card'),
 
 assert.match(panel, /getComputedStyle\(this\.element,'::before'\)/, 'merge origin should be calculated against the squircle bounds');
 assert.match(panel, /Escape/, 'panel should close with Escape');
+assert.match(panel, /onPanelClick/, 'panel should support dismissing with a click outside its glass surface');
+assert.match(panel, /event\.target!==this\.element/, 'clicks on panel content must not trigger outside dismissal');
 assert.match(panel, /\.focus\(\{preventScroll:true\}\)/, 'panel should manage keyboard focus');
 assert.match(panel, /event\.pseudoElement==='::before'&&event\.propertyName==='transform'/, 'close should wait for the full squircle collapse');
 assert.doesNotMatch(panel, /canvas|pointermove|pointerdown|renderBrush/, 'the pointer brush and its animation loop must be removed entirely');
 
+assert.match(styles, /\.info-panel__close \{[\s\S]*?border-radius:17px/, 'close control should be a rounded layered squircle');
+assert.match(styles, /backdrop-filter:blur\(16px\) saturate\(1\.35\)/, 'close control should use a layered glass material');
 assert.match(styles, /\.info-panel__close \{[\s\S]*?opacity:0; visibility:hidden; pointer-events:none;/, 'close control must be hidden whenever the panel is closed');
 assert.match(styles, /\.info-panel\.is-open \.info-panel__close \{[\s\S]*?opacity:1; visibility:visible; pointer-events:auto;/, 'close control must only become visible while the panel is open');
 
