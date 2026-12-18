@@ -187,7 +187,7 @@ assert.match(scrollController, /Math\.abs\(event\.deltaY\)<\.05/,'small precisio
 assert.match(scrollController, /deltaY\*scale\*\.82/,'wheel input should have enough overall sensitivity to start scrolling easily');
 assert.match(scrollController, /reversing\?\.52:\.4/,'the first wheel input and a direction reversal should get a small immediate response');
 assert.match(scrollController, /Math\.exp\(-frameDelta\*7\)/,'wheel easing should catch up more responsively while remaining frame-rate independent');
-assert.match(scrollController, /if\(Math\.abs\(eased-current\)>\.1\)/,'the scroll loop should avoid redundant scroll writes');
+assert.match(scrollController, /if\(Math\.abs\(eased-current\)>\.25\)/,'the scroll loop should avoid tiny redundant scroll writes');
 assert.match(scrollController, /is-wheel-smoothing/,'scroll snap should be suspended only while the eased wheel movement is active');
 assert.match(main, /new ScrollController\(\)/,'the experience should install the damped scroll controller');
 assert.match(main, /scrollController\.dispose\(\)/,'scroll controller listeners and animation should be cleaned up');
