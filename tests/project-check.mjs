@@ -129,6 +129,7 @@ assert.match(panel, /Escape/, 'panel should close with Escape');
 assert.match(panel, /\.focus\(\{preventScroll:true\}\)/, 'panel should manage keyboard focus');
 assert.match(panel, /event\.pseudoElement==='::before'&&event\.propertyName==='transform'/, 'close should wait for the full squircle collapse');
 assert.match(panel, /createRadialGradient/, 'the brush should use a soft prismatic reflection rather than a hard spot');
+assert.match(panel, /ctx\.rotate\(this\.angle\)/, 'the broad brush should orient itself along pointer movement');
 assert.match(panel, /ctx\.clearRect\(0,0,this\.width,this\.height\)/, 'the brush must redraw cleanly without accumulated trails');
 assert.match(panel, /requestAnimationFrame\(this\.renderBrush\)/, 'only an active brush should schedule animation frames');
 assert.match(panel, /prefers-reduced-motion/, 'panel interaction should respect reduced motion');
