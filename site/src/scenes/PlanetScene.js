@@ -1,13 +1,13 @@
 export class PlanetScene {
-  constructor(){this.rotation=0;this.pointerX=0;this.pointerY=0;this.dragRotationX=0;this.dragRotationY=0;this.elapsed=0;this.rotationSpeed=.068;}
+  constructor(){this.rotation=0;this.pointerX=0;this.pointerY=0;this.dragRotationX=0;this.dragRotationY=0;this.elapsed=0;this.rotationSpeed=.068;this.reducedMotion=false;}
   enter(){this.rotation=0;}
   update(delta,elapsed,input){
-    this.elapsed=elapsed;
+    this.elapsed=elapsed;this.reducedMotion=input.reducedMotion;
     if(!input.reducedMotion&&!input.dragging)this.rotation+=delta*this.rotationSpeed;
     this.pointerX=input.pointerX;this.pointerY=input.pointerY;
     this.dragRotationX=input.dragRotationX;this.dragRotationY=input.dragRotationY;
   }
-  render(renderer,elapsed,introProgress=1){const t=Math.max(0,Math.min(1,(introProgress-.50)/.36));const planetVisibility=t*t*(3-2*t);renderer.render(elapsed,{rotation:this.rotation+this.dragRotationY,pointerX:this.pointerX,pointerY:this.pointerY,dragRotationX:this.dragRotationX,planetVisibility});}
+  render(renderer,elapsed,introProgress=1){const t=this.reducedMotion?(introProgress>=.86?1:0):Math.max(0,Math.min(1,(introProgress-.50)/.36));const planetVisibility=t*t*(3-2*t);renderer.render(elapsed,{rotation:this.rotation+this.dragRotationY,pointerX:this.pointerX,pointerY:this.pointerY,dragRotationX:this.dragRotationX,planetVisibility});}
   resize(){}
   exit(){}
 }
