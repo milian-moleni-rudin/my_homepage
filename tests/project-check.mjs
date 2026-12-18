@@ -157,7 +157,7 @@ console.log('scroll-intro-check: PASS');
 
 assert.ok(html.includes('scrollRestoration="manual"'), 'browser scroll restoration must not override the intro start position');
 assert.ok(main.includes('window.scrollTo(0, 0)'), 'a page load should reset the scroll position');
-assert.ok(main.includes('titleY=-50-titleTravel*112'), 'the title should leave the viewport vertically');
+assert.ok(main.includes('titleOffset=-titleTravel*112') && main.includes('calc(-50% + ${titleOffset}vh)'), 'the title should start centered and then travel above the viewport');
 assert.ok(panel.includes('this.onOpen=null') && panel.includes('this.onClosed?.()'), 'panel lifecycle should pause and resume the renderer');
 assert.ok(renderer.includes('this.localLight=new Float32Array(3)') && renderer.includes('this.viewLight=new Float32Array(3)'), 'lighting vectors should be reused instead of allocated per frame');
 assert.ok(main.includes('informationPanel.onOpen=()=>engine.stop()'), 'WebGL animation should pause while the information panel is open');
