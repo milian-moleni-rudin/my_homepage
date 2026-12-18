@@ -13,11 +13,22 @@ try {
   const exploreCallout=new ExploreCallout(canvas.parentElement,engine.renderer);
   const informationPanel=new InformationPanel(canvas.parentElement,canvas);
   engine.input.onTap=(event)=>{if(!informationPanel.isOpen&&engine.renderer.isPlanetHit(event.clientX,event.clientY))informationPanel.open(engine.renderer.getPlanetCenter());};
+  const updatePlanetHover=(event)=>{
+    const hovering=event.pointerType!=='touch'&&engine.renderer.isPlanetHit(event.clientX,event.clientY);
+    canvas.classList.toggle('is-planet-hover',hovering);
+    canvas.parentElement.classList.toggle('is-planet-hover',hovering);
+  };
+  const clearPlanetHover=()=>{
+    canvas.classList.remove('is-planet-hover');
+    canvas.parentElement.classList.remove('is-planet-hover');
+  };
+  canvas.addEventListener('pointermove',updatePlanetHover,{passive:true});
+  canvas.addEventListener('pointerleave',clearPlanetHover,{passive:true});
   canvas.addEventListener('keydown',(event)=>{if((event.key==='Enter'||event.key===' ')&&!informationPanel.isOpen){event.preventDefault();informationPanel.open(engine.renderer.getPlanetCenter());}});
   window.addEventListener('pagehide',()=>informationPanel.dispose(),{once:true});
   engine.setScene(new PlanetScene());
   engine.start();
-  window.addEventListener('pagehide',()=>{exploreCallout.dispose();engine.dispose();},{once:true});
+  window.addEventListener('pagehide',()=>{canvas.removeEventListener('pointermove',updatePlanetHover);canvas.removeEventListener('pointerleave',clearPlanetHover);exploreCallout.dispose();engine.dispose();},{once:true});
 } catch(error) {
   console.error('[Portfolio Engine]',error);
   errorPanel.hidden=false;
