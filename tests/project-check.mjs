@@ -119,7 +119,7 @@ assert.match(styles, /prefers-reduced-motion:reduce/, 'panel should respect redu
 assert.match(panel, /getComputedStyle\(this\.element,'::before'\)/, 'merge origin should be calculated against the squircle bounds');
 assert.match(panel, /Escape/, 'panel should close with Escape');
 assert.match(panel, /\.focus\(\{preventScroll:true\}\)/, 'panel should manage keyboard focus');
-assert.match(panel, /event\.pseudoElement==='::before'&&event\.propertyName==='clip-path'/, 'close should wait for the full material collapse');
+assert.match(panel, /event\.pseudoElement==='::before'&&\(event\.propertyName==='clip-path'\|\|event\.propertyName==='-webkit-clip-path'\)/, 'close should wait for the full material collapse');
 assert.match(panel, /drawReflectance/, 'pointer feedback should be rendered as local optical reflectance');
 assert.match(panel, /globalCompositeOperation='screen'/, 'the reflection should modulate the glass instead of drawing a visible brush');
 assert.doesNotMatch(panel, /bezierCurveTo|lineWidth|strokeStyle/, 'the pointer effect must not draw a visible brush stroke or light streak');
