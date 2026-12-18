@@ -224,7 +224,7 @@ body { min-width: 320px; background: #030914; }
   opacity:1;
   visibility:hidden;
   pointer-events:none;
-  transition:visibility 0s linear 1260ms;
+  transition:visibility 0s linear 1480ms;
 }
 .info-panel.is-open {
   visibility:visible;
