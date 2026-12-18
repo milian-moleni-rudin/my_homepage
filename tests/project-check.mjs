@@ -16,7 +16,6 @@ const panel = await readFile(join(root, 'site/src/ui/InformationPanel.js'), 'utf
 
 assert.match(html, /universe-canvas/);
 assert.match(html, /Tryck för att utforska/, 'explore prompt should use sentence case');
-assert.match(html, /class="explore-leader"/);
 assert.match(html, /class="explore-label"/);
 assert.doesNotMatch(html, /<button[^>]*explore/i, 'the explore label is decorative text, not a button');
 assert.match(callout, /getPlanetTopAnchor\(\)/, 'callout must attach to the projected geometric top of the planet');
@@ -29,9 +28,9 @@ assert.match(styles, /Varela Round/, 'explore label should use Varela Round');
 assert.match(styles, /font-weight: 600/, 'explore label should have a stronger weight');
 assert.match(styles, /letter-spacing: \.015em/);
 assert.match(styles, /text-transform: none/);
-assert.match(styles, /stroke-width:\s*1\.65/);
-assert.match(styles, /stroke-linecap: round/);
-assert.match(styles, /stroke-linejoin: round/);
+assert.match(styles, /\.universe\.is-planet-hover::after/, 'hovering the planet should reveal a soft atmospheric glow');
+assert.match(styles, /#universe-canvas\.is-planet-hover \{ cursor: pointer; \}/, 'the cursor should clearly identify the planet as clickable');
+assert.match(styles, /explore-label::before/, 'the explore hint should use a restrained visual cue instead of a connector line');
 assert.doesNotMatch(html, /M\\s*[^\"]*C\\s/, 'explore leader must not use hand-drawn bezier curves');
 assert.doesNotMatch(html, /identity__name|scene-caption|interaction-hint/);
 assert.doesNotMatch(html, /<circle\b/i, 'the explore callout must not add a circle marker');
@@ -110,6 +109,8 @@ assert.ok(!renderer.includes('float limb=pow(1.0-facing,.65)'), 'cloud opacity m
 assert.match(html, /id="information-panel"/, 'information panel should be present in the main scene');
 assert.match(main, /new InformationPanel/, 'main should initialize the information panel');
 assert.match(main, /isPlanetHit\(event\.clientX,event\.clientY\)/, 'only clicks on the planet surface should open the panel');
+assert.match(main, /updatePlanetHover/, 'pointer hover should identify the planet as interactive');
+assert.match(main, /pointerleave',clearPlanetHover/, 'planet hover state should clear when the pointer leaves');
 assert.match(input, /moved<6/, 'a drag must not be interpreted as a click');
 assert.match(input, /event.type!==\x27pointercancel\x27/, 'cancelled pointers must not activate the planet');
 assert.match(html, /role=\x22button\x22/, 'planet canvas should be keyboard discoverable as an interactive control');
