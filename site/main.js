@@ -13,6 +13,7 @@ const hint=document.querySelector('#interaction-hint');
 const introTitle=document.querySelector('#intro-title');
 const introLayer=document.querySelector('#intro-layer');
 const scrollHint=document.querySelector('#scroll-hint');
+const warpField=document.querySelector('#warp-field');
 const clamp=(value,min=0,max=1)=>Math.max(min,Math.min(max,value));
 const smoothstep=(a,b,value)=>{const t=clamp((value-a)/(b-a));return t*t*(3-2*t);};
 let engine,informationPanel,scrollFrame=0;
@@ -27,6 +28,13 @@ function updateScrollExperience(){
   const titleOpacity=1-smoothstep(.31,.43,progress);
   if(introTitle){introTitle.style.transform=`translate3d(-50%,calc(-50% + ${titleOffset}vh),0)`;introTitle.style.opacity=String(titleOpacity);}
   if(scrollHint)scrollHint.style.opacity=String(1-smoothstep(.015,.13,progress));
+  if(warpField){
+    const warpIn=smoothstep(.17,.48,progress);
+    const warpOut=1-smoothstep(.68,.87,progress);
+    const warpStrength=engine.input.reducedMotion?0:warpIn*warpOut*.82;
+    warpField.style.opacity=String(warpStrength);
+    warpField.style.transform=`scale(${1+progress*1.25})`;
+  }
   const planetReady=progress>=.50;
   universe.classList.toggle('is-planet-ready',planetReady);
   canvas.tabIndex=planetReady?0:-1;

@@ -33,11 +33,24 @@ body { min-width: 320px; min-height:100svh; background: #030914; }
 .visual-filters { position:absolute; width:0; height:0; overflow:hidden; }
 .intro-layer { position:absolute; z-index:3; inset:0; display:grid; place-items:center; pointer-events:none; }
 .intro-title {
-  position:absolute; top:50%; left:50%; width:max-content; max-width:calc(100vw - 36px); margin:0;
-  color:#f1f7ff; font:600 clamp(54px,9.2vw,132px)/.98 "Cormorant Garamond",Georgia,serif;
-  letter-spacing:-.035em; text-align:center; white-space:nowrap;
-  text-shadow:0 0 12px rgba(205,226,255,.18),0 0 38px rgba(105,161,255,.17),0 4px 34px rgba(0,0,0,.62);
+  position:absolute; top:50%; left:50%; display:flex; flex-direction:column; align-items:center;
+  width:min(94vw,1320px); max-width:94vw; margin:0;
+  color:#f4f7ff; font-family:Impact,Haettenschweiler,"Arial Narrow Bold","Arial Black",sans-serif;
+  font-size:clamp(4.15rem,17.2vw,15.5rem); font-weight:900; line-height:.755;
+  letter-spacing:-.045em; text-align:center; white-space:nowrap;
+  text-shadow:0 0 12px rgba(205,226,255,.14),0 0 38px rgba(105,161,255,.13),0 4px 34px rgba(0,0,0,.66);
   transform:translate3d(-50%,-50%,0); opacity:1; will-change:transform,opacity;
+}
+.intro-title span { display:block; width:100%; transform:scaleX(.91); transform-origin:center; }
+.warp-field {
+  position:absolute; z-index:1; inset:-28%; pointer-events:none; opacity:0;
+  transform:scale(1); transform-origin:50% 50%; will-change:opacity,transform;
+  background:
+    repeating-conic-gradient(from -2deg at 50% 50%,transparent 0deg 2.45deg,rgba(142,190,255,.26) 2.49deg 2.58deg,transparent 2.64deg 4.35deg),
+    repeating-conic-gradient(from 1.2deg at 50% 50%,transparent 0deg 7.6deg,rgba(221,237,255,.22) 7.66deg 7.76deg,transparent 7.84deg 12deg),
+    radial-gradient(ellipse at 50% 50%,rgba(4,11,26,.12) 0%,transparent 56%);
+  -webkit-mask-image:radial-gradient(ellipse at center,transparent 0 1.6%,rgba(0,0,0,.72) 7%,#000 76%,transparent 100%);
+  mask-image:radial-gradient(ellipse at center,transparent 0 1.6%,rgba(0,0,0,.72) 7%,#000 76%,transparent 100%);
 }
 .scroll-hint { position:absolute; left:50%; bottom:clamp(34px,7vh,72px); margin:0; transform:translateX(-50%); color:rgba(207,224,246,.62); font:500 11px/1.5 Inter,ui-sans-serif,system-ui,sans-serif; letter-spacing:.12em; text-transform:uppercase; white-space:nowrap; text-shadow:0 1px 14px rgba(0,0,0,.8); transition:opacity 180ms linear; }
 .scroll-hint span { display:inline-block; margin-right:9px; color:rgba(216,231,255,.82); animation:scroll-nudge 1.8s ease-in-out infinite; }
@@ -85,12 +98,16 @@ body { min-width: 320px; min-height:100svh; background: #030914; }
 
 @media (max-width: 620px) {
   .interaction-hint { font-size:10px; }
-  .intro-title { white-space:normal; width:calc(100vw - 32px); font-size:clamp(42px,11vw,72px); letter-spacing:-.025em; }
+  .intro-title { width:96vw; max-width:96vw; font-size:clamp(3.35rem,18.5vw,7.2rem); line-height:.79; letter-spacing:-.045em; }
+  .intro-title span { transform:scaleX(.94); }
+  .warp-field { inset:-18%; }
   .scroll-hint { bottom:clamp(28px,6vh,52px); font-size:10px; }
 }
 @media (max-height:520px) { .intro-title { font-size:clamp(34px,6vw,64px); } .scroll-hint { bottom:20px; } }
+@media (max-height:520px) { .intro-title { font-size:clamp(3rem,13vw,8rem); } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+  .warp-field { display:none; }
 }
 
 /* Dark prismatic glass card: a single material surface merges out from the planet. */

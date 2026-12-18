@@ -7,9 +7,6 @@
   <meta name="description" content="Milian Moléni Rudin — Portfolio Engine">
   <title>Milian Moléni Rudin — Portfolio Engine</title>
   <script>history.scrollRestoration="manual";window.scrollTo(0,0);window.addEventListener("pageshow",event=>{if(event.persisted)window.scrollTo(0,0)});</script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&amp;family=Varela+Round&amp;display=swap" rel="stylesheet">
   <link rel="preload" href="./styles.css" as="style">
   <link rel="stylesheet" href="./styles.css">
 </head>
@@ -17,10 +14,11 @@
   <main class="experience" id="experience" aria-label="Portfolio i rymden">
     <section class="universe" aria-label="Interaktiv planetmiljö">
       <canvas id="universe-canvas" aria-label="Interagera med planeten" role="button" tabindex="-1"></canvas>
+      <div class="warp-field" id="warp-field" aria-hidden="true"></div>
       <div class="vignette" aria-hidden="true"></div>
 
       <div class="intro-layer" id="intro-layer" aria-hidden="false">
-        <h1 class="intro-title" id="intro-title">Milian Moléni Rudin</h1>
+        <h1 class="intro-title" id="intro-title" aria-label="Milian Molèni Rudin"><span>MILIAN</span><span>MOLÈNI</span><span>RUDIN</span></h1>
         <p class="scroll-hint" id="scroll-hint"><span aria-hidden="true">↓</span> Scrolla för att utforska</p>
       </div>
 
