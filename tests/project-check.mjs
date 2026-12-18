@@ -120,6 +120,6 @@ assert.match(styles, /mix-blend-mode:screen/, 'prismatic reflections should blen
 assert.match(styles, /\.info-panel__light-trail[\\s\\S]*?z-index:4/, 'the wide reflection should pass over text');
 assert.match(styles, /\.info-panel__content \\{[\\s\\S]*?z-index:3/, 'text should sit inside the panel composition beneath the subtle reflection');
 assert.match(styles, /transition:opacity 300ms ease 260ms/, 'text should appear after the material has formed');
-assert.match(styles, /visibility 0s linear 470ms/, 'panel should remain mounted until the glass close transition completes');
+assert.match(styles, /visibility 0s linear 790ms/, 'panel should remain mounted until the glass close transition completes');
 assert.match(styles, /transform:translate3d/, 'panel content should use transform-based motion');
 assert.doesNotMatch(styles.slice(styles.indexOf('/* Dark prismatic glass card'), styles.indexOf('.info-panel[hidden]')), /background:transparent; border:0; box-shadow:none;[\\s\\S]*?backdrop-filter:none/, 'panel surface must not remain a transparent full-screen layer');
