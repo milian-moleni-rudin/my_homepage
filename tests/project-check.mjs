@@ -155,7 +155,7 @@ assert.match(main, /window\.scrollY\/Math\.max\(1,window\.innerHeight\*2\.8\)/, 
 assert.match(styles, /scroll-snap-type:y mandatory/, 'scroll should snap to deliberate stages rather than fling past the entire intro');
 assert.match(styles, /scroll-snap-stop:always/, 'a fast wheel or touch gesture must not skip the intermediate stage');
 assert.match(html, /scroll-stop--warp/, 'the intro should provide a dedicated warp-stage snap point');
-assert.match(styles, /width:min\(92vw,44\.5svh\)/, 'the title width should be constrained by both viewport width and height');
+assert.match(styles, /width:min\(92vw,46svh\)/, 'the title should be slightly larger while remaining constrained by viewport width and height');
 assert.match(styles, /max-height:78svh/, 'the wordmark must stay inside short browser viewports');
 assert.match(styles, /top:50%/, 'the name should be centered in the visible viewport');
 assert.match(main, /smoothstep\(\.10,\.46,progress\)/, 'the title should fade noticeably faster without disappearing abruptly');
@@ -185,9 +185,9 @@ assert.match(styles, /\.scroll-stop--warp \{ top:140svh; \}/,'the warp stage sho
 assert.match(styles, /\.scroll-stop--planet \{ top:280svh; \}/,'the planet stage should begin after the extended 2.8 viewport runway');
 assert.match(scrollController, /Math\.abs\(event\.deltaY\)<\.05/,'small precision wheel inputs should not be discarded');
 assert.match(scrollController, /deltaY\*scale\*\.82/,'wheel input should have enough overall sensitivity to start scrolling easily');
-assert.match(scrollController, /delta\*\.34/,'the first wheel event should move the page enough to feel immediately responsive');
-assert.match(scrollController, /Math\.exp\(-frameDelta\*5\)/,'wheel movement should take longer to settle without delaying its initial response');
-assert.match(scrollController, /if\(Math\.abs\(eased-current\)>\.1\)/,'the scroll loop should avoid redundant scroll writes');
+assert.match(scrollController, /reversing\?\.52:\.4/,'the first wheel input and a direction reversal should get a small immediate response');
+assert.match(scrollController, /Math\.exp\(-frameDelta\*7\)/,'wheel easing should catch up more responsively while remaining frame-rate independent');
+assert.match(scrollController, /if\(Math\.abs\(eased-current\)>\.25\)/,'the scroll loop should avoid tiny redundant scroll writes');
 assert.match(scrollController, /is-wheel-smoothing/,'scroll snap should be suspended only while the eased wheel movement is active');
 assert.match(main, /new ScrollController\(\)/,'the experience should install the damped scroll controller');
 assert.match(main, /scrollController\.dispose\(\)/,'scroll controller listeners and animation should be cleaned up');
@@ -215,3 +215,9 @@ assert.doesNotMatch(styles,/\.scroll-hint|@keyframes scroll-nudge/,'the scroll i
 assert.match(html,/M1150 1070L1185 1040H1230L1195 1070Z/,'the accent must be drawn in the gap above the E glyph');
 assert.match(main,/1-smoothstep\(\.10,\.46,progress\)/,'the intro title should fade out sooner during the same scroll sequence');
 console.log('intro-viewport-and-accent-check: PASS');
+
+assert.match(scrollController,/now-this\.lastInputAt>180/,'a fresh wheel gesture should rebase against the current scroll position instead of stale inertia');
+assert.match(scrollController,/this\.targetY=current/,'direction changes should cancel the previous direction target');
+assert.match(scrollController,/if\(isNewGesture\|\|reversing\)/,'only the start of a gesture or a reversal should perform an immediate scroll write');
+assert.match(scrollController,/window\.scrollTo\(0,/,'the animation loop should use the numeric scrollTo overload and avoid per-frame options objects');
+assert.match(scrollController,/this\.lastDirection=0/,'wheel direction state should reset after settling and touch input');
