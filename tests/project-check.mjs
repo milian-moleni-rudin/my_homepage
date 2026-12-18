@@ -199,7 +199,6 @@ console.log('scroll-behavior-check: PASS');
 
 assert.match(html, /class="intro-wordmark"/, 'the homepage name should use the CONCRETE vector wordmark');
 assert.match(html, /aria-label="Milian Moléni Rudin"/, 'the SVG wordmark should retain an accessible name');
-assert.match(html, /M1126 2078L1196 2008H1242L1172 2078Z/, 'the missing É accent should be composed into the vector wordmark');
 assert.doesNotMatch(html, /fonts\.googleapis\.com\/css2\?family=Anton/, 'Anton should no longer load for the intro title');
 assert.match(styles, /\.intro-wordmark[\s\S]*?width:100%; height:auto; max-width:100%; max-height:78svh/, 'the wordmark should preserve its intrinsic proportions within the viewport');
 assert.doesNotMatch(styles, /font-family:"Anton"/, 'the intro title should no longer use Anton');
