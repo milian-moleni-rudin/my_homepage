@@ -27,51 +27,37 @@ body { min-width: 320px; background: #030914; }
 }
 #universe-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; }
 #universe-canvas:focus-visible { outline: none; }
-.universe:has(#universe-canvas:focus-visible) .explore-label {
-  color: rgba(255,255,255,.99);
-  text-shadow: 0 0 8px rgba(235,246,255,.34), 0 0 22px rgba(113,216,238,.28);
-}
-.universe:has(#universe-canvas:focus-visible) .explore-leader path {
-  stroke: rgba(255,255,255,.98);
-  filter: drop-shadow(0 0 4px rgba(113,216,238,.32));
-}
 #universe-canvas { cursor: grab; }
+#universe-canvas.is-planet-hover { cursor: pointer; }
 #universe-canvas.is-dragging { cursor: grabbing; }
+.universe::after {
+  content:""; position:absolute; z-index:1; inset:0; pointer-events:none; opacity:0;
+  background:radial-gradient(ellipse 22% 30% at 50% 50%,rgba(82,139,255,.12),rgba(83,112,221,.045) 42%,transparent 74%);
+  transition:opacity 360ms ease;
+}
+.universe.is-planet-hover::after { opacity:1; }
 .vignette {
-  position: absolute; inset: 0; pointer-events: none;
+  position: absolute; z-index:2; inset: 0; pointer-events: none;
   background: radial-gradient(ellipse at 50% 48%, transparent 34%, rgba(1, 5, 13, .22) 72%, rgba(1, 4, 10, .7) 125%);
 }
-.explore-leader {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-  z-index: 2;
-}
-.explore-leader path {
-  fill: none;
-  stroke: rgba(246, 250, 255, .92);
-  stroke-width: 1.65;
-  vector-effect: non-scaling-stroke;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
 .explore-label {
-  position: absolute;
-  z-index: 3;
-  left: 0;
-  top: 0;
-  margin: 0;
-  color: rgba(250, 252, 255, .96);
-  font: 500 clamp(11px, .92vw, 13px)/1.35 "Varela Round", "Avenir Next", ui-rounded, system-ui, sans-serif;
-  font-weight: 600;
-  letter-spacing: .015em;
-  text-transform: none;
-  white-space: nowrap;
-  pointer-events: none;
-  text-shadow: 0 0 8px rgba(235, 246, 255, .2);
+  position:absolute; z-index:3; left:0; top:0; margin:0;
+  display:inline-flex; align-items:center; gap:9px;
+  color:rgba(235,243,255,.94);
+  font:600 clamp(12px,.95vw,14px)/1.35 "Varela Round","Avenir Next",ui-rounded,system-ui,sans-serif;
+  letter-spacing:.01em; white-space:nowrap; pointer-events:none;
+  text-shadow:0 1px 14px rgba(0,0,0,.7),0 0 22px rgba(102,151,255,.18);
+  opacity:0; transform:translate3d(0,4px,0);
+  transition:opacity 420ms ease,transform 420ms cubic-bezier(.2,.8,.2,1),color 260ms ease,text-shadow 260ms ease;
+}
+.explore-label::before {
+  content:""; width:6px; height:6px; flex:0 0 6px; border-radius:50%;
+  background:rgba(173,208,255,.96);
+  box-shadow:0 0 8px rgba(118,174,255,.7),0 0 18px rgba(96,139,255,.36);
+}
+.explore-label.is-positioned { opacity:1; transform:translate3d(0,0,0); }
+.universe.is-planet-hover .explore-label {
+  color:#fff; text-shadow:0 1px 14px rgba(0,0,0,.72),0 0 24px rgba(116,166,255,.34);
 }
 .sr-only {
   position: absolute;
@@ -89,8 +75,7 @@ body { min-width: 320px; background: #030914; }
 .error-panel p:last-child { margin-bottom: 0; }
 
 @media (max-width: 620px) {
-  .explore-label { font-size: 8px; }
-  .explore-leader path { stroke-width: 1px; }
+  .explore-label { font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
