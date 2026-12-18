@@ -63,8 +63,9 @@ body { min-width: 320px; min-height:100svh; background: #030914; }
   font:500 11px/1.4 "Varela Round","Avenir Next",ui-rounded,system-ui,sans-serif;
   letter-spacing:.025em; white-space:nowrap; pointer-events:none;
   text-shadow:0 1px 12px rgba(0,0,0,.72);
-  opacity:.86; transition:opacity 260ms ease;
+  opacity:0; visibility:hidden; transition:opacity 260ms ease,visibility 0s linear 260ms;
 }
+.universe.is-planet-ready .interaction-hint { opacity:.86; visibility:visible; transition:opacity 260ms ease; }
 .universe.is-planet-hover .interaction-hint { opacity:1; color:rgba(226,237,255,.82); }
 .sr-only {
   position: absolute;
