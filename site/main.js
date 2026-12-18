@@ -7,7 +7,6 @@ const universe=document.querySelector('.universe');
 const status=document.querySelector('#render-status');
 const errorPanel=document.querySelector('#webgl-error');
 const hint=document.querySelector('#interaction-hint');
-const title=document.querySelector('#intro-title');
 const introLayer=document.querySelector('#intro-layer');
 const scrollHint=document.querySelector('#scroll-hint');
 
@@ -22,27 +21,17 @@ function updateScrollExperience(){
   scrollFrame=0;
   if(!engine)return;
   const viewportHeight=Math.max(1,window.innerHeight);
-  const progress=clamp(window.scrollY/(viewportHeight*1.2));
-  const visualProgress=engine.input.reducedMotion?(progress<.66?0:1):progress;
-  engine.setIntroProgress(visualProgress);
-
-  // The title completes its gravitational collapse before the planet is allowed to render.
-  const morph=engine.input.reducedMotion?(progress<.66?0:1):clamp((progress-.08)/.54);
-  const titleY=-viewportHeight*.92*morph;
-  const scaleX=1-.28*morph;
-  const scaleY=1-.94*morph;
-  const titleOpacity=1-smoothstep(.72,1,morph);
-  if(title){
-    title.style.transform=`translate3d(-50%,calc(-50% + ${titleY}px),0) scale(${scaleX},${scaleY})`;
-    title.style.opacity=String(titleOpacity);
-    title.style.filter=`url(#gravity-warp) blur(${(morph*morph*8).toFixed(2)}px)`;
-    title.style.letterSpacing=`${(-.055+morph*.095).toFixed(4)}em`;
-  }
-  if(scrollHint)scrollHint.style.opacity=String(1-smoothstep(.02,.22,progress));
-  const planetReady=engine.input.reducedMotion?progress>=.66:progress>=.985;
+  const progress=clamp(window.scrollY/(viewportHeight*.8));
+  engine.setIntroProgress(progress);
+  const titleOpacity=engine.input.reducedMotion
+    ?(progress>0?0:1)
+    :1-smoothstep(.02,.22,progress);
+  if(introLayer)introLayer.style.opacity=String(titleOpacity);
+  if(scrollHint)scrollHint.style.opacity=String(1-smoothstep(.01,.12,progress));
+  const planetReady=progress>=.28;
   universe.classList.toggle('is-planet-ready',planetReady);
   canvas.tabIndex=planetReady?0:-1;
-  if(introLayer)introLayer.setAttribute('aria-hidden',progress>.66?'true':'false');
+  if(introLayer)introLayer.setAttribute('aria-hidden',planetReady?'true':'false');
 }
 function requestScrollUpdate(){
   if(scrollFrame)return;
