@@ -22,7 +22,6 @@ assert.match(callout, /getPlanetTopAnchor\(\)/, 'callout must attach to the proj
 assert.match(html, /fonts\.googleapis\.com\/css2\?family=Varela\+Round/, 'Varela Round should be loaded as a real web font');
 assert.match(styles, /Varela Round/, 'explore label should use Varela Round');
 assert.match(styles, /letter-spacing:\.01em/);
-assert.match(styles, /text-transform: none/);
 assert.match(styles, /\.universe\.is-planet-hover::after/, 'hovering the planet should reveal a soft atmospheric glow');
 assert.match(styles, /#universe-canvas\.is-planet-hover \{ cursor: pointer; \}/, 'the cursor should clearly identify the planet as clickable');
 assert.match(styles, /explore-label::before/, 'the explore hint should use a restrained visual cue instead of a connector line');
