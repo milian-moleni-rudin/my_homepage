@@ -21,24 +21,29 @@ let engine,informationPanel,scrollFrame=0;
 function updateScrollExperience(){
   scrollFrame=0;
   if(!engine)return;
-  const progress=clamp(window.scrollY/Math.max(1,window.innerHeight*1.15));
+  const progress=clamp(window.scrollY/Math.max(1,window.innerHeight*2));
   engine.setIntroProgress(progress);
-  const titleTravel=engine.input.reducedMotion?(progress>0?1:0):smoothstep(0,.40,progress);
-  const titleOffset=-titleTravel*112;
-  const titleOpacity=1-smoothstep(.31,.43,progress);
-  if(introTitle){introTitle.style.transform=`translate3d(-50%,calc(-50% + ${titleOffset}vh),0)`;introTitle.style.opacity=String(titleOpacity);}
-  if(scrollHint)scrollHint.style.opacity=String(1-smoothstep(.015,.13,progress));
+  const titleTravel=engine.input.reducedMotion?(progress>0?1:0):smoothstep(.055,.48,progress);
+  const titleOffset=-titleTravel*window.innerHeight*1.22;
+  const titleOpacity=1-smoothstep(.25,.55,progress);
+  const titleBlur=smoothstep(.30,.56,progress)*5.5;
+  if(introTitle){
+    introTitle.style.setProperty('--title-y',`${titleOffset}px`);
+    introTitle.style.setProperty('--title-opacity',String(titleOpacity));
+    introTitle.style.setProperty('--title-blur',`${titleBlur.toFixed(2)}px`);
+  }
+  if(scrollHint)scrollHint.style.opacity=String(1-smoothstep(.025,.16,progress));
   if(warpField){
-    const warpIn=smoothstep(.12,.43,progress);
-    const warpOut=1-smoothstep(.64,.84,progress);
-    const warpStrength=engine.input.reducedMotion?0:warpIn*warpOut*.94;
+    const warpIn=smoothstep(.13,.43,progress);
+    const warpOut=1-smoothstep(.64,.91,progress);
+    const warpStrength=engine.input.reducedMotion?0:warpIn*warpOut;
     warpField.style.opacity=String(warpStrength);
-    warpField.style.transform=`scale(${1+progress*1.55})`;
+    warpField.style.transform=`scale(${1+progress*1.85})`;
   }
   const planetReady=progress>=.50;
   universe.classList.toggle('is-planet-ready',planetReady);
   canvas.tabIndex=planetReady?0:-1;
-  if(introLayer)introLayer.setAttribute('aria-hidden',progress>=.43?'true':'false');
+  if(introLayer)introLayer.setAttribute('aria-hidden',progress>=.55?'true':'false');
 }
 function requestScrollUpdate(){if(!scrollFrame)scrollFrame=requestAnimationFrame(updateScrollExperience);}
 
