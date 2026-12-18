@@ -146,8 +146,8 @@ assert.match(html, /id="warp-field"/, 'the cinematic warp should share the exist
 assert.ok(styles.includes('font-family:"Big Shoulders Display","Arial Narrow",Impact,sans-serif'), 'the title should use a licensed display family');
 assert.ok(html.includes('Big+Shoulders+Display:wght@800;900&display=swap'), 'the Big Shoulders Display font should be loaded with swap');
 assert.ok(styles.includes('gap:clamp(.19em,2.1vh,.28em)'), 'the title rows should have deliberate vertical separation');
-assert.ok(styles.includes('color:#8394f4'), 'the middle title row should be white');
-assert.ok(styles.includes('color:#f4f6ff'), 'the outer title rows should be ice blue');
+assert.ok(styles.includes('color:#8394f4'), 'the middle title row should be indigo blue');
+assert.ok(styles.includes('color:#f4f6ff'), 'the outer title rows should be white');
 assert.ok(styles.includes('.warp-field::before'), 'the warp should include stronger light streaks');
 assert.match(styles, /flex-direction:column/, 'the name rows should stack vertically');
 assert.match(styles, /repeating-conic-gradient/, 'the warp field should use lightweight radial streaks');
@@ -163,6 +163,10 @@ assert.match(styles, /scroll-snap-type:y mandatory/, 'scroll should snap to deli
 assert.match(styles, /scroll-snap-stop:always/, 'a fast wheel or touch gesture must not skip the intermediate stage');
 assert.match(html, /scroll-stop--warp/, 'the intro should provide a dedicated warp-stage snap point');
 assert.match(styles, /Big Shoulders Display/, 'the title should use the tall, extremely condensed display family');
+assert.match(styles, /font-weight:900/, 'the display title should use the heaviest available font weight');
+assert.match(styles, /\.intro-title span \{ display:block; width:auto; transform:none; \}/, 'the display font should retain its native width rather than being horizontally stretched');
+assert.match(styles, /\.intro-nebula[\s\S]*?mix-blend-mode:screen/, 'the nebula should be a subtle screen-blended layer behind the title');
+assert.match(main, /nebulaOpacity=engine\.input\.reducedMotion/, 'the nebula fade must respect reduced-motion preferences');
 assert.match(html, /class="intro-nebula" id="intro-nebula"/, 'a dedicated CSS-only nebula should sit behind the title');
 assert.match(styles, /radial-gradient\(ellipse 29% 42%/, 'the nebula should use soft organic violet-blue gradients');
 assert.match(styles, /\.intro-title span \{ display:block; width:auto; transform:none; \}/, 'the font must use its native proportions without horizontal scaling');
