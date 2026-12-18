@@ -146,7 +146,7 @@ assert.ok(styles.includes('.warp-field::before'), 'the warp should include stron
 assert.match(styles, /repeating-conic-gradient/, 'the warp field should use lightweight radial streaks');
 assert.match(main, /warpIn=smoothstep\(\.13,\.43,progress\)/, 'the warp should build gradually during scroll');
 assert.match(main, /warpOut=1-smoothstep\(\.64,\.91,progress\)/, 'the warp should disappear as the planet reaches full size');
-assert.match(html, /id="scroll-hint"/, 'the intro should include a scroll hint');
+assert.doesNotMatch(html, /scroll-hint|Scrolla för att utforska/, 'the intro should not show a scroll instruction under the centered name');
 assert.doesNotMatch(html, /gravity-warp|feTurbulence|feDisplacementMap/, 'the intro must not use a glitch or distortion filter');
 assert.equal((html.match(/id="universe-canvas"/g)||[]).length,1,'the experience must keep one shared WebGL canvas');
 assert.ok(styles.includes('height:420svh'), 'the scroll runway should be 40% longer before the planet reveal');
@@ -155,8 +155,10 @@ assert.match(main, /window\.scrollY\/Math\.max\(1,window\.innerHeight\*2\.8\)/, 
 assert.match(styles, /scroll-snap-type:y mandatory/, 'scroll should snap to deliberate stages rather than fling past the entire intro');
 assert.match(styles, /scroll-snap-stop:always/, 'a fast wheel or touch gesture must not skip the intermediate stage');
 assert.match(html, /scroll-stop--warp/, 'the intro should provide a dedicated warp-stage snap point');
-assert.match(styles, /font-size:clamp\(3\.9rem,26vw,6\.6rem\)/, 'the mobile title should scale up while remaining within the viewport');
-assert.match(main, /smoothstep\(\.12,\.58,progress\)/, 'the title should fade over a longer scroll interval');
+assert.match(styles, /width:min\(92vw,44\.5svh\)/, 'the title width should be constrained by both viewport width and height');
+assert.match(styles, /max-height:78svh/, 'the wordmark must stay inside short browser viewports');
+assert.match(styles, /top:50%/, 'the name should be centered in the visible viewport');
+assert.match(main, /smoothstep\(\.10,\.46,progress\)/, 'the title should fade noticeably faster without disappearing abruptly');
 assert.match(styles, /prefers-reduced-motion: reduce/, 'the intro must retain reduced-motion support');
 assert.match(main, /--title-blur/, 'the title should dissolve with a restrained blur as it fades');
 assert.match(styles, /mix-blend-mode:screen/, 'the hyperspace rays should blend as luminous light');
@@ -199,13 +201,18 @@ assert.match(html, /class="intro-wordmark"/, 'the homepage name should use the C
 assert.match(html, /aria-label="Milian Moléni Rudin"/, 'the SVG wordmark should retain an accessible name');
 assert.match(html, /M1126 2078L1196 2008H1242L1172 2078Z/, 'the missing É accent should be composed into the vector wordmark');
 assert.doesNotMatch(html, /fonts\.googleapis\.com\/css2\?family=Anton/, 'Anton should no longer load for the intro title');
-assert.match(styles, /\.intro-wordmark[\s\S]*?height:3\.2em/, 'the wordmark should scale from the responsive title size');
+assert.match(styles, /\.intro-wordmark[\s\S]*?width:100%; height:auto; max-width:100%; max-height:78svh/, 'the wordmark should preserve its intrinsic proportions within the viewport');
 assert.doesNotMatch(styles, /font-family:"Anton"/, 'the intro title should no longer use Anton');
 console.log('concrete-wordmark-check: PASS');
 
 assert.match(html,/id="intro-title"[^>]*aria-label="Milian Moléni Rudin"[\s\S]*?class="intro-wordmark"/,'the opening title should use an accessible inline SVG wordmark');
-assert.match(html,/M1126 2078L1196 2008H1242L1172 2078Z/,'the missing acute accent should be composed into the vector wordmark');
+assert.match(html,/M1150 1070L1185 1040H1230L1195 1070Z/,'the custom acute accent should sit above E without touching the neighboring rows');
 assert.doesNotMatch(html,/fonts\.googleapis\.com\/css2\?family=Anton/,'Anton should no longer load for the intro title');
-assert.match(styles,/\.intro-wordmark[\s\S]*?height:3\.2em/,'the vector wordmark should scale from the responsive title size');
+assert.match(styles,/\.intro-wordmark[\s\S]*?width:100%; height:auto; max-width:100%; max-height:78svh/,'the vector wordmark should preserve its aspect ratio and fit short viewports');
 assert.doesNotMatch(styles,/font-family:"Anton"/,'the intro title should no longer use Anton');
 console.log('concrete-wordmark-check: PASS');
+
+assert.doesNotMatch(styles,/\.scroll-hint|@keyframes scroll-nudge/,'the scroll instruction and its decorative animation should be fully removed');
+assert.match(html,/M1150 1070L1185 1040H1230L1195 1070Z/,'the accent must be drawn in the gap above the E glyph');
+assert.match(main,/1-smoothstep\(\.10,\.46,progress\)/,'the intro title should fade out sooner during the same scroll sequence');
+console.log('intro-viewport-and-accent-check: PASS');
