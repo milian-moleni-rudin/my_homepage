@@ -114,13 +114,13 @@ assert.match(styles, /rgba\(8,14,30,\.94\)/, 'glass should use a deep opaque mid
 assert.match(styles, /backdrop-filter:blur\(19px\) saturate\(1\.34\) brightness\(\.66\)/, 'glass should suppress the planet while retaining blurred star depth');
 assert.match(styles, /border-radius:clamp\(34px,5\.2vw,72px\)/, 'glass should form a large squircle surface');
 assert.match(styles, /transform:scale\(\.12\); transform-origin:var\(--origin-x,50%\) var\(--origin-y,50%\)/, 'glass should merge outward from the planet origin');
-assert.match(styles, /transition:opacity 460ms cubic-bezier/, 'glass material should establish before content appears');
+assert.match(styles, /transition:opacity 520ms cubic-bezier/, 'glass material should establish before content appears');
 assert.match(styles, /inset:clamp\(16px,4\.5vh,48px\) clamp\(14px,5\.5vw,84px\)/, 'glass should be a bounded panel rather than a full-screen overlay');
 assert.match(styles, /mix-blend-mode:screen/, 'prismatic reflections should blend into the material');
 assert.match(styles, /\.info-panel__light-trail[\s\S]*?z-index:4/, 'the wide reflection should pass over text');
 assert.match(styles, /\.info-panel__content \{[\s\S]*?z-index:3/, 'text should sit inside the panel composition beneath the subtle reflection');
-assert.match(styles, /transition:opacity 300ms ease 260ms/, 'text should appear after the material has formed');
-assert.match(styles, /visibility 0s linear 790ms/, 'panel should remain mounted until the glass close transition completes');
+assert.match(styles, /transition:opacity 340ms ease 330ms/, 'text should appear after the material has formed');
+assert.match(styles, /visibility 0s linear 950ms/, 'panel should remain mounted until the glass close transition completes');
 assert.match(styles, /transform:translate3d/, 'panel content should use transform-based motion');
 assert.doesNotMatch(styles.slice(styles.indexOf('/* Dark prismatic glass card'), styles.indexOf('.info-panel[hidden]')), /backdrop-filter:none/, 'panel surface must use a real dark glass material');
 
@@ -128,7 +128,10 @@ assert.match(panel, /getComputedStyle\(this\.element,'::before'\)/, 'merge origi
 assert.match(panel, /Escape/, 'panel should close with Escape');
 assert.match(panel, /\.focus\(\{preventScroll:true\}\)/, 'panel should manage keyboard focus');
 assert.match(panel, /event\.pseudoElement==='::before'&&event\.propertyName==='transform'/, 'close should wait for the full squircle collapse');
-assert.match(panel, /createRadialGradient/, 'the brush should use a soft prismatic reflection rather than a hard spot');
+assert.match(panel, /bezierCurveTo/, 'the reflection should have an organic, tapered brush silhouette rather than a circle');
+assert.match(panel, /createLinearGradient/, 'the brush should carry directional prismatic light across its stroke');
+assert.match(panel, /ctx\.filter='blur\\(8px\\)'/, 'the wide reflection should feather softly into the glass');
+assert.match(panel, /ctx\.lineWidth=13/, 'the brush should use a broad reflective filament');
 assert.match(panel, /ctx\.rotate\(this\.angle\)/, 'the broad brush should orient itself along pointer movement');
 assert.match(panel, /ctx\.clearRect\(0,0,this\.width,this\.height\)/, 'the brush must redraw cleanly without accumulated trails');
 assert.match(panel, /requestAnimationFrame\(this\.renderBrush\)/, 'only an active brush should schedule animation frames');
