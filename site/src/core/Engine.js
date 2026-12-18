@@ -11,7 +11,13 @@ export class Engine {
     this.resize();
   }
   setScene(scene){this.scenes.set(scene);}
-  setIntroProgress(progress){this.introProgress=Math.max(0,Math.min(1,progress));if(this.running&&this.input.reducedMotion)this.renderStatic();}
+  setIntroProgress(progress){
+    const next=Math.max(0,Math.min(1,progress));
+    const crossedPlanetBoundary=(this.introProgress<.5&&next>=.5)||(this.introProgress>=.5&&next<.5);
+    if(crossedPlanetBoundary){this.input.resetOrientation();this.scenes.activeScene?.resetPose?.();}
+    this.introProgress=next;
+    if(this.running&&this.input.reducedMotion)this.renderStatic();
+  }
   resize(){const rect=this.canvas.parentElement.getBoundingClientRect();this.renderer.resize(rect.width,rect.height);this.scenes.resize(rect.width,rect.height);if(this.running&&this.input.reducedMotion)this.renderStatic();}
   renderStatic(){this.input.update(0);this.scenes.update(0,this.elapsed,this.input);this.scenes.render(this.renderer,this.elapsed,this.introProgress);}
   onVisibilityChange(){if(document.hidden){this.stop();}else{this.start();}}

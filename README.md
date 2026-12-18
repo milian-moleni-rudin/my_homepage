@@ -8,9 +8,9 @@ A dependency-free, vanilla WebGL2 foundation for the Milian Moléni Rudin portfo
 - A scene manager with explicit enter/update/render/exit lifecycle.
 - Pointer and keyboard input, including a true static-render path for reduced-motion preferences.
 - A procedural blue marble planet, tilted multi-band rings with separate inner and outer ring families, fine ringlets, several dark divisions, atmosphere and a deep star field.
-- A scroll-driven hyperspace intro with ice-blue, white and restrained magenta streaks, followed by the existing planet reveal.
-- A three-row MILIAN / MOLÉNI / RUDIN title using Anton with a condensed display treatment (SIL Open Font License 1.1), with white / saturated royal-blue / white color treatment, responsive spacing and a subtle cobalt-blue nebula.
-- No framework, bundler or package manager. The intro display font is loaded from Google Fonts; Anton is designed by Vernon Adams and licensed under SIL Open Font License 1.1 (font files and license: https://github.com/google/fonts/tree/main/ofl/anton). The title nebula is CSS-only; all scene graphics and warp effects are rendered locally.
+- A scroll-driven hyperspace intro with ice-blue, white and restrained magenta streaks, followed by the existing planet reveal. The title-to-planet scroll runway is 40% longer, wheel scrolling is damped, and the planet pose resets whenever the transition crosses between title and planet.
+- A three-row MILIAN / MOLÉNI / RUDIN title using Anton with a condensed display treatment (SIL Open Font License 1.1), with white / saturated royal-blue / white color treatment, responsive spacing; the title has no separate nebula layer.
+- No framework, bundler or package manager. The intro display font is loaded from Google Fonts; Anton is designed by Vernon Adams and licensed under SIL Open Font License 1.1 (font files and license: https://github.com/google/fonts/tree/main/ofl/anton). All scene graphics and warp effects are rendered locally. The supplied CONCRETE font was inspected but is not included because its supplied license prohibits website distribution.
 
 ## Run locally
 

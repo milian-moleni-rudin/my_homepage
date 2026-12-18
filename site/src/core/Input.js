@@ -39,11 +39,15 @@ export class Input {
     if(event.pointerId!==undefined&&this.element.hasPointerCapture?.(event.pointerId))this.element.releasePointerCapture(event.pointerId);
   }
   onPointerLeave(){if(this.dragging)return;this.targetX=0;this.targetY=0;this.keys.clear();}
+  resetOrientation(){
+    this.dragRotationX=0;this.dragRotationY=0;this.velocityX=0;this.velocityY=0;
+    this.pointerX=0;this.pointerY=0;this.targetX=0;this.targetY=0;this.keys.clear();
+  }
   onKeyDown(event){
     if(this.reducedMotion)return;
     if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home'].includes(event.key))return;
     event.preventDefault();
-    if(event.key==='Home'){this.targetX=0;this.targetY=0;this.dragRotationX=0;this.dragRotationY=0;this.velocityX=0;this.velocityY=0;this.keys.clear();return;}
+    if(event.key==='Home'){this.resetOrientation();return;}
     this.keys.add(event.key);
     this.targetX=(this.keys.has('ArrowRight')?0.55:0)-(this.keys.has('ArrowLeft')?0.55:0);
     this.targetY=(this.keys.has('ArrowDown')?0.45:0)-(this.keys.has('ArrowUp')?0.45:0);

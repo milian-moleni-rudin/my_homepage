@@ -1,6 +1,7 @@
 export class PlanetScene {
   constructor(){this.rotation=0;this.pointerX=0;this.pointerY=0;this.dragRotationX=0;this.dragRotationY=0;this.elapsed=0;this.rotationSpeed=.068;this.reducedMotion=false;}
   enter(){this.rotation=0;}
+  resetPose(){this.rotation=0;this.dragRotationX=0;this.dragRotationY=0;}
   update(delta,elapsed,input){
     this.elapsed=elapsed;this.reducedMotion=input.reducedMotion;
     if(!input.reducedMotion&&!input.dragging)this.rotation+=delta*this.rotationSpeed;
