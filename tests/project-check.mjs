@@ -124,6 +124,7 @@ assert.match(styles, /visibility 0s linear 790ms/, 'panel should remain mounted 
 assert.match(styles, /transform:translate3d/, 'panel content should use transform-based motion');
 assert.doesNotMatch(styles.slice(styles.indexOf('/* Dark prismatic glass card'), styles.indexOf('.info-panel[hidden]')), /backdrop-filter:none/, 'panel surface must use a real dark glass material');
 
+assert.match(panel, /getComputedStyle\(this\.element,'::before'\)/, 'merge origin should be calculated against the squircle bounds');
 assert.match(panel, /Escape/, 'panel should close with Escape');
 assert.match(panel, /\.focus\(\{preventScroll:true\}\)/, 'panel should manage keyboard focus');
 assert.match(panel, /event\.pseudoElement==='::before'&&event\.propertyName==='transform'/, 'close should wait for the full squircle collapse');
