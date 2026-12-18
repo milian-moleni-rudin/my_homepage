@@ -42,7 +42,7 @@ body { min-width: 320px; min-height:100svh; background: #030914; }
 .scroll-hint span { display:inline-block; margin-right:9px; color:rgba(216,231,255,.82); animation:scroll-nudge 1.8s ease-in-out infinite; }
 @keyframes scroll-nudge { 0%,100% { transform:translateY(-2px); } 50% { transform:translateY(4px); } }
 .universe.is-planet-ready .intro-layer { visibility:hidden; }
-.universe.is-planet-ready .interaction-hint { opacity:.86; }
+.universe.is-planet-ready .interaction-hint { opacity:.86; visibility:visible; transition:opacity 260ms ease; }
 #universe-canvas:focus-visible { outline: none; }
 #universe-canvas { cursor: grab; }
 #universe-canvas.is-planet-hover { cursor: pointer; }
