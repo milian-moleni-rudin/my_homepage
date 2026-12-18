@@ -169,14 +169,14 @@ export class InformationPanel {
     ctx.clearRect(0,0,this.width,this.height);
     if(this.opacity>.006&&this.pointer){
       const press=this.pressStrength;
-      const intensity=this.opacity*(.34+press*.2);
+      const intensity=this.opacity*(.62+press*.24);
       const dx=this.target&&this.pointer?this.target.x-this.pointer.x:0;
       const dy=this.target&&this.pointer?this.target.y-this.pointer.y:0;
       const direction=Math.atan2(dy,dx);
       const rx=150+Math.min(28,Math.hypot(dx,dy)*.12);
       const ry=112;
       ctx.save();
-      ctx.globalCompositeOperation='soft-light';
+      ctx.globalCompositeOperation='screen';
       ctx.filter='blur(22px)';
       // Overlapping, edge-less reflectance fields alter the glass locally.
       // There is deliberately no stroke, cursor shape, or persistent paint.
