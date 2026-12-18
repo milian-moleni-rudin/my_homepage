@@ -23,10 +23,10 @@ assert.doesNotMatch(html, /<button[^>]*explore/i, 'the explore label is decorati
 assert.match(callout, /getPlanetTopAnchor\(\)/, 'callout must attach to the projected geometric top of the planet');
 assert.match(callout, /labelWidth-14/, 'horizontal line must be only slightly longer than the label');
 assert.match(callout, /bounds\.height\*\.095/, 'diagonal leader must scale with the viewport');
-assert.match(styles, /font: 500 clamp\(9px, \.82vw, 11px\)/);
+assert.match(styles, /font: 500 12px\\/1 -apple-system, BlinkMacSystemFont, "SF Pro Text"/);
 assert.match(styles, /letter-spacing: -\\.012em/);
-assert.match(styles, /info-panel__close[\\s\\S]*?border-radius:999px/, 'close control should use the same rounded glass language');
-assert.match(styles, /info-panel__close[\\s\\S]*?SF Pro Text/, 'close control should use the native system text stack');
+assert.match(styles, /\\.info-panel__close\\s*\\{[^}]*border-radius:999px/, 'close control should use the same rounded glass language');
+assert.match(styles, /\\.info-panel__close\\s*\\{[^}]*SF Pro Text/, 'close control should use the native system text stack');
 assert.match(styles, /stroke-width:\s*1\.15/);
 assert.doesNotMatch(html, /M\\s*[^\"]*C\\s/, 'explore leader must not use hand-drawn bezier curves');
 assert.doesNotMatch(html, /identity__name|scene-caption|interaction-hint/);
