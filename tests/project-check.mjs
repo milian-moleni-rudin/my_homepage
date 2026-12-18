@@ -141,13 +141,13 @@ assert.match(styles, /transition:opacity 620ms ease 90ms,transform 920ms cubic-b
 assert.match(styles, /#universe-canvas:focus-visible \{ outline: none; \}/, 'keyboard focus on the full-screen canvas must not draw a viewport-sized outline');
 
 assert.match(html, /class="experience"/, 'the page should provide a scrollable experience');
-assert.match(html, /id="intro-title"[^>]*>[\\s\\S]*?<span>MILIAN<\\/span>[\\s\\S]*?<span>MOLÈNI<\\/span>[\\s\\S]*?<span>RUDIN<\\/span>/, 'the opening title should use three stacked name rows with the correct accent');
+assert.match(html, /id="intro-title"[^>]*>[\s\S]*?<span>MILIAN<\/span>[\s\S]*?<span>MOLÈNI<\/span>[\s\S]*?<span>RUDIN<\/span>/, 'the opening title should use three stacked name rows with the correct accent');
 assert.match(html, /id="warp-field"/, 'the cinematic warp should share the existing universe rather than create another canvas');
 assert.match(styles, /font-family:Impact,Haettenschweiler/, 'the title should use a heavy condensed display font stack');
 assert.match(styles, /flex-direction:column/, 'the name rows should stack vertically');
 assert.match(styles, /repeating-conic-gradient/, 'the warp field should use lightweight radial streaks');
-assert.match(main, /warpIn=smoothstep\\(\\.17,\\.48,progress\\)/, 'the warp should build gradually during scroll');
-assert.match(main, /warpOut=1-smoothstep\\(\\.68,\\.87,progress\\)/, 'the warp should disappear as the planet reaches full size');
+assert.match(main, /warpIn=smoothstep\(\.17,\.48,progress\)/, 'the warp should build gradually during scroll');
+assert.match(main, /warpOut=1-smoothstep\(\.68,\.87,progress\)/, 'the warp should disappear as the planet reaches full size');
 assert.match(html, /id="scroll-hint"/, 'the intro should include a scroll hint');
 assert.doesNotMatch(html, /gravity-warp|feTurbulence|feDisplacementMap/, 'the intro must not use a glitch or distortion filter');
 assert.equal((html.match(/id="universe-canvas"/g)||[]).length,1,'the experience must keep one shared WebGL canvas');
