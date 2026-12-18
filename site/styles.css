@@ -12,6 +12,7 @@
 
 * { box-sizing: border-box; }
 html, body { width: 100%; min-height: 100%; margin: 0; overflow-x: hidden; }
+html.is-about-open { overflow-y:hidden; }
 html { background:#030914; scroll-snap-type:y mandatory; scroll-padding:0; overscroll-behavior-y:contain; }
 html.is-wheel-smoothing { scroll-snap-type:none; }
 body { min-width: 320px; min-height:100svh; background: #030914; }
@@ -136,6 +137,7 @@ body { min-width: 320px; min-height:100svh; background: #030914; }
 .info-panel.is-open {
   opacity:1; visibility:visible; pointer-events:auto;
   transition:opacity 300ms ease,visibility 0s;
+  touch-action:none;
 }
 .info-panel__return {
   position:absolute; z-index:2; top:clamp(24px,5vh,52px); right:clamp(24px,5vw,64px);
