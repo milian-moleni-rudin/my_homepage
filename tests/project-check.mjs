@@ -138,3 +138,7 @@ assert.match(styles, /\.info-panel\.is-open \.info-panel__close \{[\s\S]*?opacit
 assert.match(styles, /\.info-panel::after \{[\s\S]*?transform:scale\(\.025\) rotate\(-7deg\); transform-origin:var\(--origin-x,50%\) var\(--origin-y,50%\)/, 'reflection outline must start collapsed at the same origin as the glass surface');
 assert.match(styles, /\.info-panel\.is-open::after \{[\s\S]*?transform:scale\(1\) rotate\(0deg\)/, 'reflection outline must expand with the glass surface and collapse with it');
 assert.match(styles, /transition:opacity 620ms ease 90ms,transform 920ms cubic-bezier\(\.19,1,\.22,1\)/, 'reflection outline must share the material transition timing');
+
+assert.match(styles, /#universe-canvas:focus-visible \{ outline: none; \}/, 'keyboard focus on the full-screen canvas must not draw a viewport-sized outline');
+assert.match(styles, /\.universe:has\(#universe-canvas:focus-visible\) \.explore-label/, 'keyboard focus must retain a localized visible focus cue');
+assert.match(styles, /\.universe:has\(#universe-canvas:focus-visible\) \.explore-leader path/, 'the explore leader should reinforce the localized keyboard focus cue');
