@@ -140,21 +140,20 @@ assert.match(styles, /transition:opacity 620ms ease 90ms,transform 920ms cubic-b
 
 assert.match(styles, /#universe-canvas:focus-visible \{ outline: none; \}/, 'keyboard focus on the full-screen canvas must not draw a viewport-sized outline');
 
-assert.match(html, /class="experience"/, 'the page should provide a scrollable cinematic experience');
+assert.match(html, /class="experience"/, 'the page should provide a scrollable experience');
 assert.match(html, /id="intro-title">Milian Moléni Rudin</, 'the opening title should use the exact portfolio name');
 assert.match(html, /id="scroll-hint"/, 'the intro should include a scroll hint');
-assert.match(html, /id="gravity-warp"/, 'the title should use an organic displacement filter');
+assert.doesNotMatch(html, /gravity-warp|feTurbulence|feDisplacementMap/, 'the intro must not use a glitch or distortion filter');
 assert.equal((html.match(/id="universe-canvas"/g)||[]).length,1,'the experience must keep one shared WebGL canvas');
-assert.match(styles, /\.experience \{[^}]*height:220svh/, 'the scene should scroll through one sticky viewport');
-assert.match(styles, /\.universe \{[\s\S]*?position: sticky; top:0/, 'the same universe should remain fixed while the visitor scrolls');
-assert.match(main, /title\.style\.filter=.*gravity-warp/, 'the title should distort organically while it is pulled away');
-assert.match(main, /window\.scrollY\//, 'scroll position should continuously drive the intro');
-assert.match(main, /titleY=-viewportHeight/, 'the title should be pulled upward as the visitor scrolls');
-assert.match(main, /setIntroProgress\(visualProgress\)/, 'scroll progress should reach the renderer');
-assert.match(main, /is-planet-ready/, 'planet interaction should only activate at the end of the scroll');
+assert.match(styles, /\.experience \{[^}]*height:180svh/, 'the document should provide enough scroll distance to reveal the planet');
+assert.match(styles, /\.universe \{[\s\S]*?position: fixed; inset:0/, 'the same 3D universe must remain fixed to the viewport throughout scrolling');
+assert.match(main, /window\.scrollY\//, 'scroll position should drive the intro and planet reveal');
+assert.match(main, /smoothstep\(\.02,\.22,progress\)/, 'the title should simply fade away during the first scroll section');
+assert.match(main, /planetReady=progress>=\.28/, 'the planet should become interactive shortly after the title disappears');
 assert.match(engine, /this\.scenes\.render\(this\.renderer,this\.elapsed,this\.introProgress\)/, 'the engine should pass scroll progress on every frame');
-assert.match(scene, /introProgress<=\.66\?0/, 'planet rendering must wait until the title has disappeared');
-assert.match(renderer, /sceneState\.planetVisibility\?\?1/, 'the renderer should support a title-only phase');
-assert.match(renderer, /if\(planetVisibility<=0\)/, 'the renderer must skip every planet mesh during the title-only phase');
+assert.match(scene, /planetVisibility=introProgress>=\.28\?1:0/, 'the planet should appear at its original full scale rather than morphing');
+assert.match(renderer, /sceneState\.planetVisibility\?\?1/, 'the renderer should support hiding the planet while preserving the background');
+assert.match(renderer, /if\(planetVisibility<=0\)/, 'the renderer must skip planet meshes during the title-only opening');
 assert.equal((renderer.match(/this\.stars=this\.createStars\(starData\(\)\)/g)||[]).length,1,'the intro and planet must share the exact same starfield instance');
 assert.match(main, /engine\.input\.reducedMotion/, 'the intro must respect reduced-motion preferences');
+console.log('scroll-intro-check: PASS');
