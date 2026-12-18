@@ -57,7 +57,8 @@ body { min-width: 320px; min-height:100svh; background: #030914; }
   width:min(92vw,1320px); max-width:92vw; margin:0;
   color:#f4f6ff;
   font-family:"League Gothic","Arial Narrow",Impact,sans-serif;
-  font-size:clamp(5rem,14.8vw,14rem); font-weight:400; font-variation-settings:"wdth" 90;\n  -webkit-text-stroke:clamp(.65px,.11vw,1.6px); paint-order:stroke fill;
+  font-size:clamp(5rem,14.8vw,14rem); font-weight:400; font-variation-settings:"wdth" 90;
+  -webkit-text-stroke:clamp(.65px,.11vw,1.6px); paint-order:stroke fill;
   line-height:1.04; letter-spacing:.018em;
   font-kerning:normal; font-feature-settings:"kern";
   text-align:center; white-space:nowrap;
