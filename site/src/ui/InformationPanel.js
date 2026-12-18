@@ -9,7 +9,7 @@ export class InformationPanel {
     this.onPointerDown=this.onPointerDown.bind(this);this.onPointerLeave=this.onPointerLeave.bind(this);this.onResize=this.onResize.bind(this);
     this.renderBrush=this.renderBrush.bind(this);
     this.pointer=null;this.target=null;this.frame=0;this.lastFrame=0;
-    this.opacity=0;this.pressTime=0;this.pressStrength=0;
+    this.opacity=0;this.pressTime=0;this.pressStrength=0;this.angle=0;
     this.reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.canvas=document.createElement('canvas');this.canvas.className='info-panel__light-trail';
     this.canvas.setAttribute('aria-hidden','true');
@@ -89,8 +89,12 @@ export class InformationPanel {
       const dx=this.target.x-this.pointer.x,dy=this.target.y-this.pointer.y;
       const ease=1-Math.exp(-dt/52);
       this.pointer.x+=dx*ease;this.pointer.y+=dy*ease;
-      if(Math.hypot(dx,dy)>.45)this.opacity=Math.max(this.opacity,.76);
-      else this.opacity*=Math.exp(-dt/330);
+      if(Math.hypot(dx,dy)>.45){
+        const targetAngle=Math.atan2(dy,dx);
+        const angleDelta=Math.atan2(Math.sin(targetAngle-this.angle),Math.cos(targetAngle-this.angle));
+        this.angle+=angleDelta*(1-Math.exp(-dt/68));
+        this.opacity=Math.max(this.opacity,.76);
+      }else this.opacity*=Math.exp(-dt/330);
     }else this.opacity*=Math.exp(-dt/260);
     if(this.pressStrength>0){this.pressTime+=dt;this.pressStrength=Math.max(0,1-this.pressTime/460);}
     const ctx=this.context;ctx.clearRect(0,0,this.width,this.height);
@@ -99,6 +103,7 @@ export class InformationPanel {
       const radius=118+pulse*24;
       ctx.save();ctx.globalCompositeOperation='screen';
       ctx.translate(this.pointer.x,this.pointer.y);
+      ctx.rotate(this.angle);
       ctx.scale(1.72,.76);
       const brush=ctx.createRadialGradient(0,0,0,0,0,radius);
       brush.addColorStop(0,'rgba(102,137,205,'+(this.opacity*.105+pulse*.018)+')');
