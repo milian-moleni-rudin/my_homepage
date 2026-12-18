@@ -196,7 +196,7 @@ assert.doesNotMatch(styles, /\.intro-nebula|--nebula-opacity/,'the title-only ne
 assert.doesNotMatch(main, /introNebula|nebulaOpacity|--nebula-opacity/,'the title-only nebula must not be updated by scroll code');
 assert.match(styles, /\.scroll-stop--warp \{ top:140svh; \}/,'the warp stage should move 40% farther into the scroll runway');
 assert.match(styles, /\.scroll-stop--planet \{ top:280svh; \}/,'the planet stage should begin after the extended 2.8 viewport runway');
-assert.match(scrollController, /deltaY\*\.62/,'mouse-wheel input should be damped rather than using full native wheel speed');
+assert.match(scrollController, /delta\*\.62/,'mouse-wheel input should be damped rather than using full native wheel speed');
 assert.match(scrollController, /Math\.exp\(-delta\*7\)/,'wheel movement should ease gradually toward its target');
 assert.match(scrollController, /is-wheel-smoothing/,'scroll snap should be suspended only while the eased wheel movement is active');
 assert.match(main, /new ScrollController\(\)/,'the experience should install the damped scroll controller');
