@@ -1,6 +1,5 @@
 import { Engine } from './src/core/Engine.js';
 import { PlanetScene } from './src/scenes/PlanetScene.js';
-import { ExploreCallout } from './src/ui/ExploreCallout.js';
 import { InformationPanel } from './src/ui/InformationPanel.js';
 
 const canvas=document.querySelector('#universe-canvas');
@@ -10,7 +9,6 @@ const hint=document.querySelector('#interaction-hint');
 
 try {
   const engine=new Engine(canvas,status,errorPanel,hint);
-  const exploreCallout=new ExploreCallout(canvas.parentElement,engine.renderer);
   const informationPanel=new InformationPanel(canvas.parentElement,canvas);
   engine.input.onTap=(event)=>{if(!informationPanel.isOpen&&engine.renderer.isPlanetHit(event.clientX,event.clientY))informationPanel.open(engine.renderer.getPlanetCenter());};
   const updatePlanetHover=(event)=>{
@@ -28,7 +26,7 @@ try {
   window.addEventListener('pagehide',()=>informationPanel.dispose(),{once:true});
   engine.setScene(new PlanetScene());
   engine.start();
-  window.addEventListener('pagehide',()=>{canvas.removeEventListener('pointermove',updatePlanetHover);canvas.removeEventListener('pointerleave',clearPlanetHover);exploreCallout.dispose();engine.dispose();},{once:true});
+  window.addEventListener('pagehide',()=>{canvas.removeEventListener('pointermove',updatePlanetHover);canvas.removeEventListener('pointerleave',clearPlanetHover);engine.dispose();},{once:true});
 } catch(error) {
   console.error('[Portfolio Engine]',error);
   errorPanel.hidden=false;
