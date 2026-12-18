@@ -14,16 +14,16 @@ export class ScrollController {
     window.addEventListener('touchstart',this.onTouchStart,{passive:true});
   }
   onWheel(event) {
-    if(this.reducedMotion||event.ctrlKey||Math.abs(event.deltaY)<.5)return;
+    if(this.reducedMotion||event.ctrlKey||Math.abs(event.deltaY)<.05)return;
     event.preventDefault();
     const scale=event.deltaMode===1?16:event.deltaMode===2?window.innerHeight:1;
-    const delta=event.deltaY*scale*.62;
+    const delta=event.deltaY*scale*.82;
     const current=window.scrollY;
     if(!this.active)this.targetY=current;
     const maxY=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);
     this.targetY=Math.max(0,Math.min(maxY,this.targetY+delta));
-    // Keep input immediately visible, then ease the remaining distance over a longer interval.
-    const immediateY=Math.max(0,Math.min(maxY,current+delta*.12));
+    // Start with a clear immediate response, then ease the remaining distance over the same smooth curve.
+    const immediateY=Math.max(0,Math.min(maxY,current+delta*.34));
     if(Math.abs(immediateY-current)>.1)window.scrollTo({top:immediateY,behavior:'instant'});
     this.lastInputAt=performance.now();
     if(!this.active){this.active=true;this.root.classList.add('is-wheel-smoothing');}
