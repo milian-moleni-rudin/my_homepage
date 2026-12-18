@@ -39,7 +39,11 @@ export class InformationPanel {
     this.returnFocus?.focus({preventScroll:true});
     this.onClosed?.();
   }
-  onKeyDown(event){if(event.key==='Escape'&&this.isOpen){event.preventDefault();this.close();}}
+  onKeyDown(event){
+    if(!this.isOpen)return;
+    if(event.key==='Escape'){event.preventDefault();this.close();return;}
+    if(event.key==='Tab'){event.preventDefault();this.returnButton?.focus({preventScroll:true});}
+  }
   dispose(){
     this.element?.removeEventListener('transitionend',this.onTransitionEnd);
     this.returnButton?.removeEventListener('click',this.onReturn);
