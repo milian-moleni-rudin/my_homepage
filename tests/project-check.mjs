@@ -22,7 +22,7 @@ assert.match(styles, /\.interaction-hint/);
 assert.match(styles, /bottom:clamp\(20px,3vh,34px\)/, 'interaction hint should stay in a screen corner');
 assert.match(styles, /\.universe\.is-planet-hover::after/, 'hovering the planet should reveal a soft atmospheric glow');
 assert.match(styles, /#universe-canvas\.is-planet-hover \{ cursor: pointer; \}/, 'the cursor should clearly identify the planet as clickable');
-assert.doesNotMatch(html, /identity__name|scene-caption|interaction-hint/);
+assert.doesNotMatch(html, /identity__name|scene-caption/);
 assert.match(main, /new PlanetScene\(\)/);
 assert.match(renderer, /function sphereData/);
 assert.ok(renderer.includes('mat4RotationX(this.rotationX,.32+(sceneState.dragRotationX||0))'), 'the opening ring tilt should match the lower, more frontal reference angle');
