@@ -15,6 +15,7 @@ export class ScrollController {
     window.addEventListener('touchstart',this.onTouchStart,{passive:true});
   }
   onWheel(event) {
+    if(this.root.classList.contains('is-about-open')){event.preventDefault();return;}
     if(this.reducedMotion||event.ctrlKey||Math.abs(event.deltaY)<.05)return;
     event.preventDefault();
     const scale=event.deltaMode===1?16:event.deltaMode===2?window.innerHeight:1;
