@@ -117,9 +117,17 @@ assert.match(styles, /transform:scale\(\.12\); transform-origin:var\(--origin-x,
 assert.match(styles, /transition:opacity 460ms cubic-bezier/, 'glass material should establish before content appears');
 assert.match(styles, /inset:clamp\(16px,4\.5vh,48px\) clamp\(14px,5\.5vw,84px\)/, 'glass should be a bounded panel rather than a full-screen overlay');
 assert.match(styles, /mix-blend-mode:screen/, 'prismatic reflections should blend into the material');
-assert.match(styles, /\.info-panel__light-trail[\\s\\S]*?z-index:4/, 'the wide reflection should pass over text');
-assert.match(styles, /\.info-panel__content \\{[\\s\\S]*?z-index:3/, 'text should sit inside the panel composition beneath the subtle reflection');
+assert.match(styles, /\.info-panel__light-trail[\s\S]*?z-index:4/, 'the wide reflection should pass over text');
+assert.match(styles, /\.info-panel__content \{[\s\S]*?z-index:3/, 'text should sit inside the panel composition beneath the subtle reflection');
 assert.match(styles, /transition:opacity 300ms ease 260ms/, 'text should appear after the material has formed');
 assert.match(styles, /visibility 0s linear 790ms/, 'panel should remain mounted until the glass close transition completes');
 assert.match(styles, /transform:translate3d/, 'panel content should use transform-based motion');
-assert.doesNotMatch(styles.slice(styles.indexOf('/* Dark prismatic glass card'), styles.indexOf('.info-panel[hidden]')), /background:transparent; border:0; box-shadow:none;[\\s\\S]*?backdrop-filter:none/, 'panel surface must not remain a transparent full-screen layer');
+assert.doesNotMatch(styles.slice(styles.indexOf('/* Dark prismatic glass card'), styles.indexOf('.info-panel[hidden]')), /backdrop-filter:none/, 'panel surface must use a real dark glass material');
+
+assert.match(panel, /Escape/, 'panel should close with Escape');
+assert.match(panel, /\.focus\(\{preventScroll:true\}\)/, 'panel should manage keyboard focus');
+assert.match(panel, /event\.pseudoElement==='::before'&&event\.propertyName==='transform'/, 'close should wait for the full squircle collapse');
+assert.match(panel, /createRadialGradient/, 'the brush should use a soft prismatic reflection rather than a hard spot');
+assert.match(panel, /ctx\.clearRect\(0,0,this\.width,this\.height\)/, 'the brush must redraw cleanly without accumulated trails');
+assert.match(panel, /requestAnimationFrame\(this\.renderBrush\)/, 'only an active brush should schedule animation frames');
+assert.match(panel, /prefers-reduced-motion/, 'panel interaction should respect reduced motion');
