@@ -114,7 +114,7 @@ assert.match(styles, /1160ms cubic-bezier\(\.16,1,\.3,1\)/, 'the material merge 
 assert.match(styles, /glass-surface-reflection 28s ease-in-out/, 'the glass surface reflection should move slowly and subtly');
 assert.match(styles, /visibility 0s linear 1260ms/, 'the panel must remain mounted through the full reverse merge');
 assert.match(styles, /transition:opacity 420ms ease 480ms/, 'content should appear only after the material reaches the panel');
-assert.match(styles, /mix-blend-mode:soft-light/, 'pointer response should blend into the material rather than appear as a light overlay');
+assert.match(styles, /mix-blend-mode:screen/, 'pointer response should blend into the material rather than appear as a light overlay');
 assert.match(styles, /prefers-reduced-motion:reduce/, 'panel should respect reduced motion');
 assert.match(panel, /getComputedStyle\(this\.element,'::before'\)/, 'merge origin should be calculated against the squircle bounds');
 assert.match(panel, /Escape/, 'panel should close with Escape');
