@@ -169,7 +169,7 @@ export class InformationPanel {
     ctx.clearRect(0,0,this.width,this.height);
     if(this.opacity>.006&&this.pointer){
       const press=this.pressStrength;
-      const intensity=this.opacity*(.42+press*.18);
+      const intensity=this.opacity*(.3+press*.18);
       const dx=this.target&&this.pointer?this.target.x-this.pointer.x:0;
       const dy=this.target&&this.pointer?this.target.y-this.pointer.y:0;
       const direction=Math.atan2(dy,dx);
@@ -180,13 +180,13 @@ export class InformationPanel {
       ctx.filter='blur(22px)';
       // Overlapping, edge-less reflectance fields alter the glass locally.
       // There is deliberately no stroke, cursor shape, or persistent paint.
-      this.drawReflectance(ctx,this.pointer.x,this.pointer.y,rx*1.08,ry*.92,direction,intensity,[
+      this.drawReflectance(ctx,this.pointer.x,this.pointer.y,rx*1.24,ry*.68,direction,intensity*.42,[
         'rgba(95,143,224,ALPHA)','rgba(79,115,192,ALPHA)','rgba(65,91,157,ALPHA)'
       ]);
-      this.drawReflectance(ctx,this.pointer.x-rx*.24,this.pointer.y-ry*.28,rx*.78,ry*.72,direction-.48,intensity*.72,[
+      this.drawReflectance(ctx,this.pointer.x-rx*.32,this.pointer.y-ry*.25,rx*.9,ry*.82,direction-.48,intensity*.9,[
         'rgba(119,132,215,ALPHA)','rgba(104,119,197,ALPHA)','rgba(78,93,164,ALPHA)'
       ]);
-      this.drawReflectance(ctx,this.pointer.x+rx*.26,this.pointer.y+ry*.24,rx*.7,ry*.78,direction+.38,intensity*.52,[
+      this.drawReflectance(ctx,this.pointer.x+rx*.28,this.pointer.y+ry*.2,rx*.84,ry*.92,direction+.38,intensity*.76,[
         'rgba(75,153,190,ALPHA)','rgba(76,127,178,ALPHA)','rgba(68,99,151,ALPHA)'
       ]);
       ctx.restore();
