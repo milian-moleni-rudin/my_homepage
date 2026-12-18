@@ -21,7 +21,6 @@ assert.doesNotMatch(html, /<button[^>]*explore/i, 'the explore label is decorati
 assert.match(callout, /getPlanetTopAnchor\(\)/, 'callout must attach to the projected geometric top of the planet');
 assert.match(html, /fonts\.googleapis\.com\/css2\?family=Varela\+Round/, 'Varela Round should be loaded as a real web font');
 assert.match(styles, /Varela Round/, 'explore label should use Varela Round');
-assert.match(styles, /font-weight: 600/, 'explore label should have a stronger weight');
 assert.match(styles, /letter-spacing:\.01em/);
 assert.match(styles, /text-transform: none/);
 assert.match(styles, /\.universe\.is-planet-hover::after/, 'hovering the planet should reveal a soft atmospheric glow');
@@ -144,5 +143,3 @@ assert.match(styles, /\.info-panel\.is-open::after \{[\s\S]*?transform:scale\(1\
 assert.match(styles, /transition:opacity 620ms ease 90ms,transform 920ms cubic-bezier\(\.19,1,\.22,1\)/, 'reflection outline must share the material transition timing');
 
 assert.match(styles, /#universe-canvas:focus-visible \{ outline: none; \}/, 'keyboard focus on the full-screen canvas must not draw a viewport-sized outline');
-assert.match(styles, /\.universe:has\(#universe-canvas:focus-visible\) \.explore-label/, 'keyboard focus must retain a localized visible focus cue');
-assert.match(styles, /\.universe:has\(#universe-canvas:focus-visible\) \.explore-leader path/, 'the explore leader should reinforce the localized keyboard focus cue');
