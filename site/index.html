@@ -13,24 +13,38 @@
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <main class="universe" aria-label="Interaktiv planetmiljö">
-    <canvas id="universe-canvas" aria-label="Öppna information om Milian" role="button" tabindex="0"></canvas>
-    <div class="vignette" aria-hidden="true"></div>
+  <main class="experience" id="experience" aria-label="Portfolio i rymden">
+    <section class="universe" aria-label="Interaktiv planetmiljö">
+      <canvas id="universe-canvas" aria-label="Interagera med planeten" role="button" tabindex="-1"></canvas>
+      <div class="vignette" aria-hidden="true"></div>
 
-    <span class="interaction-hint" aria-hidden="true">Klicka för att interagera</span>
-    <section class="info-panel" id="information-panel" aria-label="Om mig" aria-hidden="true" inert hidden>
-      <button class="info-panel__close" type="button" aria-label="Stäng informationsrutan"><span>Stäng</span></button>
-      <div class="info-panel__content">
-        <h1>Om mig</h1>
-        <p>Hej! Jag heter Milian och är intresserad av vetenskap, teknik, kreativitet och hur världen fungerar.</p>
+      <svg class="visual-filters" aria-hidden="true" focusable="false">
+        <filter id="gravity-warp" x="-35%" y="-45%" width="170%" height="190%">
+          <feTurbulence type="fractalNoise" baseFrequency=".012 .075" numOctaves="2" seed="17" result="turbulence"/>
+          <feDisplacementMap in="SourceGraphic" in2="turbulence" scale="24" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+      </svg>
+
+      <div class="intro-layer" id="intro-layer" aria-hidden="false">
+        <h1 class="intro-title" id="intro-title">Milian Moléni Rudin</h1>
+        <p class="scroll-hint" id="scroll-hint"><span aria-hidden="true">↓</span> Scrolla för att utforska</p>
+      </div>
+
+      <span class="interaction-hint" id="interaction-hint" aria-hidden="true">Klicka för att interagera</span>
+      <section class="info-panel" id="information-panel" aria-label="Om mig" aria-hidden="true" inert hidden>
+        <button class="info-panel__close" type="button" aria-label="Stäng informationsrutan"><span>Stäng</span></button>
+        <div class="info-panel__content">
+          <h1>Om mig</h1>
+          <p>Hej! Jag heter Milian och är intresserad av vetenskap, teknik, kreativitet och hur världen fungerar.</p>
+        </div>
+      </section>
+
+      <span class="sr-only" id="render-status" role="status" aria-live="polite">LADDAR</span>
+      <div class="error-panel" id="webgl-error" role="status" hidden>
+        <p class="error-panel__title">3D-rendering är inte tillgänglig</p>
+        <p>Den här upplevelsen kräver en webbläsare med stöd för WebGL 2.</p>
       </div>
     </section>
-
-    <span class="sr-only" id="render-status" role="status" aria-live="polite">LADDAR</span>
-    <div class="error-panel" id="webgl-error" role="status" hidden>
-      <p class="error-panel__title">3D-rendering är inte tillgänglig</p>
-      <p>Den här upplevelsen kräver en webbläsare med stöd för WebGL 2.</p>
-    </div>
   </main>
   <script type="module" src="./main.js"></script>
 </body>
