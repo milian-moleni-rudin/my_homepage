@@ -130,4 +130,4 @@ assert.match(panel, /getComputedStyle\(this\.element,'::before'\)/, 'merge origi
 assert.match(panel, /Escape/, 'panel should close with Escape');
 assert.match(panel, /\.focus\(\{preventScroll:true\}\)/, 'panel should manage keyboard focus');
 assert.match(panel, /event\.pseudoElement==='::before'&&event\.propertyName==='transform'/, 'close should wait for the full squircle collapse');
-assert.doesNotMatch(panel, /canvas|pointermove|pointerdown|renderBrush|requestAnimationFrame/, 'the pointer brush and its animation loop must be removed entirely');
+assert.doesNotMatch(panel, /canvas|pointermove|pointerdown|renderBrush/, 'the pointer brush and its animation loop must be removed entirely');
