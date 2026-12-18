@@ -9,8 +9,8 @@
   <script>history.scrollRestoration="manual";window.scrollTo(0,0);window.addEventListener("pageshow",event=>{if(event.persisted)window.scrollTo(0,0)});</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Bowlby+One+SC&display=swap" as="style">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One+SC&display=swap">
+  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&display=swap" as="style">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&display=swap">
   <link rel="preload" href="./styles.css" as="style">
   <link rel="stylesheet" href="./styles.css">
 </head>
@@ -41,6 +41,9 @@
         <p>Den här upplevelsen kräver en webbläsare med stöd för WebGL 2.</p>
       </div>
     </section>
+    <span class="scroll-stop scroll-stop--start" aria-hidden="true"></span>
+    <span class="scroll-stop scroll-stop--warp" aria-hidden="true"></span>
+    <span class="scroll-stop scroll-stop--planet" aria-hidden="true"></span>
   </main>
   <script type="module" src="./main.js"></script>
 </body>
