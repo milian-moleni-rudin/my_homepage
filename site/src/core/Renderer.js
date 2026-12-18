@@ -235,7 +235,7 @@ export class Renderer {
     this.view=mat4Identity();this.projection=mat4Identity();this.viewProjection=mat4Identity();this.model=mat4Identity();this.mvp=mat4Identity();
     this.rotationX=mat4Identity();this.rotationY=mat4Identity();this.rotationZ=mat4Identity();this.translation=mat4Identity();this.sceneScale=mat4Identity();
     this.atmosphereScale=mat4Identity();this.atmosphereModel=mat4Identity();this.atmosphereMvp=mat4Identity();this.atmosphereView=mat4Identity();
-    this.camera=[0,0,8.2];this.cameraDistance=8.2;this.target=[0,0,0];this.up=[0,1,0];
+    this.camera=[0,0,8.2];this.cameraDistance=8.2;this.target=[0,0,0];this.up=[0,1,0];this.worldLight=[-.72,.42,.55];this.localLight=new Float32Array(3);this.viewLight=new Float32Array(3);
     try { this.init(); } catch(error) { this.dispose(); throw error; }
   }
   track(resource,type){this.resources.push([resource,type]);return resource;}
@@ -311,11 +311,11 @@ export class Renderer {
     const planetVisibility=Math.max(0,Math.min(1,sceneState.planetVisibility??1));
     if(planetVisibility<=0){gl.bindVertexArray(null);this.frame++;return;}
     const reveal=planetVisibility*planetVisibility*(3-2*planetVisibility);
-    const planetScale=.56+.44*reveal;
+    const planetScale=.02+.98*reveal;
     const spin=sceneState.rotation;mat4RotationX(this.rotationX,.32+(sceneState.dragRotationX||0));mat4RotationY(this.rotationY,spin);mat4RotationZ(this.rotationZ,-.22);mat4Translation(this.translation,0,.12,0);mat4Multiply(this.model,this.translation,this.rotationZ);mat4Multiply(this.model,this.model,this.rotationY);mat4Multiply(this.model,this.model,this.rotationX);mat4Scale(this.sceneScale,planetScale,planetScale,planetScale);mat4Multiply(this.model,this.model,this.sceneScale);mat4Multiply(this.mvp,this.viewProjection,this.model);
-    gl.useProgram(this.planetProgram);gl.bindVertexArray(this.planet.vao);gl.uniformMatrix4fv(this.locations.planet.mvp,false,this.mvp);gl.uniformMatrix4fv(this.locations.planet.model,false,this.model);gl.uniformMatrix4fv(this.locations.planet.normal,false,this.model);gl.uniform3f(this.locations.planet.camera,this.camera[0],this.camera[1],this.camera[2]);const worldLight=[-.72,.42,.55];const localLight=[this.model[0]*worldLight[0]+this.model[1]*worldLight[1]+this.model[2]*worldLight[2],this.model[4]*worldLight[0]+this.model[5]*worldLight[1]+this.model[6]*worldLight[2],this.model[8]*worldLight[0]+this.model[9]*worldLight[1]+this.model[10]*worldLight[2]];gl.uniform3f(this.locations.planet.light,...worldLight);gl.uniform3f(this.locations.planet.localLight,...localLight);gl.uniform1f(this.locations.planet.time,elapsed);gl.drawElements(gl.TRIANGLES,this.planet.count,this.planet.indexType,0);
+    gl.useProgram(this.planetProgram);gl.bindVertexArray(this.planet.vao);gl.uniformMatrix4fv(this.locations.planet.mvp,false,this.mvp);gl.uniformMatrix4fv(this.locations.planet.model,false,this.model);gl.uniformMatrix4fv(this.locations.planet.normal,false,this.model);gl.uniform3f(this.locations.planet.camera,this.camera[0],this.camera[1],this.camera[2]);const worldLight=this.worldLight,localLight=this.localLight;localLight[0]=this.model[0]*worldLight[0]+this.model[1]*worldLight[1]+this.model[2]*worldLight[2];localLight[1]=this.model[4]*worldLight[0]+this.model[5]*worldLight[1]+this.model[6]*worldLight[2];localLight[2]=this.model[8]*worldLight[0]+this.model[9]*worldLight[1]+this.model[10]*worldLight[2];gl.uniform3f(this.locations.planet.light,worldLight[0],worldLight[1],worldLight[2]);gl.uniform3f(this.locations.planet.localLight,localLight[0],localLight[1],localLight[2]);gl.uniform1f(this.locations.planet.time,elapsed);gl.drawElements(gl.TRIANGLES,this.planet.count,this.planet.indexType,0);
     mat4Scale(this.atmosphereScale,1.035,1.035,1.035);mat4Multiply(this.atmosphereModel,this.model,this.atmosphereScale);mat4Multiply(this.atmosphereMvp,this.viewProjection,this.atmosphereModel);
-    gl.enable(gl.BLEND);gl.depthMask(false);gl.useProgram(this.atmosphereProgram);gl.bindVertexArray(this.atmosphere.vao);gl.uniformMatrix4fv(this.locations.atmosphere.mvp,false,this.atmosphereMvp);mat4Multiply(this.atmosphereView,this.view,this.atmosphereModel);gl.uniformMatrix4fv(this.locations.atmosphere.modelView,false,this.atmosphereView);const viewLight=[this.view[0]*worldLight[0]+this.view[4]*worldLight[1]+this.view[8]*worldLight[2],this.view[1]*worldLight[0]+this.view[5]*worldLight[1]+this.view[9]*worldLight[2],this.view[2]*worldLight[0]+this.view[6]*worldLight[1]+this.view[10]*worldLight[2]];gl.uniform3f(this.locations.atmosphere.viewLight,...viewLight);gl.drawElements(gl.TRIANGLES,this.atmosphere.count,this.atmosphere.indexType,0);
+    gl.enable(gl.BLEND);gl.depthMask(false);gl.useProgram(this.atmosphereProgram);gl.bindVertexArray(this.atmosphere.vao);gl.uniformMatrix4fv(this.locations.atmosphere.mvp,false,this.atmosphereMvp);mat4Multiply(this.atmosphereView,this.view,this.atmosphereModel);gl.uniformMatrix4fv(this.locations.atmosphere.modelView,false,this.atmosphereView);const viewLight=this.viewLight;viewLight[0]=this.view[0]*worldLight[0]+this.view[4]*worldLight[1]+this.view[8]*worldLight[2];viewLight[1]=this.view[1]*worldLight[0]+this.view[5]*worldLight[1]+this.view[9]*worldLight[2];viewLight[2]=this.view[2]*worldLight[0]+this.view[6]*worldLight[1]+this.view[10]*worldLight[2];gl.uniform3f(this.locations.atmosphere.viewLight,viewLight[0],viewLight[1],viewLight[2]);gl.drawElements(gl.TRIANGLES,this.atmosphere.count,this.atmosphere.indexType,0);
     // A separate animated cloud shell gives the atmosphere real parallax and soft edge breakup.
     mat4Scale(this.atmosphereScale,1.014,1.014,1.014);
     mat4Multiply(this.atmosphereModel,this.model,this.atmosphereScale);
@@ -324,12 +324,12 @@ export class Renderer {
     gl.depthMask(false);gl.useProgram(this.cloudProgram);gl.bindVertexArray(this.cloudShell.vao);
     gl.uniformMatrix4fv(this.locations.cloud.mvp,false,this.atmosphereMvp);
     gl.uniformMatrix4fv(this.locations.cloud.modelView,false,this.atmosphereView);
-    gl.uniform1f(this.locations.cloud.time,elapsed);gl.uniform3f(this.locations.cloud.localLight,...localLight);
+    gl.uniform1f(this.locations.cloud.time,elapsed);gl.uniform3f(this.locations.cloud.localLight,localLight[0],localLight[1],localLight[2]);
     gl.drawElements(gl.TRIANGLES,this.cloudShell.count,this.cloudShell.indexType,0);
     // Draw both ring faces. The planet depth buffer hides the far side while the near side remains visible.
     gl.disable(gl.CULL_FACE);
     gl.depthMask(false);gl.useProgram(this.ringProgram);gl.bindVertexArray(this.ring.vao);
-    gl.uniformMatrix4fv(this.locations.ring.mvp,false,this.mvp);gl.uniform1f(this.locations.ring.time,elapsed);gl.uniform3f(this.locations.ring.localLight,...localLight);
+    gl.uniformMatrix4fv(this.locations.ring.mvp,false,this.mvp);gl.uniform1f(this.locations.ring.time,elapsed);gl.uniform3f(this.locations.ring.localLight,localLight[0],localLight[1],localLight[2]);
     gl.drawElements(gl.TRIANGLES,this.ring.count,this.ring.indexType,0);gl.depthMask(true);
     gl.bindVertexArray(null);this.frame++;
   }
