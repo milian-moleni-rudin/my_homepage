@@ -14,6 +14,7 @@ export class InformationPanel {
   open(){
     if(this.isOpen||!this.element)return;
     this.isOpen=true;
+    document.documentElement.classList.add('is-about-open');
     this.element.hidden=false;this.element.inert=false;this.element.setAttribute('aria-hidden','false');
     this.onOpen?.();
     requestAnimationFrame(()=>{
@@ -27,6 +28,7 @@ export class InformationPanel {
     this.isOpen=false;
     this.element.classList.remove('is-open');
     this.element.inert=true;this.element.setAttribute('aria-hidden','true');
+    document.documentElement.classList.remove('is-about-open');
     this.onClose?.();
     if(this.reducedMotion)this.finishClose();
   }
