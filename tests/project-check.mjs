@@ -174,10 +174,10 @@ console.log('scroll-intro-check: PASS');
 
 assert.ok(html.includes('scrollRestoration="manual"'), 'browser scroll restoration must not override the intro start position');
 assert.ok(main.includes('window.scrollTo(0, 0)'), 'a page load should reset the scroll position');
-assert.ok(main.includes('titleOffset=-titleTravel*window.innerHeight*1.22') && main.includes('calc(-50% + var(--title-y,0px))'), 'the title should start centered and then travel above the viewport');
+assert.ok(main.includes('titleOffset=-titleTravel*window.innerHeight*1.22') && styles.includes('calc(-50% + var(--title-y,0px))'), 'the title should start centered and then travel above the viewport');
 assert.ok(panel.includes('this.onOpen=null') && panel.includes('this.onClosed?.()'), 'panel lifecycle should pause and resume the renderer');
 assert.ok(renderer.includes('this.localLight=new Float32Array(3)') && renderer.includes('this.viewLight=new Float32Array(3)'), 'lighting vectors should be reused instead of allocated per frame');
 assert.ok(main.includes('informationPanel.onOpen=()=>engine.stop()'), 'WebGL animation should pause while the information panel is open');
 assert.ok(main.includes('titleTravel=engine.input.reducedMotion?(progress>0?1:0):smoothstep(.055,.48,progress)'), 'the title transition should respect reduced motion');
-assert.ok(main.includes('titleOffset=-titleTravel*window.innerHeight*1.22') && main.includes('calc(-50% + var(--title-y,0px))'), 'the title should start centered and then travel above the viewport');
+assert.ok(main.includes('titleOffset=-titleTravel*window.innerHeight*1.22') && styles.includes('calc(-50% + var(--title-y,0px))'), 'the title should start centered and then travel above the viewport');
 assert.ok(scene.includes('(introProgress-.50)/.36'), 'the planet should be revealed continuously after the title leaves');
