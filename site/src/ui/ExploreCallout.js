@@ -19,7 +19,7 @@ export class ExploreCallout {
     const left=Math.min(bounds.width-labelBounds.width-18,Math.max(18,anchor.x+34));
     const top=Math.max(18,anchor.y-labelBounds.height-22);
     this.label.style.left:left.toFixed(2)+'px';
-    this.label.style.top:top.toFixed(2)+'px';
+    this.label.style.top=top.toFixed(2)+'px';
     this.label.classList?.add('is-positioned');
   }
 
