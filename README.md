@@ -9,8 +9,8 @@ A dependency-free, vanilla WebGL2 foundation for the Milian Moléni Rudin portfo
 - Pointer and keyboard input, including a true static-render path for reduced-motion preferences.
 - A procedural blue marble planet, tilted multi-band rings with separate inner and outer ring families, fine ringlets, several dark divisions, atmosphere and a deep star field.
 - A scroll-driven hyperspace intro with ice-blue, white and restrained magenta streaks, followed by the existing planet reveal.
-- A three-row MILIAN / MOLÉNI / RUDIN title using Big Shoulders Display Black (SIL Open Font License 1.1), with white / indigo / white color treatment, responsive spacing and a subtle violet-blue nebula.
-- No framework, bundler or package manager. The intro display font is loaded from Google Fonts; Big Shoulders Display is designed by Patric King and licensed under SIL Open Font License 1.1 (font files and license: https://github.com/google/fonts/tree/main/ofl/bigshouldersdisplay). The title nebula is CSS-only; all scene graphics and warp effects are rendered locally.
+- A three-row MILIAN / MOLÉNI / RUDIN title using League Gothic (width axis 90) (SIL Open Font License 1.1), with white / indigo / white color treatment, responsive spacing and a subtle violet-blue nebula.
+- No framework, bundler or package manager. The intro display font is loaded from Google Fonts; League Gothic is designed by Tyler Finck, Caroline Hadilaksono and Micah Rich, and licensed under SIL Open Font License 1.1 (font files and license: https://github.com/google/fonts/tree/main/ofl/leaguegothic). The title nebula is CSS-only; all scene graphics and warp effects are rendered locally.
 
 ## Run locally
 
