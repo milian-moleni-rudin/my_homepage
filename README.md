@@ -7,8 +7,10 @@ A dependency-free, vanilla WebGL2 foundation for the Milian Moléni Rudin portfo
 - A small engine lifecycle with resize, visibility handling and frame timing.
 - A scene manager with explicit enter/update/render/exit lifecycle.
 - Pointer and keyboard input, including a true static-render path for reduced-motion preferences.
-- A procedural blue/cyan planet, tilted multi-band rings with separate inner and outer ring families, fine ringlets, several dark divisions, atmosphere and a deep star field.
-- No framework, bundler, package manager or remote assets.
+- A procedural blue marble planet, tilted multi-band rings with separate inner and outer ring families, fine ringlets, several dark divisions, atmosphere and a deep star field.
+- A scroll-driven hyperspace intro with ice-blue, white and restrained magenta streaks, followed by the existing planet reveal.
+- A three-row MILIAN / MOLÉNI / RUDIN title using Bowlby One SC (SIL Open Font License 1.1), with blue / white / blue color treatment and responsive spacing.
+- No framework, bundler or package manager. The intro display font is loaded from Google Fonts; all scene graphics and warp effects are rendered locally.
 
 ## Run locally
 
@@ -38,6 +40,7 @@ Run the dependency-free checks from the project root:
 ```sh
 node tests/import-check.mjs
 node tests/project-check.mjs
+node tests/callout-smoke.mjs
 node tests/renderer-smoke.mjs
 node tests/worker-smoke.mjs
 ```
@@ -46,4 +49,4 @@ The renderer smoke test uses a mock WebGL2 context. It verifies renderer setup, 
 
 ## Cloudflare
 
-`wrangler.toml` is prepared for a Cloudflare Worker with static assets. No deployment is performed by these checks. Publish only after the actual browser rendering has been inspected and the release target is explicitly confirmed.
+`wrangler.toml` is prepared for a Cloudflare Worker with static assets. No deployment is performed by these checks. Publish only after the checks pass and the deployed page is verified. The intro uses one external font stylesheet; the WebGL scene remains self-contained.
