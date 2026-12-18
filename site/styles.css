@@ -241,19 +241,19 @@ body { min-width: 320px; background: #030914; }
   -webkit-clip-path:ellipse(0% 0% at var(--origin-x,50%) var(--origin-y,50%));
   transition:
     clip-path 1380ms cubic-bezier(.76,0,.24,1),
-    -webkit-clip-path 1160ms cubic-bezier(.16,1,.3,1),
-    border-radius 1160ms cubic-bezier(.16,1,.3,1);
+    -webkit-clip-path 1380ms cubic-bezier(.76,0,.24,1),
+    border-radius 1380ms cubic-bezier(.76,0,.24,1);
   will-change:clip-path;
 }
 .info-panel.is-open::before {
   opacity:1;
   transform:none;
   clip-path:ellipse(125% 125% at var(--origin-x,50%) var(--origin-y,50%));
-  -webkit-clip-path:ellipse(155% 155% at var(--origin-x,50%) var(--origin-y,50%));
+  -webkit-clip-path:ellipse(125% 125% at var(--origin-x,50%) var(--origin-y,50%));
   transition:
-    clip-path 1160ms cubic-bezier(.16,1,.3,1),
-    -webkit-clip-path 1160ms cubic-bezier(.16,1,.3,1),
-    border-radius 1160ms cubic-bezier(.16,1,.3,1);
+    clip-path 1380ms cubic-bezier(.76,0,.24,1),
+    -webkit-clip-path 1380ms cubic-bezier(.76,0,.24,1),
+    border-radius 1380ms cubic-bezier(.76,0,.24,1);
 }
 .info-panel::after {
   inset:clamp(16px,4.5vh,48px) clamp(14px,5.5vw,84px);
@@ -274,13 +274,13 @@ body { min-width: 320px; background: #030914; }
   mix-blend-mode:screen;
   transition:
     opacity 820ms ease 360ms,
-    clip-path 1160ms cubic-bezier(.16,1,.3,1),
-    -webkit-clip-path 1160ms cubic-bezier(.16,1,.3,1);
+    clip-path 1380ms cubic-bezier(.76,0,.24,1),
+    -webkit-clip-path 1380ms cubic-bezier(.76,0,.24,1);
 }
 .info-panel.is-open::after {
   opacity:1;
-  clip-path:ellipse(155% 155% at var(--origin-x,50%) var(--origin-y,50%));
-  -webkit-clip-path:ellipse(155% 155% at var(--origin-x,50%) var(--origin-y,50%));
+  clip-path:ellipse(125% 125% at var(--origin-x,50%) var(--origin-y,50%));
+  -webkit-clip-path:ellipse(125% 125% at var(--origin-x,50%) var(--origin-y,50%));
   animation:glass-surface-reflection 28s ease-in-out 1s infinite alternate;
 }
 @keyframes glass-surface-reflection {
