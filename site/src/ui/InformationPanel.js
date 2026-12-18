@@ -65,7 +65,7 @@ export class InformationPanel {
     this.wakeBrush();
   }
   onPointerDown(event){
-    if(!this.isOpen||event.pointerType==='touch'&&this.reducedMotion||!this.context)return;
+    if(!this.isOpen||this.reducedMotion||!this.context)return;
     const rect=this.element.getBoundingClientRect();
     this.target={x:event.clientX-rect.left,y:event.clientY-rect.top};
     if(!this.pointer)this.pointer={...this.target};
@@ -117,7 +117,7 @@ export class InformationPanel {
     if(!this.frame&&this.opacity>.007&&!this.reducedMotion)this.wakeBrush();
   }
   onTransitionEnd(event){
-    if(event.target===this.element&&event.pseudoElement==='::before'&&event.propertyName==='opacity'&&!this.isOpen)this.finishClose();
+    if(event.target===this.element&&event.pseudoElement==='::before'&&event.propertyName==='transform'&&!this.isOpen)this.finishClose();
   }
   finishClose(){
     if(this.isOpen||!this.element||this.element.hidden)return;
