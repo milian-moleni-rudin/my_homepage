@@ -128,6 +128,8 @@ assert.match(renderer, /float alpha=uAtmosphere\*\(\.78\+density\*\.19\)/, 'the 
 assert.match(html, /class="info-panel__return"/, 'the about overlay should expose an Återvänd control');
 assert.match(html, /role="dialog" aria-modal="true"/, 'the atmospheric about experience should be announced as a modal dialog');
 assert.match(panel, /event\.key==='Tab'/, 'keyboard focus should remain on the return control while the modal is open');
+assert.match(panel, /classList\.add\('is-about-open'\)/, 'opening the about experience should lock background scrolling');
+assert.match(scrollController, /classList\.contains\('is-about-open'\)/, 'wheel input should not scroll the page behind the atmospheric overlay');
 assert.doesNotMatch(html, /info-panel__close/, 'the old close button should not remain in the markup');
 assert.match(styles, /#universe-canvas:focus-visible \{ outline: none; \}/, 'keyboard focus on the full-screen canvas must not draw a viewport-sized outline');
 
