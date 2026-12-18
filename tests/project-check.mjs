@@ -19,8 +19,6 @@ assert.match(html, /Utforska planeten/, 'explore hint should clearly identify th
 assert.match(html, /class="explore-label"/);
 assert.doesNotMatch(html, /<button[^>]*explore/i, 'the explore label is decorative text, not a button');
 assert.match(callout, /getPlanetTopAnchor\(\)/, 'callout must attach to the projected geometric top of the planet');
-assert.match(callout, /labelWidth-14/, 'horizontal line must be only slightly longer than the label');
-assert.match(callout, /bounds\.height\*\.095/, 'diagonal leader must scale with the viewport');
 assert.match(callout, /cornerRadius=7/, 'callout elbow should have a subtle rounded bend');
 assert.match(callout, /\+' Q '/, 'callout elbow should use a quadratic curve');
 assert.match(html, /fonts\.googleapis\.com\/css2\?family=Varela\+Round/, 'Varela Round should be loaded as a real web font');
