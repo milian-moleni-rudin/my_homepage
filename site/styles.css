@@ -40,7 +40,7 @@ body { min-width: 320px; min-height:100svh; background: #030914; }
 .intro-title {
   position:absolute; z-index:1; top:50%; left:50%;
   display:flex; align-items:center; justify-content:center;
-  width:min(92vw,44.5svh); max-width:92vw; margin:0;
+  width:min(92vw,46svh); max-width:92vw; margin:0;
   transform:translate3d(-50%,calc(-50% + var(--title-y,0px)),0);
   filter:blur(var(--title-blur,0px)); opacity:var(--title-opacity,1);
   will-change:transform,opacity,filter; backface-visibility:hidden;
