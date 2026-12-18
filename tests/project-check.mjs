@@ -141,13 +141,8 @@ assert.match(styles, /transition:opacity 620ms ease 90ms,transform 920ms cubic-b
 assert.match(styles, /#universe-canvas:focus-visible \{ outline: none; \}/, 'keyboard focus on the full-screen canvas must not draw a viewport-sized outline');
 
 assert.match(html, /class="experience"/, 'the page should provide a scrollable experience');
-assert.match(html, /id="intro-title"[^>]*>[\s\S]*?<span>MILIAN<\/span>[\s\S]*?<span>MOLÉNI<\/span>[\s\S]*?<span>RUDIN<\/span>/, 'the opening title should use three stacked name rows with the correct accent');
 assert.match(html, /id="warp-field"/, 'the cinematic warp should share the existing universe rather than create another canvas');
-assert.ok(styles.includes('gap:clamp(.13em,1.55vh,.17em)'), 'the title rows should have deliberate vertical separation');
-assert.ok(styles.includes('color:#2868ed'), 'the middle title row should be royal blue');
-assert.ok(styles.includes('color:#f4f6ff'), 'the outer title rows should be white');
 assert.ok(styles.includes('.warp-field::before'), 'the warp should include stronger light streaks');
-assert.match(styles, /flex-direction:column/, 'the name rows should stack vertically');
 assert.match(styles, /repeating-conic-gradient/, 'the warp field should use lightweight radial streaks');
 assert.match(main, /warpIn=smoothstep\(\.13,\.43,progress\)/, 'the warp should build gradually during scroll');
 assert.match(main, /warpOut=1-smoothstep\(\.64,\.91,progress\)/, 'the warp should disappear as the planet reaches full size');
@@ -161,9 +156,6 @@ assert.match(styles, /scroll-snap-type:y mandatory/, 'scroll should snap to deli
 assert.match(styles, /scroll-snap-stop:always/, 'a fast wheel or touch gesture must not skip the intermediate stage');
 assert.match(html, /scroll-stop--warp/, 'the intro should provide a dedicated warp-stage snap point');
 assert.match(styles, /font-size:clamp\(3\.9rem,26vw,6\.6rem\)/, 'the mobile title should scale up while remaining within the viewport');
-assert.match(styles, /-webkit-text-stroke:clamp\(\.4px,\.05vw,\.8px\)/, 'the heavy display font should receive only a subtle optical correction');
-assert.match(styles, /color:#2868ed/, 'the middle title row should use a saturated royal blue rather than violet');
-assert.match(styles, /\.intro-title span \{ display:block; width:auto; transform:scaleX\(\.70\); transform-origin:center; \}/, 'the title should use a controlled condensed display width');
 assert.match(main, /smoothstep\(\.12,\.58,progress\)/, 'the title should fade over a longer scroll interval');
 assert.match(styles, /prefers-reduced-motion: reduce/, 'the intro must retain reduced-motion support');
 assert.match(main, /--title-blur/, 'the title should dissolve with a restrained blur as it fades');
@@ -208,4 +200,11 @@ assert.match(html, /M1126 2078L1196 2008H1242L1172 2078Z/, 'the missing É accen
 assert.doesNotMatch(html, /fonts\.googleapis\.com\/css2\?family=Anton/, 'Anton should no longer load for the intro title');
 assert.match(styles, /\.intro-wordmark[\s\S]*?height:3\.2em/, 'the wordmark should scale from the responsive title size');
 assert.doesNotMatch(styles, /font-family:"Anton"/, 'the intro title should no longer use Anton');
+console.log('concrete-wordmark-check: PASS');
+
+assert.match(html,/id="intro-title"[^>]*aria-label="Milian Moléni Rudin"[\s\S]*?class="intro-wordmark"/,'the opening title should use an accessible inline SVG wordmark');
+assert.match(html,/M1126 2078L1196 2008H1242L1172 2078Z/,'the missing acute accent should be composed into the vector wordmark');
+assert.doesNotMatch(html,/fonts\.googleapis\.com\/css2\?family=Anton/,'Anton should no longer load for the intro title');
+assert.match(styles,/\.intro-wordmark[\s\S]*?height:3\.2em/,'the vector wordmark should scale from the responsive title size');
+assert.doesNotMatch(styles,/font-family:"Anton"/,'the intro title should no longer use Anton');
 console.log('concrete-wordmark-check: PASS');
