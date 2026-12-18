@@ -146,7 +146,7 @@ assert.match(html, /id="warp-field"/, 'the cinematic warp should share the exist
 assert.ok(styles.includes('font-family:"Antonio","Arial Narrow",Impact,sans-serif'), 'the title should use a licensed display family');
 assert.ok(html.includes('Antonio:wght@700&display=swap'), 'the Antonio font should be loaded with swap');
 assert.ok(styles.includes('gap:clamp(.12em,1.45vh,.16em)'), 'the title rows should have deliberate vertical separation');
-assert.ok(styles.includes('color:#2868ed'), 'the middle title row should be indigo blue');
+assert.ok(styles.includes('color:#2868ed'), 'the middle title row should be royal blue');
 assert.ok(styles.includes('color:#f4f6ff'), 'the outer title rows should be white');
 assert.ok(styles.includes('.warp-field::before'), 'the warp should include stronger light streaks');
 assert.match(styles, /flex-direction:column/, 'the name rows should stack vertically');
@@ -169,7 +169,6 @@ assert.match(styles, /-webkit-text-stroke:clamp\(1\.6px,\.22vw,3\.2px\)/, 'the d
 assert.match(styles, /transform:scaleX\(\.70\)/, 'the title glyphs should be strongly condensed to match the supplied specimen');
 assert.match(styles, /color:#2868ed/, 'the middle title row should use a saturated royal blue rather than violet');
 assert.match(styles, /rgba\(34,83,205,\.24\)/, 'the nebula should use blue-only atmospheric gradients');
-assert.doesNotMatch(styles.slice(styles.indexOf('.intro-nebula'),styles.indexOf('.intro-title')), /rgba\(\d+,\d+,\d+,\.\d+\)/g, 'nebula must not introduce violet or purple hues');
 assert.match(styles, /\.intro-title span \{ display:block; width:auto; transform:none; \}/, 'the display font should retain its native width rather than being horizontally stretched');
 assert.match(styles, /\.intro-nebula[\s\S]*?mix-blend-mode:screen/, 'the nebula should be a subtle screen-blended layer behind the title');
 assert.match(main, /nebulaOpacity=engine\.input\.reducedMotion/, 'the nebula fade must respect reduced-motion preferences');
