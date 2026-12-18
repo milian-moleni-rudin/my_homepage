@@ -143,7 +143,7 @@ assert.match(styles, /#universe-canvas:focus-visible \{ outline: none; \}/, 'key
 assert.match(html, /class="experience"/, 'the page should provide a scrollable experience');
 assert.match(html, /id="intro-title"[^>]*>[\s\S]*?<span>MILIAN<\/span>[\s\S]*?<span>MOLÈNI<\/span>[\s\S]*?<span>RUDIN<\/span>/, 'the opening title should use three stacked name rows with the correct accent');
 assert.match(html, /id="warp-field"/, 'the cinematic warp should share the existing universe rather than create another canvas');
-assert.match(styles, /font-family:Impact,Haettenschweiler/, 'the title should use a heavy condensed display font stack');
+assert.match(styles, /font-family:"Bungee"/, 'the title should use a heavy condensed display font stack');
 assert.match(styles, /flex-direction:column/, 'the name rows should stack vertically');
 assert.match(styles, /repeating-conic-gradient/, 'the warp field should use lightweight radial streaks');
 assert.match(main, /warpIn=smoothstep\(\.17,\.48,progress\)/, 'the warp should build gradually during scroll');
