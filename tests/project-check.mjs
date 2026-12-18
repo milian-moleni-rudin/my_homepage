@@ -131,3 +131,6 @@ assert.match(panel, /Escape/, 'panel should close with Escape');
 assert.match(panel, /\.focus\(\{preventScroll:true\}\)/, 'panel should manage keyboard focus');
 assert.match(panel, /event\.pseudoElement==='::before'&&event\.propertyName==='transform'/, 'close should wait for the full squircle collapse');
 assert.doesNotMatch(panel, /canvas|pointermove|pointerdown|renderBrush/, 'the pointer brush and its animation loop must be removed entirely');
+
+assert.match(styles, /\.info-panel__close \{[\s\S]*?opacity:0; visibility:hidden; pointer-events:none;/, 'close control must be hidden whenever the panel is closed');
+assert.match(styles, /\.info-panel\.is-open \.info-panel__close \{[\s\S]*?opacity:1; visibility:visible; pointer-events:auto;/, 'close control must only become visible while the panel is open');
