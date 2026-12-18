@@ -205,6 +205,9 @@ body { min-width: 320px; min-height:100svh; background: #030914; }
 }
 @media (prefers-reduced-motion:reduce) {
   .info-panel,.info-panel__return,.info-panel__content {
-    transition-duration:.01ms !important; transition-delay:0ms !important; transform:none;
+    transition-duration:.01ms !important; transition-delay:0ms !important;
+  }
+  .info-panel__content { transform:translate3d(0,-50%,0); }
+  .info-panel__return { transform:none;
   }
 }
