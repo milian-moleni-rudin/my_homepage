@@ -22,7 +22,7 @@ function updateScrollExperience(){
   if(!engine)return;
   const progress=clamp(window.scrollY/Math.max(1,window.innerHeight*1.15));
   engine.setIntroProgress(progress);
-  const titleTravel=smoothstep(0,.40,progress);
+  const titleTravel=engine.input.reducedMotion?(progress>0?1:0):smoothstep(0,.40,progress);
   const titleY=-50-titleTravel*112;
   const titleOpacity=1-smoothstep(.31,.43,progress);
   if(introTitle){introTitle.style.transform=`translate3d(-50%,calc(${titleY}vh),0)`;introTitle.style.opacity=String(titleOpacity);}
