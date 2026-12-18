@@ -18,7 +18,6 @@ assert.match(html, /universe-canvas/);
 assert.match(html, /class="interaction-hint"[^>]*>Klicka för att interagera</, 'a small Swedish interaction hint should be shown in the corner');
 assert.doesNotMatch(html, /explore-label|Utforska planeten|explore-leader/);
 assert.doesNotMatch(main, /ExploreCallout|exploreCallout/);
-assert.ok(html.includes('fonts.googleapis.com/css2?family=Anton&display=swap'), 'the currently licensed fallback display font should remain loaded until the supplied font has a web-distribution license');
 assert.match(styles, /\.interaction-hint/);
 assert.match(styles, /bottom:clamp\(20px,3vh,34px\)/, 'interaction hint should stay in a screen corner');
 assert.match(styles, /\.universe\.is-planet-hover::after/, 'hovering the planet should reveal a soft atmospheric glow');
@@ -144,8 +143,6 @@ assert.match(styles, /#universe-canvas:focus-visible \{ outline: none; \}/, 'key
 assert.match(html, /class="experience"/, 'the page should provide a scrollable experience');
 assert.match(html, /id="intro-title"[^>]*>[\s\S]*?<span>MILIAN<\/span>[\s\S]*?<span>MOLÉNI<\/span>[\s\S]*?<span>RUDIN<\/span>/, 'the opening title should use three stacked name rows with the correct accent');
 assert.match(html, /id="warp-field"/, 'the cinematic warp should share the existing universe rather than create another canvas');
-assert.ok(styles.includes('font-family:"Anton","Arial Narrow",Impact,sans-serif'), 'the title should use a licensed display family');
-assert.ok(html.includes('Anton&display=swap'), 'the Anton font should be loaded with swap');
 assert.ok(styles.includes('gap:clamp(.13em,1.55vh,.17em)'), 'the title rows should have deliberate vertical separation');
 assert.ok(styles.includes('color:#2868ed'), 'the middle title row should be royal blue');
 assert.ok(styles.includes('color:#f4f6ff'), 'the outer title rows should be white');
@@ -163,13 +160,9 @@ assert.match(main, /window\.scrollY\/Math\.max\(1,window\.innerHeight\*2\.8\)/, 
 assert.match(styles, /scroll-snap-type:y mandatory/, 'scroll should snap to deliberate stages rather than fling past the entire intro');
 assert.match(styles, /scroll-snap-stop:always/, 'a fast wheel or touch gesture must not skip the intermediate stage');
 assert.match(html, /scroll-stop--warp/, 'the intro should provide a dedicated warp-stage snap point');
-assert.match(styles, /Anton/, 'the title should use the tall, extremely condensed display family');
-assert.match(styles, /font-family:"Anton","Arial Narrow",Impact,sans-serif/, 'the title should use the heavy Anton display family');
 assert.match(styles, /font-size:clamp\(3\.9rem,26vw,6\.6rem\)/, 'the mobile title should scale up while remaining within the viewport');
 assert.match(styles, /-webkit-text-stroke:clamp\(\.4px,\.05vw,\.8px\)/, 'the heavy display font should receive only a subtle optical correction');
-assert.match(styles, /transform:scaleX\(\.70\)/, 'the title glyphs should be strongly condensed to match the supplied specimen');
 assert.match(styles, /color:#2868ed/, 'the middle title row should use a saturated royal blue rather than violet');
-assert.match(styles, /\.intro-title span \{ display:block; width:auto; transform:scaleX\(\.70\); transform-origin:center; \}/, 'the title should use the controlled condensed display width');
 assert.match(styles, /\.intro-title span \{ display:block; width:auto; transform:scaleX\(\.70\); transform-origin:center; \}/, 'the title should use a controlled condensed display width');
 assert.match(main, /smoothstep\(\.12,\.58,progress\)/, 'the title should fade over a longer scroll interval');
 assert.match(styles, /prefers-reduced-motion: reduce/, 'the intro must retain reduced-motion support');
@@ -196,8 +189,10 @@ assert.doesNotMatch(styles, /\.intro-nebula|--nebula-opacity/,'the title-only ne
 assert.doesNotMatch(main, /introNebula|nebulaOpacity|--nebula-opacity/,'the title-only nebula must not be updated by scroll code');
 assert.match(styles, /\.scroll-stop--warp \{ top:140svh; \}/,'the warp stage should move 40% farther into the scroll runway');
 assert.match(styles, /\.scroll-stop--planet \{ top:280svh; \}/,'the planet stage should begin after the extended 2.8 viewport runway');
-assert.match(scrollController, /delta\*\.62/,'mouse-wheel input should be damped rather than using full native wheel speed');
-assert.match(scrollController, /Math\.exp\(-frameDelta\*7\)/,'wheel movement should ease gradually toward its target');
+assert.match(scrollController, /deltaY\*scale\*\.62/,'wheel input should be normalized and damped');
+assert.match(scrollController, /delta\*\.12/,'wheel input should create an immediate visible response');
+assert.match(scrollController, /Math\.exp\(-frameDelta\*5\)/,'wheel movement should take longer to settle without delaying its initial response');
+assert.match(scrollController, /if\(Math\.abs\(eased-current\)>\.1\)/,'the scroll loop should avoid redundant scroll writes');
 assert.match(scrollController, /is-wheel-smoothing/,'scroll snap should be suspended only while the eased wheel movement is active');
 assert.match(main, /new ScrollController\(\)/,'the experience should install the damped scroll controller');
 assert.match(main, /scrollController\.dispose\(\)/,'scroll controller listeners and animation should be cleaned up');
@@ -206,3 +201,11 @@ assert.match(engine, /crossedPlanetBoundary/,'the engine should detect both dire
 assert.match(engine, /this\.input\.resetOrientation\(\);this\.scenes\.activeScene\?\.resetPose\?\.\(\)/,'crossing between intro and planet should reset both drag and idle orientation');
 assert.match(scene, /resetPose\(\)\{this\.rotation=0;this\.dragRotationX=0;this\.dragRotationY=0;\}/,'the planet scene should return to its authored opening pose');
 console.log('scroll-behavior-check: PASS');
+
+assert.match(html, /class="intro-wordmark"/, 'the homepage name should use the CONCRETE vector wordmark');
+assert.match(html, /aria-label="Milian Moléni Rudin"/, 'the SVG wordmark should retain an accessible name');
+assert.match(html, /M1126 2078L1196 2008H1242L1172 2078Z/, 'the missing É accent should be composed into the vector wordmark');
+assert.doesNotMatch(html, /fonts\.googleapis\.com\/css2\?family=Anton/, 'Anton should no longer load for the intro title');
+assert.match(styles, /\.intro-wordmark[\s\S]*?height:3\.2em/, 'the wordmark should scale from the responsive title size');
+assert.doesNotMatch(styles, /font-family:"Anton"/, 'the intro title should no longer use Anton');
+console.log('concrete-wordmark-check: PASS');
