@@ -15,7 +15,7 @@ const engine = await readFile(join(root, 'site/src/core/Engine.js'), 'utf8');
 const panel = await readFile(join(root, 'site/src/ui/InformationPanel.js'), 'utf8');
 
 assert.match(html, /universe-canvas/);
-assert.match(html, /Tryck för att utforska/, 'explore prompt should use sentence case');
+assert.match(html, /Utforska planeten/, 'explore hint should clearly identify the planet as the interactive target');
 assert.match(html, /class="explore-label"/);
 assert.doesNotMatch(html, /<button[^>]*explore/i, 'the explore label is decorative text, not a button');
 assert.match(callout, /getPlanetTopAnchor\(\)/, 'callout must attach to the projected geometric top of the planet');
@@ -26,7 +26,7 @@ assert.match(callout, /\+' Q '/, 'callout elbow should use a quadratic curve');
 assert.match(html, /fonts\.googleapis\.com\/css2\?family=Varela\+Round/, 'Varela Round should be loaded as a real web font');
 assert.match(styles, /Varela Round/, 'explore label should use Varela Round');
 assert.match(styles, /font-weight: 600/, 'explore label should have a stronger weight');
-assert.match(styles, /letter-spacing: \.015em/);
+assert.match(styles, /letter-spacing:\.01em/);
 assert.match(styles, /text-transform: none/);
 assert.match(styles, /\.universe\.is-planet-hover::after/, 'hovering the planet should reveal a soft atmospheric glow');
 assert.match(styles, /#universe-canvas\.is-planet-hover \{ cursor: pointer; \}/, 'the cursor should clearly identify the planet as clickable');
