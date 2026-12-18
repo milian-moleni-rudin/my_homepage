@@ -134,3 +134,7 @@ assert.doesNotMatch(panel, /canvas|pointermove|pointerdown|renderBrush/, 'the po
 
 assert.match(styles, /\.info-panel__close \{[\s\S]*?opacity:0; visibility:hidden; pointer-events:none;/, 'close control must be hidden whenever the panel is closed');
 assert.match(styles, /\.info-panel\.is-open \.info-panel__close \{[\s\S]*?opacity:1; visibility:visible; pointer-events:auto;/, 'close control must only become visible while the panel is open');
+
+assert.match(styles, /\.info-panel::after \{[\s\S]*?transform:scale\(\.025\) rotate\(-7deg\); transform-origin:var\(--origin-x,50%\) var\(--origin-y,50%\)/, 'reflection outline must start collapsed at the same origin as the glass surface');
+assert.match(styles, /\.info-panel\.is-open::after \{[\s\S]*?transform:scale\(1\) rotate\(0deg\)/, 'reflection outline must expand with the glass surface and collapse with it');
+assert.match(styles, /transition:opacity 620ms ease 90ms,transform 920ms cubic-bezier\(\.19,1,\.22,1\)/, 'reflection outline must share the material transition timing');
