@@ -113,8 +113,10 @@ assert.match(styles, /prefers-reduced-motion: reduce/, 'panel animation should r
 assert.match(styles, /rgba\(8,14,30,\.94\)/, 'glass should use a deep opaque midnight base');
 assert.match(styles, /backdrop-filter:blur\(19px\) saturate\(1\.34\) brightness\(\.66\)/, 'glass should suppress the planet while retaining blurred star depth');
 assert.match(styles, /border-radius:clamp\(34px,5\.2vw,72px\)/, 'glass should form a large squircle surface');
-assert.match(styles, /transform:scale\(\.12\); transform-origin:var\(--origin-x,50%\) var\(--origin-y,50%\)/, 'glass should merge outward from the planet origin');
-assert.match(styles, /transition:opacity 520ms cubic-bezier/, 'glass material should establish before content appears');
+assert.match(styles, /transform:scale\(\.025\) rotate\(-7deg\); transform-origin:var\(--origin-x,50%\) var\(--origin-y,50%\)/, 'glass should merge outward from the planet origin');
+assert.match(styles, /transition:opacity 560ms cubic-bezier/, 'glass material should establish before content appears');
+assert.match(styles, /transform 920ms cubic-bezier\(\.19,1,\.22,1\)/, 'glass merge should use a long, controlled spring-like easing');
+assert.match(styles, /glass-self-reflection 10s ease-in-out/, 'glass should have its own restrained moving reflection');
 assert.match(styles, /inset:clamp\(16px,4\.5vh,48px\) clamp\(14px,5\.5vw,84px\)/, 'glass should be a bounded panel rather than a full-screen overlay');
 assert.match(styles, /mix-blend-mode:screen/, 'prismatic reflections should blend into the material');
 assert.match(styles, /\.info-panel__light-trail[\s\S]*?z-index:4/, 'the wide reflection should pass over text');
@@ -130,7 +132,7 @@ assert.match(panel, /\.focus\(\{preventScroll:true\}\)/, 'panel should manage ke
 assert.match(panel, /event\.pseudoElement==='::before'&&event\.propertyName==='transform'/, 'close should wait for the full squircle collapse');
 assert.match(panel, /bezierCurveTo/, 'the reflection should have an organic, tapered brush silhouette rather than a circle');
 assert.match(panel, /createLinearGradient/, 'the brush should carry directional prismatic light across its stroke');
-assert.match(panel, /ctx\.filter='blur\\(8px\\)'/, 'the wide reflection should feather softly into the glass');
+assert.match(panel, /ctx\.filter='blur\(8px\)'/, 'the wide reflection should feather softly into the glass');
 assert.match(panel, /ctx\.lineWidth=13/, 'the brush should use a broad reflective filament');
 assert.match(panel, /ctx\.rotate\(this\.angle\)/, 'the broad brush should orient itself along pointer movement');
 assert.match(panel, /ctx\.clearRect\(0,0,this\.width,this\.height\)/, 'the brush must redraw cleanly without accumulated trails');
