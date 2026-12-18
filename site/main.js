@@ -50,9 +50,9 @@ try{
   const scrollController=new ScrollController();
   engine=new Engine(canvas,status,errorPanel,hint);
   informationPanel=new InformationPanel(canvas.parentElement,canvas);
-  informationPanel.onOpen=()=>engine.stop();
-  informationPanel.onClosed=()=>engine.start();
-  engine.input.onTap=(event)=>{if(universe.classList.contains('is-planet-ready')&&!informationPanel.isOpen&&engine.renderer.isPlanetHit(event.clientX,event.clientY))informationPanel.open(engine.renderer.getPlanetCenter());};
+  informationPanel.onOpen=()=>engine.setAtmosphereOpen(true);
+  informationPanel.onClose=()=>engine.setAtmosphereOpen(false);
+  engine.input.onTap=(event)=>{if(universe.classList.contains('is-planet-ready')&&!informationPanel.isOpen&&engine.renderer.isPlanetHit(event.clientX,event.clientY))informationPanel.open();};
   const updatePlanetHover=(event)=>{
     if(!universe.classList.contains('is-planet-ready'))return;
     const hovering=event.pointerType!=='touch'&&engine.renderer.isPlanetHit(event.clientX,event.clientY);
