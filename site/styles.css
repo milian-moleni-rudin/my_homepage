@@ -146,7 +146,7 @@ body { min-width: 320px; min-height:100svh; background: #030914; }
 
 @media (max-width: 620px) {
   .interaction-hint { font-size:10px; }
-  .intro-title { top:44%; width:94vw; max-width:94vw; font-size:clamp(3.9rem,22vw,6.6rem); gap:.17em; line-height:1.04; letter-spacing:.012em; }
+  .intro-title { top:44%; width:94vw; max-width:94vw; font-size:clamp(3.9rem,26vw,6.6rem); gap:.17em; line-height:1.04; letter-spacing:.012em; }
   .intro-nebula { width:110vw; height:58vh; filter:blur(30px) saturate(1.12); }
   .warp-field { inset:-24%; }
   .scroll-hint { bottom:clamp(18px,3.8vh,34px); font-size:10px; letter-spacing:.11em; }
