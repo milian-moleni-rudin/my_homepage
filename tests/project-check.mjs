@@ -141,7 +141,7 @@ assert.match(styles, /transition:opacity 620ms ease 90ms,transform 920ms cubic-b
 assert.match(styles, /#universe-canvas:focus-visible \{ outline: none; \}/, 'keyboard focus on the full-screen canvas must not draw a viewport-sized outline');
 
 assert.match(html, /class="experience"/, 'the page should provide a scrollable experience');
-assert.match(html, /id="intro-title"[^>]*>[\s\S]*?<span>MILIAN<\/span>[\s\S]*?<span>MOLÈNI<\/span>[\s\S]*?<span>RUDIN<\/span>/, 'the opening title should use three stacked name rows with the correct accent');
+assert.match(html, /id="intro-title"[^>]*>[\s\S]*?<span>MILIAN<\/span>[\s\S]*?<span>MOLÉNI<\/span>[\s\S]*?<span>RUDIN<\/span>/, 'the opening title should use three stacked name rows with the correct accent');
 assert.match(html, /id="warp-field"/, 'the cinematic warp should share the existing universe rather than create another canvas');
 assert.ok(styles.includes('font-family:"Bowlby One SC","Arial Black",sans-serif'), 'the title should use a licensed display family');
 assert.ok(html.includes('Bowlby+One+SC&display=swap'), 'the display font should be preloaded');
