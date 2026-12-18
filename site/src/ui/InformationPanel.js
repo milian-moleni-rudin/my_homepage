@@ -29,8 +29,13 @@ export class InformationPanel {
   open(origin){
     if(this.isOpen||!this.element)return;
     this.isOpen=true;
-    const x=Math.max(0,Math.min(100,origin.x/this.container.clientWidth*100));
-    const y=Math.max(0,Math.min(100,origin.y/this.container.clientHeight*100));
+    const surface=getComputedStyle(this.element,'::before');
+    const left=parseFloat(surface.left)||0,top=parseFloat(surface.top)||0;
+    const right=parseFloat(surface.right)||0,bottom=parseFloat(surface.bottom)||0;
+    const width=Math.max(1,this.container.clientWidth-left-right);
+    const height=Math.max(1,this.container.clientHeight-top-bottom);
+    const x=Math.max(0,Math.min(100,(origin.x-left)/width*100));
+    const y=Math.max(0,Math.min(100,(origin.y-top)/height*100));
     this.element.style.setProperty('--origin-x',x+'%');
     this.element.style.setProperty('--origin-y',y+'%');
     this.element.hidden=false;this.element.inert=false;this.element.setAttribute('aria-hidden','false');
