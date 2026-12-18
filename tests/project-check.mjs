@@ -121,7 +121,7 @@ assert.match(panel, /Escape/, 'panel should close with Escape');
 assert.match(panel, /\.focus\(\{preventScroll:true\}\)/, 'panel should manage keyboard focus');
 assert.match(panel, /event\.pseudoElement==='::before'&&event\.propertyName==='clip-path'/, 'close should wait for the full material collapse');
 assert.match(panel, /drawReflectance/, 'pointer feedback should be rendered as local optical reflectance');
-assert.match(panel, /globalCompositeOperation='soft-light'/, 'the reflection should modulate the glass instead of drawing a visible brush');
+assert.match(panel, /globalCompositeOperation='screen'/, 'the reflection should modulate the glass instead of drawing a visible brush');
 assert.doesNotMatch(panel, /bezierCurveTo|lineWidth|strokeStyle/, 'the pointer effect must not draw a visible brush stroke or light streak');
 assert.match(panel, /clearRect\(0,0,this\.width,this\.height\)/, 'pointer reflectance must clear cleanly without persistent paint');
 assert.match(panel, /requestAnimationFrame\(this\.renderReflection\)/, 'only active reflection transitions should schedule frames');
