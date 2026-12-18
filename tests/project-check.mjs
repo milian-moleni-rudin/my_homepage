@@ -151,8 +151,8 @@ assert.ok(styles.includes('color:#a9c5ff'), 'the outer title rows should be ice 
 assert.ok(styles.includes('.warp-field::before'), 'the warp should include stronger light streaks');
 assert.match(styles, /flex-direction:column/, 'the name rows should stack vertically');
 assert.match(styles, /repeating-conic-gradient/, 'the warp field should use lightweight radial streaks');
-assert.match(main, /warpIn=smoothstep\(\.17,\.48,progress\)/, 'the warp should build gradually during scroll');
-assert.match(main, /warpOut=1-smoothstep\(\.68,\.87,progress\)/, 'the warp should disappear as the planet reaches full size');
+assert.match(main, /warpIn=smoothstep\(\.12,\.43,progress\)/, 'the warp should build gradually during scroll');
+assert.match(main, /warpOut=1-smoothstep\(\.64,\.84,progress\)/, 'the warp should disappear as the planet reaches full size');
 assert.match(html, /id="scroll-hint"/, 'the intro should include a scroll hint');
 assert.doesNotMatch(html, /gravity-warp|feTurbulence|feDisplacementMap/, 'the intro must not use a glitch or distortion filter');
 assert.equal((html.match(/id="universe-canvas"/g)||[]).length,1,'the experience must keep one shared WebGL canvas');
