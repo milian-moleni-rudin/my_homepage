@@ -5,9 +5,10 @@ export class InformationPanel {
     this.closeButton=this.element?.querySelector('.info-panel__close');
     this.isOpen=false;
     this.reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    this.onClose=this.close.bind(this);this.onKeyDown=this.onKeyDown.bind(this);
+    this.onClose=this.close.bind(this);this.onKeyDown=this.onKeyDown.bind(this);this.onPanelClick=this.onPanelClick.bind(this);
     this.onTransitionEnd=this.onTransitionEnd.bind(this);
     this.closeButton?.addEventListener('click',this.onClose);
+    this.element?.addEventListener('click',this.onPanelClick);
     this.element?.addEventListener('transitionend',this.onTransitionEnd);
     document.addEventListener('keydown',this.onKeyDown);
   }
@@ -40,10 +41,20 @@ export class InformationPanel {
     if(this.isOpen||!this.element||this.element.hidden)return;
     this.element.hidden=true;this.returnFocus?.focus({preventScroll:true});
   }
+  onPanelClick(event){
+    if(!this.isOpen||event.target!==this.element)return;
+    const surface=this.element.querySelector('.info-panel__content');
+    const bounds=getComputedStyle(this.element,'::before');
+    const left=parseFloat(bounds.left)||0,top=parseFloat(bounds.top)||0;
+    const right=parseFloat(bounds.right)||0,bottom=parseFloat(bounds.bottom)||0;
+    const rect={left,right:this.container.clientWidth-right,top,bottom:this.container.clientHeight-bottom};
+    if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)this.close();
+  }
   onKeyDown(event){if(event.key==='Escape'&&this.isOpen){event.preventDefault();this.close();}}
   dispose(){
     this.element?.removeEventListener('transitionend',this.onTransitionEnd);
     this.closeButton?.removeEventListener('click',this.onClose);
+    this.element?.removeEventListener('click',this.onPanelClick);
     document.removeEventListener('keydown',this.onKeyDown);
   }
 }
