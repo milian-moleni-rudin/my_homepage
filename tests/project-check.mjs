@@ -17,7 +17,7 @@ assert.match(html, /universe-canvas/);
 assert.match(html, /class="interaction-hint"[^>]*>Klicka för att interagera</, 'a small Swedish interaction hint should be shown in the corner');
 assert.doesNotMatch(html, /explore-label|Utforska planeten|explore-leader/);
 assert.doesNotMatch(main, /ExploreCallout|exploreCallout/);
-assert.ok(!html.includes('fonts.googleapis.com/css2?family='), 'the intro should not require an external font download');
+assert.ok(html.includes('fonts.googleapis.com/css2?family=Bowlby+One+SC&display=swap'), 'the selected SIL OFL display font should be explicitly preconnected and loaded with swap');
 assert.match(styles, /\.interaction-hint/);
 assert.match(styles, /bottom:clamp\(20px,3vh,34px\)/, 'interaction hint should stay in a screen corner');
 assert.match(styles, /\.universe\.is-planet-hover::after/, 'hovering the planet should reveal a soft atmospheric glow');
