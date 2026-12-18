@@ -12,7 +12,7 @@ export class SceneManager {
   }
 
   update(delta, elapsed, input) { this.activeScene?.update?.(delta, elapsed, input); }
-  render(renderer, elapsed, introProgress=1) { this.activeScene?.render?.(renderer, elapsed, introProgress); }
+  render(renderer, elapsed, introProgress=1, atmosphereProgress=0) { this.activeScene?.render?.(renderer, elapsed, introProgress, atmosphereProgress); }
   resize(width, height) { this.activeScene?.resize?.(width, height); }
   dispose() { this.activeScene?.exit?.(this.renderer); this.activeScene = null; }
 }
