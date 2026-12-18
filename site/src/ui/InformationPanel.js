@@ -4,6 +4,7 @@ export class InformationPanel {
     this.element=container.querySelector('#information-panel');
     this.closeButton=this.element?.querySelector('.info-panel__close');
     this.isOpen=false;
+    this.reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.onClose=this.close.bind(this);this.onKeyDown=this.onKeyDown.bind(this);
     this.onTransitionEnd=this.onTransitionEnd.bind(this);
     this.closeButton?.addEventListener('click',this.onClose);
