@@ -248,7 +248,7 @@ body { min-width: 320px; background: #030914; }
 .info-panel.is-open .info-panel__content {
   opacity:1;
   transform:translate3d(0,-50%,0);
-  transition:opacity 460ms ease 620ms,transform 820ms cubic-bezier(.2,.8,.2,1) 560ms;
+  transition:opacity 460ms ease 900ms,transform 820ms cubic-bezier(.2,.8,.2,1) 850ms;
 }
 .info-panel__content h1 {
   margin:0 0 24px;
