@@ -161,3 +161,6 @@ assert.ok(main.includes('titleY=-50-titleTravel*112'), 'the title should leave t
 assert.ok(panel.includes('this.onOpen=null') && panel.includes('this.onClosed?.()'), 'panel lifecycle should pause and resume the renderer');
 assert.ok(renderer.includes('this.localLight=new Float32Array(3)') && renderer.includes('this.viewLight=new Float32Array(3)'), 'lighting vectors should be reused instead of allocated per frame');
 assert.ok(main.includes('informationPanel.onOpen=()=>engine.stop()'), 'WebGL animation should pause while the information panel is open');
+assert.ok(main.includes('titleTravel=engine.input.reducedMotion?(progress>0?1:0):smoothstep(0,.40,progress)'), 'the title transition should respect reduced motion');
+assert.ok(main.includes('titleOffset=-titleTravel*112') && main.includes('calc(-50% + ${titleOffset}vh)'), 'the title should start centered and then travel above the viewport');
+assert.ok(scene.includes('(introProgress-.50)/.36'), 'the planet should be revealed continuously after the title leaves');
