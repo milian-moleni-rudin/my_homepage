@@ -5,14 +5,15 @@ import { SceneManager } from './SceneManager.js';
 export class Engine {
   constructor(canvas, statusElement, errorPanel, hintElement) {
     this.canvas=canvas;this.statusElement=statusElement;this.errorPanel=errorPanel;this.hintElement=hintElement;this.renderer=new Renderer(canvas);this.input=new Input(canvas);this.scenes=new SceneManager(this.renderer);
-    this.running=false;this.lastTime=0;this.elapsed=0;this.frameHandle=0;this.resizeObserver=new ResizeObserver(()=>this.resize());
+    this.running=false;this.lastTime=0;this.elapsed=0;this.frameHandle=0;this.introProgress=0;this.resizeObserver=new ResizeObserver(()=>this.resize());
     this.onVisibilityChange=this.onVisibilityChange.bind(this);this.onContextLost=this.onContextLost.bind(this);this.tick=this.tick.bind(this);
     this.resizeObserver.observe(canvas.parentElement);document.addEventListener('visibilitychange',this.onVisibilityChange);canvas.addEventListener('webglcontextlost',this.onContextLost);
     this.resize();
   }
   setScene(scene){this.scenes.set(scene);}
+  setIntroProgress(progress){this.introProgress=Math.max(0,Math.min(1,progress));if(this.running&&this.input.reducedMotion)this.renderStatic();}
   resize(){const rect=this.canvas.parentElement.getBoundingClientRect();this.renderer.resize(rect.width,rect.height);this.scenes.resize(rect.width,rect.height);if(this.running&&this.input.reducedMotion)this.renderStatic();}
-  renderStatic(){this.input.update(0);this.scenes.update(0,this.elapsed,this.input);this.scenes.render(this.renderer,this.elapsed);}
+  renderStatic(){this.input.update(0);this.scenes.update(0,this.elapsed,this.input);this.scenes.render(this.renderer,this.elapsed,this.introProgress);}
   onVisibilityChange(){if(document.hidden){this.stop();}else{this.start();}}
   onContextLost(){this.stop();if(this.statusElement)this.statusElement.textContent='GRAPHICS CONTEXT LOST';if(this.errorPanel){this.errorPanel.hidden=false;const title=this.errorPanel.querySelector('.error-panel__title');const detail=this.errorPanel.querySelector('p:last-child');if(title)title.textContent='3D-renderingen avbröts';if(detail)detail.textContent='Webbläsaren tappade grafikanslutningen. Ladda om sidan för att starta om upplevelsen.';}if(this.hintElement)this.hintElement.hidden=true;}
   fail(error){console.error('[Portfolio Engine]',error);this.stop();if(this.statusElement)this.statusElement.textContent='RENDERER UNAVAILABLE';if(this.errorPanel)this.errorPanel.hidden=false;if(this.hintElement)this.hintElement.hidden=true;}
