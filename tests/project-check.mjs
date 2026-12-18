@@ -163,7 +163,8 @@ assert.match(styles, /scroll-snap-type:y mandatory/, 'scroll should snap to deli
 assert.match(styles, /scroll-snap-stop:always/, 'a fast wheel or touch gesture must not skip the intermediate stage');
 assert.match(html, /scroll-stop--warp/, 'the intro should provide a dedicated warp-stage snap point');
 assert.match(styles, /League Gothic/, 'the title should use the tall, extremely condensed display family');
-assert.match(styles, /font-variation-settings:"wdth" 90/, 'the display title should use the font’s native condensed width axis');\nassert.match(styles, /-webkit-text-stroke:clamp/, 'the display title should receive a subtle optical weight increase');
+assert.match(styles, /font-variation-settings:"wdth" 90/, 'the display title should use the font’s native condensed width axis');
+assert.match(styles, /-webkit-text-stroke:clamp/, 'the display title should receive a subtle optical weight increase');
 assert.match(styles, /\.intro-title span \{ display:block; width:auto; transform:none; \}/, 'the display font should retain its native width rather than being horizontally stretched');
 assert.match(styles, /\.intro-nebula[\s\S]*?mix-blend-mode:screen/, 'the nebula should be a subtle screen-blended layer behind the title');
 assert.match(main, /nebulaOpacity=engine\.input\.reducedMotion/, 'the nebula fade must respect reduced-motion preferences');
