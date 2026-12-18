@@ -181,8 +181,9 @@ assert.doesNotMatch(styles, /\.intro-nebula|--nebula-opacity/,'the title-only ne
 assert.doesNotMatch(main, /introNebula|nebulaOpacity|--nebula-opacity/,'the title-only nebula must not be updated by scroll code');
 assert.match(styles, /\.scroll-stop--warp \{ top:140svh; \}/,'the warp stage should move 40% farther into the scroll runway');
 assert.match(styles, /\.scroll-stop--planet \{ top:280svh; \}/,'the planet stage should begin after the extended 2.8 viewport runway');
-assert.match(scrollController, /deltaY\*scale\*\.62/,'wheel input should be normalized and damped');
-assert.match(scrollController, /delta\*\.12/,'wheel input should create an immediate visible response');
+assert.match(scrollController, /Math\.abs\(event\.deltaY\)<\.05/,'small precision wheel inputs should not be discarded');
+assert.match(scrollController, /deltaY\*scale\*\.82/,'wheel input should have enough overall sensitivity to start scrolling easily');
+assert.match(scrollController, /delta\*\.34/,'the first wheel event should move the page enough to feel immediately responsive');
 assert.match(scrollController, /Math\.exp\(-frameDelta\*5\)/,'wheel movement should take longer to settle without delaying its initial response');
 assert.match(scrollController, /if\(Math\.abs\(eased-current\)>\.1\)/,'the scroll loop should avoid redundant scroll writes');
 assert.match(scrollController, /is-wheel-smoothing/,'scroll snap should be suspended only while the eased wheel movement is active');
