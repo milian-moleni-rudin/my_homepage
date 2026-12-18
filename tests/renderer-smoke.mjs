@@ -40,6 +40,11 @@ assert.equal(calls.elements, 4, 'the planet, atmosphere, clouds and rings must n
 assert.equal(calls.arrays, 4, 'the same background and starfield must continue rendering during the intro');
 renderer.render(1.45, { rotation: 0.1, pointerX: 0, pointerY: 0, dragRotationX: 0, planetVisibility: 1 });
 assert.equal(calls.elements, 8, 'all four original planet meshes should return after the intro');
+
+renderer.render(1.55, { rotation: 0.1, pointerX: 0, pointerY: 0, dragRotationX: 0, planetVisibility: 1, atmosphereProgress: 1 });
+assert.equal(calls.arrays, 8, 'the atmospheric interior should use the existing fullscreen triangle twice, without a new canvas');
+assert.equal(calls.elements, 8, 'the fully entered fog view should skip planet meshes after the zoom completes');
+
 assert.equal(calls.uploaded.length, 9, 'expected four indexed meshes and one star buffer');
 assert.ok(calls.uploaded.every(size => size > 0));
 renderer.dispose();
