@@ -126,6 +126,8 @@ assert.match(renderer, /drawAtmosphereFog\(elapsed,atmosphereProgress\)/, 'the f
 assert.match(renderer, /cameraDistance\+\(1\.075-this\.cameraDistance\)\*zoom/, 'the camera should move toward the planet atmosphere during entry');
 assert.match(renderer, /float alpha=uAtmosphere\*\(\.78\+density\*\.19\)/, 'the volumetric fog should gradually cover the planet view');
 assert.match(html, /class="info-panel__return"/, 'the about overlay should expose an Återvänd control');
+assert.match(html, /role="dialog" aria-modal="true"/, 'the atmospheric about experience should be announced as a modal dialog');
+assert.match(panel, /event\.key==='Tab'/, 'keyboard focus should remain on the return control while the modal is open');
 assert.doesNotMatch(html, /info-panel__close/, 'the old close button should not remain in the markup');
 assert.match(styles, /#universe-canvas:focus-visible \{ outline: none; \}/, 'keyboard focus on the full-screen canvas must not draw a viewport-sized outline');
 
