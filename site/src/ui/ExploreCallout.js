@@ -30,8 +30,11 @@ export class ExploreCallout {
     const labelTop=Math.max(8,elbowY-labelHeight-9);
 
     this.svg.setAttribute('viewBox','0 0 '+bounds.width+' '+bounds.height);
+    const cornerRadius=7;
+    const tangent=cornerRadius*Math.SQRT1_2;
     this.path.setAttribute('d','M '+anchor.x.toFixed(2)+' '+anchor.y.toFixed(2)
-      +' L '+elbowX.toFixed(2)+' '+elbowY.toFixed(2)
+      +' L '+(elbowX+tangent).toFixed(2)+' '+(elbowY+tangent).toFixed(2)
+      +' Q '+elbowX.toFixed(2)+' '+elbowY.toFixed(2)+' '+(elbowX-cornerRadius).toFixed(2)+' '+elbowY.toFixed(2)
       +' L '+lineStartX.toFixed(2)+' '+elbowY.toFixed(2));
     this.label.style.left=lineStartX.toFixed(2)+'px';
     this.label.style.top=labelTop.toFixed(2)+'px';
