@@ -22,8 +22,12 @@ assert.doesNotMatch(html, /<button[^>]*explore/i, 'the explore label is decorati
 assert.match(callout, /getPlanetTopAnchor\(\)/, 'callout must attach to the projected geometric top of the planet');
 assert.match(callout, /labelWidth-14/, 'horizontal line must be only slightly longer than the label');
 assert.match(callout, /bounds\.height\*\.095/, 'diagonal leader must scale with the viewport');
-assert.match(styles, /SF Pro Rounded.*ui-rounded/, 'explore label should use a simple rounded system font');
-assert.match(styles, /letter-spacing: \.055em/);
+assert.match(callout, /cornerRadius=7/, 'callout elbow should have a subtle rounded bend');
+assert.match(callout, /\+' Q '/, 'callout elbow should use a quadratic curve');
+assert.match(html, /fonts\.googleapis\.com\/css2\?family=Varela\+Round/, 'Varela Round should be loaded as a real web font');
+assert.match(styles, /Varela Round/, 'explore label should use Varela Round');
+assert.match(styles, /font-weight: 600/, 'explore label should have a stronger weight');
+assert.match(styles, /letter-spacing: \.015em/);
 assert.match(styles, /text-transform: none/);
 assert.match(styles, /stroke-width:\s*1\.65/);
 assert.match(styles, /stroke-linecap: round/);
@@ -136,8 +140,9 @@ assert.match(panel, /\.focus\(\{preventScroll:true\}\)/, 'panel should manage ke
 assert.match(panel, /event\.pseudoElement==='::before'&&event\.propertyName==='transform'/, 'close should wait for the full squircle collapse');
 assert.doesNotMatch(panel, /canvas|pointermove|pointerdown|renderBrush/, 'the pointer brush and its animation loop must be removed entirely');
 
-assert.match(styles, /\.info-panel__close \{[\s\S]*?border-radius:17px/, 'close control should be a rounded layered squircle');
-assert.match(styles, /backdrop-filter:blur\(16px\) saturate\(1\.35\)/, 'close control should use a layered glass material');
+assert.match(styles, /\.info-panel__close \{[\s\S]*?border-radius:18px/, 'close control should be a soft squircle');
+assert.match(styles, /backdrop-filter:blur\(16px\) saturate\(1\.35\)/, 'close control should use a restrained glass material');
+assert.doesNotMatch(styles.slice(styles.indexOf('.info-panel__close::before'),styles.indexOf('.info-panel__close:focus-visible')), /border:|box-shadow:/, 'close control must not have nested decorative outlines');
 assert.match(styles, /\.info-panel__close \{[\s\S]*?opacity:0; visibility:hidden; pointer-events:none;/, 'close control must be hidden whenever the panel is closed');
 assert.match(styles, /\.info-panel\.is-open \.info-panel__close \{[\s\S]*?opacity:1; visibility:visible; pointer-events:auto;/, 'close control must only become visible while the panel is open');
 
