@@ -143,12 +143,12 @@ assert.match(styles, /#universe-canvas:focus-visible \{ outline: none; \}/, 'key
 assert.match(html, /class="experience"/, 'the page should provide a scrollable experience');
 assert.match(html, /id="intro-title"[^>]*>[\s\S]*?<span>MILIAN<\/span>[\s\S]*?<span>MOLÈNI<\/span>[\s\S]*?<span>RUDIN<\/span>/, 'the opening title should use three stacked name rows with the correct accent');
 assert.match(html, /id="warp-field"/, 'the cinematic warp should share the existing universe rather than create another canvas');
-assert.match(styles, /font-family:"Bowlby One SC","Arial Black",sans-serif/, 'the title should use a licensed display family');
-assert.match(html, /Bowlby\\+One\\+SC&display=swap/, 'the display font should be preloaded');
-assert.match(styles, /gap:clamp\\(\\.06em,1\\.05vh,\\.16em\\)/, 'the title rows should have deliberate vertical separation');
-assert.match(styles, /nth-child\\(2\\).*color:#f4f3ef/s, 'the middle title row should be white');
-assert.match(styles, /color:#a9c5ff/, 'the outer title rows should be ice blue');
-assert.match(styles, /\\.warp-field::before/, 'the warp should include stronger light streaks');
+assert.ok(styles.includes('font-family:"Bowlby One SC","Arial Black",sans-serif'), 'the title should use a licensed display family');
+assert.ok(html.includes('Bowlby+One+SC&display=swap'), 'the display font should be preloaded');
+assert.ok(styles.includes('gap:clamp(.06em,1.05vh,.16em)'), 'the title rows should have deliberate vertical separation');
+assert.ok(styles.includes('.intro-title span:nth-child(2) { color:#f4f3ef'), 'the middle title row should be white');
+assert.ok(styles.includes('color:#a9c5ff'), 'the outer title rows should be ice blue');
+assert.ok(styles.includes('.warp-field::before'), 'the warp should include stronger light streaks');
 assert.match(styles, /flex-direction:column/, 'the name rows should stack vertically');
 assert.match(styles, /repeating-conic-gradient/, 'the warp field should use lightweight radial streaks');
 assert.match(main, /warpIn=smoothstep\(\.17,\.48,progress\)/, 'the warp should build gradually during scroll');
