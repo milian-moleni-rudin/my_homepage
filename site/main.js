@@ -23,10 +23,11 @@ function updateScrollExperience(){
   if(!engine)return;
   const viewportHeight=Math.max(1,window.innerHeight);
   const progress=clamp(window.scrollY/(viewportHeight*1.2));
-  engine.setIntroProgress(progress);
+  const visualProgress=engine.input.reducedMotion?(progress<.66?0:1):progress;
+  engine.setIntroProgress(visualProgress);
 
   // The title completes its gravitational collapse before the planet is allowed to render.
-  const morph=clamp((progress-.08)/.54);
+  const morph=engine.input.reducedMotion?(progress<.66?0:1):clamp((progress-.08)/.54);
   const titleY=-viewportHeight*.92*morph;
   const scaleX=1-.28*morph;
   const scaleY=1-.94*morph;
