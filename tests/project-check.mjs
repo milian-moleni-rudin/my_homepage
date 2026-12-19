@@ -29,16 +29,16 @@ assert.match(main, /await engine\.whenReady\(\)/, 'the loading screen should wai
 assert.match(main, /requestAnimationFrame\(\(\)=>requestAnimationFrame\(resolve\)\)/, 'the loading screen should allow the first starfield frame to reach the compositor before fading');
 assert.match(main, /hideLoadingScreen\(\)/, 'the loading screen should be removed after readiness or renderer failure');
 assert.match(renderer, /float centerRadius=length\(p\/vec2/, 'the cloud shader should reserve a centered opening for the about text');
-assert.match(renderer, /edgeCloud=smoothstep\\(\\.24,\\.74,centerRadius\\)/, 'cloud banks should start earlier while preserving a mostly clear center');
+assert.match(renderer, /edgeCloud=smoothstep\(\.24,\.74,centerRadius\)/, 'cloud banks should start earlier while preserving a mostly clear center');
 assert.match(renderer, /q\*2\.22/, 'the cloud field should have more visible spatial movement without a large speed increase');
 assert.match(renderer, /time\*\.0189/, 'the cloud field movement speed should increase by approximately five percent');
 assert.match(renderer, /uniform float uMarbleAmount/, 'the reveal-only marble material should have an explicit fade control');
-assert.match(renderer, /marbleAmount:uniform\\(gl,this\\.planetProgram,'uMarbleAmount'\\)/, 'the renderer should bind the marble fade uniform');
+assert.match(renderer, /marbleAmount:uniform\(gl,this\.planetProgram,'uMarbleAmount'\)/, 'the renderer should bind the marble fade uniform');
 assert.match(renderer, /marbleAmount,1\\.0-reveal/, 'the marble should fade out as the planet reveal completes');
 assert.doesNotMatch(renderer, /marbleVein|marbleBase|marbled nebula/, 'the separate background marble layer must be removed completely');
-assert.match(renderer, /float broad=fbm\\(warped/, 'the fog should use a compact broad cloud field');
-assert.match(renderer, /float detail=fbm\\(warped\\*1\\.9/, 'the fog should use one short detail field rather than many stacked FBM layers');
-assert.match(renderer, /density=clamp\\(smoothstep\\(\\.34,\\.66,cloudSignal\\)\\*1\\.18/, 'cloud coverage should be increased without filling the center');
+assert.match(renderer, /float broad=fbm\(warped/, 'the fog should use a compact broad cloud field');
+assert.match(renderer, /float detail=fbm\(warped\*1\.9/, 'the fog should use one short detail field rather than many stacked FBM layers');
+assert.match(renderer, /density=clamp\(smoothstep\(\.34,\.66,cloudSignal\)\*1\.18/, 'cloud coverage should be increased without filling the center');
 assert.doesNotMatch(renderer.slice(renderer.indexOf('const BACKGROUND_FS'),renderer.indexOf('function compile')), /float r=vec2|float middle=fbm|float fine=fbm|marbleVein/, 'the fog shader should avoid the former expensive stacked noise and background marble');
 assert.match(renderer, /uniform vec2 uPointer/, 'the atmosphere shader should respond to pointer position');
 assert.match(renderer, /float aspect=uResolution\.x\/uResolution\.y;[\s\S]*?uPointer\.x\*aspect/, 'the atmosphere shader must define its aspect ratio before using pointer and centered-cloud coordinates');
@@ -48,10 +48,10 @@ assert.match(renderer, /uniform2f\(this\.locations\.bg\.pointer,pointerX,pointer
 
 assert.match(html, /class="explore-leader"/, 'the original planet-anchored leader line should be restored');
 assert.match(html, /class="explore-label"[^>]*>Utforska planeten</, 'the planet label should return beside the leader');
-assert.match(main, /new ExploreCallout\\(canvas\\.parentElement,engine\\.renderer\\)/, 'the callout should use the renderer-projected planet anchor');
-assert.match(callout, /getPlanetTopAnchor\\(\\)/, 'the callout must follow the planet silhouette');
-assert.match(main, /const planetReady=progress>=\\.74/, 'the planet must be fully revealed before pointer or keyboard activation');
-assert.match(styles, /\\.universe\\.is-planet-ready \\.explore-label\\.is-positioned/, 'the callout should only appear once the planet is ready');
+assert.match(main, /new ExploreCallout\(canvas\.parentElement,engine\.renderer\)/, 'the callout should use the renderer-projected planet anchor');
+assert.match(callout, /getPlanetTopAnchor\(\)/, 'the callout must follow the planet silhouette');
+assert.match(main, /const planetReady=progress>=\.74/, 'the planet must be fully revealed before pointer or keyboard activation');
+assert.match(styles, /\.universe\.is-planet-ready \.explore-label\.is-positioned/, 'the callout should only appear once the planet is ready');
 assert.match(styles, /text-align:left/, 'about copy should be left-aligned inside its centered content column');
 assert.doesNotMatch(html+styles+main, /interaction-hint|Klicka för att interagera/, 'the old corner hint should be removed');
 assert.match(styles, /#universe-canvas\.is-planet-hover \{ cursor: pointer; \}/, 'the cursor should clearly identify the planet as clickable');
