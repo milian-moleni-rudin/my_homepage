@@ -268,5 +268,4 @@ body { min-width: 320px; min-height:100svh; background: #030914; }
   .intro-title { font-size:clamp(50px,11vh,104px); }
 }
 @media (prefers-reduced-motion:reduce) {
-  .intro-title:hover .intro-word { animation:none; filter:none; }
 }
