@@ -4,6 +4,7 @@ import { join } from 'node:path';
 
 const root = new URL('../', import.meta.url).pathname;
 const html = await readFile(join(root, 'site/index.html'), 'utf8');
+const favicon = await readFile(join(root, 'site/favicon.svg'), 'utf8');
 const styles = await readFile(join(root, 'site/styles.css'), 'utf8');
 const main = await readFile(join(root, 'site/main.js'), 'utf8');
 const renderer = await readFile(join(root, 'site/src/core/Renderer.js'), 'utf8');
@@ -17,6 +18,8 @@ const scrollController = await readFile(join(root, 'site/src/core/ScrollControll
 const callout = await readFile(join(root, 'site/src/ui/ExploreCallout.js'), 'utf8');
 
 assert.match(html, /universe-canvas/);
+assert.match(html, /<link rel="icon" type="image\/svg\+xml" href="\.\/favicon\.svg">/, 'the browser tab should use the custom SVG favicon');
+assert.match(favicon, /<path[^>]+fill="#fff"/, 'the favicon should use the white homepage M glyph');
 
 assert.match(html, /id="loading-screen"/, 'a full-screen loading gate should be present before the first scene');
 assert.match(html, /class="loading-spinner"/, 'the loading mark should use the supplied segmented circular spinner reference');
