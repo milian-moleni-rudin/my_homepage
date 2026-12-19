@@ -19,6 +19,8 @@ jobs:
         run: node tests/import-check.mjs
       - name: Project invariants
         run: node tests/project-check.mjs
+      - name: Language switcher
+        run: node tests/language-switcher-check.mjs
       - name: Explore callout geometry
         run: node tests/callout-smoke.mjs
       - name: Renderer smoke test
