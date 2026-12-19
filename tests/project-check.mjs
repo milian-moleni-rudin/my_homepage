@@ -14,6 +14,7 @@ const input = await readFile(join(root, 'site/src/core/Input.js'), 'utf8');
 const engine = await readFile(join(root, 'site/src/core/Engine.js'), 'utf8');
 const panel = await readFile(join(root, 'site/src/ui/InformationPanel.js'), 'utf8');
 const scrollController = await readFile(join(root, 'site/src/core/ScrollController.js'), 'utf8');
+const callout = await readFile(join(root, 'site/src/ui/ExploreCallout.js'), 'utf8');
 
 assert.match(html, /universe-canvas/);
 
@@ -28,23 +29,31 @@ assert.match(main, /await engine\.whenReady\(\)/, 'the loading screen should wai
 assert.match(main, /requestAnimationFrame\(\(\)=>requestAnimationFrame\(resolve\)\)/, 'the loading screen should allow the first starfield frame to reach the compositor before fading');
 assert.match(main, /hideLoadingScreen\(\)/, 'the loading screen should be removed after readiness or renderer failure');
 assert.match(renderer, /float centerRadius=length\(p\/vec2/, 'the cloud shader should reserve a centered opening for the about text');
-assert.match(renderer, /edgeCloud=smoothstep\(\.30,\.88,centerRadius\)/, 'cloud banks should strengthen toward the edges and fade toward the center');
+assert.match(renderer, /edgeCloud=smoothstep\\(\\.24,\\.74,centerRadius\\)/, 'cloud banks should start earlier while preserving a mostly clear center');
 assert.match(renderer, /q\*2\.22/, 'the cloud field should have more visible spatial movement without a large speed increase');
 assert.match(renderer, /time\*\.0189/, 'the cloud field movement speed should increase by approximately five percent');
-assert.match(renderer, /base=mix\(vec3\(\.025,\.075,\.29\),base,\.28\)/, 'the marble surface should remain present at a consistently subtle opacity');
-assert.match(renderer, /float marbleVein=smoothstep/, 'a faint marble nebula should remain in the background independently of the fog layer');
+assert.match(renderer, /uniform float uMarbleAmount/, 'the reveal-only marble material should have an explicit fade control');
+assert.match(renderer, /marbleAmount:uniform\\(gl,this\\.planetProgram,'uMarbleAmount'\\)/, 'the renderer should bind the marble fade uniform');
+assert.match(renderer, /marbleAmount,1\\.0-reveal/, 'the marble should fade out as the planet reveal completes');
+assert.doesNotMatch(renderer, /marbleVein|marbleBase|marbled nebula/, 'the separate background marble layer must be removed completely');
+assert.match(renderer, /float broad=fbm\\(warped/, 'the fog should use a compact broad cloud field');
+assert.match(renderer, /float detail=fbm\\(warped\\*1\\.9/, 'the fog should use one short detail field rather than many stacked FBM layers');
+assert.match(renderer, /density=clamp\\(smoothstep\\(\\.34,\\.66,cloudSignal\\)\\*1\\.18/, 'cloud coverage should be increased without filling the center');
+assert.doesNotMatch(renderer.slice(renderer.indexOf('const BACKGROUND_FS'),renderer.indexOf('function compile')), /float r=vec2|float middle=fbm|float fine=fbm|marbleVein/, 'the fog shader should avoid the former expensive stacked noise and background marble');
 assert.match(renderer, /uniform vec2 uPointer/, 'the atmosphere shader should respond to pointer position');
 assert.match(renderer, /float aspect=uResolution\.x\/uResolution\.y;[\s\S]*?uPointer\.x\*aspect/, 'the atmosphere shader must define its aspect ratio before using pointer and centered-cloud coordinates');
 assert.match(renderer, /pointerFlow=vec2\(-pointerDelta\.y,pointerDelta\.x\)/, 'pointer movement should locally swirl the atmospheric cloud field');
 assert.match(renderer, /density\*=edgeCloud/, 'cloud density should fade toward the clear central text area');
 assert.match(renderer, /uniform2f\(this\.locations\.bg\.pointer,pointerX,pointerY\)/, 'pointer position should reach the atmosphere shader');
 
-assert.match(html, /class="interaction-hint"[^>]*>Klicka för att interagera</, 'a small Swedish interaction hint should be shown in the corner');
-assert.doesNotMatch(html, /explore-label|Utforska planeten|explore-leader/);
-assert.doesNotMatch(main, /ExploreCallout|exploreCallout/);
-assert.match(styles, /\.interaction-hint/);
-assert.match(styles, /bottom:clamp\(20px,3vh,34px\)/, 'interaction hint should stay in a screen corner');
-assert.match(styles, /\.universe\.is-planet-hover::after/, 'hovering the planet should reveal a soft atmospheric glow');
+assert.match(html, /class="explore-leader"/, 'the original planet-anchored leader line should be restored');
+assert.match(html, /class="explore-label"[^>]*>Utforska planeten</, 'the planet label should return beside the leader');
+assert.match(main, /new ExploreCallout\\(canvas\\.parentElement,engine\\.renderer\\)/, 'the callout should use the renderer-projected planet anchor');
+assert.match(callout, /getPlanetTopAnchor\\(\\)/, 'the callout must follow the planet silhouette');
+assert.match(main, /const planetReady=progress>=\\.74/, 'the planet must be fully revealed before pointer or keyboard activation');
+assert.match(styles, /\\.universe\\.is-planet-ready \\.explore-label\\.is-positioned/, 'the callout should only appear once the planet is ready');
+assert.match(styles, /text-align:left/, 'about copy should be left-aligned inside its centered content column');
+assert.doesNotMatch(html+styles+main, /interaction-hint|Klicka för att interagera/, 'the old corner hint should be removed');
 assert.match(styles, /#universe-canvas\.is-planet-hover \{ cursor: pointer; \}/, 'the cursor should clearly identify the planet as clickable');
 assert.doesNotMatch(html, /identity__name|scene-caption/);
 assert.match(main, /new PlanetScene\(\)/);
