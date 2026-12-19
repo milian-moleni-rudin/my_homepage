@@ -175,7 +175,7 @@ assert.match(styles, /repeating-conic-gradient/, 'the warp field should use ligh
 assert.match(main, /warpIn=smoothstep\(\.10,\.36,progress\)/, 'the opening transition should begin earlier');
 assert.match(main, /warpOut=1-smoothstep\(\.50,\.72,progress\)/, 'the opening transition should clear sooner and more cleanly');
 assert.doesNotMatch(html, /scroll-hint|Scrolla för att utforska/, 'the intro should not show a scroll instruction under the centered name');
-assert.match(html, /id="letter-smoke"[\s\S]*?feTurbulence[\s\S]*?feDisplacementMap/, 'the intro should define a low-cost vapor distortion filter');
+assert.match(html, /id="letter-smoke"[\s\S]*?feTurbulence[\s\S]*?feDisplacementMap/, 'the about typography should use the shared vapor distortion filter');
 assert.equal((html.match(/id="universe-canvas"/g)||[]).length,1,'the experience must keep one shared WebGL canvas');
 assert.ok(styles.includes('height:420svh'), 'the scroll runway should be 40% longer before the planet reveal');
 assert.match(styles, /\.universe \{[\s\S]*?position: fixed; inset:0/, 'the same 3D universe must remain fixed to the viewport throughout scrolling');
@@ -258,6 +258,11 @@ assert.match(html, /class="intro-word intro-word--top"[^>]*>MILIAN</, 'top name 
 assert.match(html, /class="intro-word intro-word--middle"[^>]*>MOLÈNI</, 'middle name row should retain the blue accent');
 assert.match(html, /class="intro-word intro-word--bottom"[^>]*>RUDIN</, 'bottom name row should remain white');
 assert.match(styles, /font-family:\"Sterion\"/, 'the supplied Sterion font should be embedded locally');
-assert.match(styles, /@keyframes letter-vapor/, 'the intro letters should briefly disperse and reform on hover');
+assert.doesNotMatch(styles, /intro-title:hover/, 'the intro wordmark should remain static on hover');
+assert.match(styles, /@keyframes about-vapor/, 'the about typography should disperse into vapor and reform on hover');
+assert.match(styles, /info-panel__content:hover h1/, 'the about heading should receive the vapor interaction');
+assert.match(styles, /info-panel__content:hover > p/, 'the about paragraph should receive the vapor interaction');
+assert.ok(styles.includes('font:400 clamp(18px,1.5vw,21px)'), 'the about paragraph should retain a readable larger size');
+assert.ok(styles.includes('font:500 clamp(48px,6.2vw,82px)'), 'the about heading should retain its larger size');
 assert.match(styles, /user-select:none/, 'the atmospheric information copy should not be selectable');
 assert.match(styles, /-webkit-touch-callout:none/, 'the information copy should not trigger mobile text callouts');
