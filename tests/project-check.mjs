@@ -183,8 +183,8 @@ assert.match(main, /window\.scrollY\/Math\.max\(1,window\.innerHeight\*2\.8\)/, 
 assert.match(styles, /scroll-snap-type:y proximity/, 'scroll should use proximity snapping to preserve a free, continuous feel');
 assert.match(styles, /scroll-snap-stop:normal/, 'snap stops should not force abrupt jumps between stages');
 assert.match(html, /scroll-stop--warp/, 'the intro should provide a dedicated warp-stage snap point');
-assert.match(styles, /width:min\\(76vw,1100px\\); max-width:calc\\(100vw - 32px\\)/, 'the wordmark should be centered and fit narrow viewports');
-assert.match(styles, /width:min\\(82vw, calc\\(100vh \\* 1\\.65\\)\\)/, 'the wordmark must fit short viewports');
+assert.ok(styles.includes('width:min(76vw,1100px); max-width:calc(100vw - 32px)'), 'the wordmark should be centered and fit narrow viewports');
+assert.ok(styles.includes('width:min(82vw, calc(100vh * 1.65))'), 'the wordmark must fit short viewports');
 assert.match(styles, /top:50%/, 'the name should be centered in the visible viewport');
 assert.match(main, /smoothstep\(\.10,\.46,progress\)/, 'the title should fade noticeably faster without disappearing abruptly');
 assert.match(styles, /prefers-reduced-motion: reduce/, 'the intro must retain reduced-motion support');
