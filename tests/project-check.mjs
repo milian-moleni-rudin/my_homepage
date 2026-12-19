@@ -282,3 +282,6 @@ assert.match(styles,/\.intro-scroll-prompt[\s\S]*?font:500 11px\/1\.4 "Varela Ro
 
 assert.match(styles, /\.help-trigger:focus-visible \{[\s\S]*?outline:none;[\s\S]*?text-shadow:[^;]+;/, 'the help glyph should use a subtle glow instead of a rectangular keyboard focus outline');
 assert.match(styles, /\.help-trigger \{[\s\S]*?appearance:none;[\s\S]*?border:0;[\s\S]*?box-shadow:none;/, 'the help trigger should suppress native button chrome that can create a square');
+
+
+assert.match(styles, /\.help-trigger:hover,[\s\S]*?\.help-trigger:focus-visible \{[\s\S]*?background:transparent !important;[\s\S]*?box-shadow:none !important;[\s\S]*?outline:none !important;/, 'the help glyph must remain transparent in hover, active and focus states so earlier generic hover styles cannot paint a square');
