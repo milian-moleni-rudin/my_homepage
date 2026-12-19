@@ -32,6 +32,7 @@ assert.match(styles,/width:87px; max-width:87px/,'the expanded picker should rev
 assert.match(styles,/border:0; border-radius:50%; background:transparent; box-shadow:none/,'the active flag should have no enclosing border or liquid-glass background');
 assert.match(styles,/translate3d\(-9px,0,0\) scale\(\.72\)/,'alternate flags should pop out from the active flag');
 assert.match(language,/event\.key==='Escape'/,'the expanded picker should close with Escape');
+assert.match(language,/button\.hidden=button\.dataset\.language===this\.language/,'the currently selected language should not appear among the alternatives');
 assert.match(language,/data-i18n-aria/,'accessible labels should be translated too');
 assert.ok(engine.includes("german?'3D-Darstellung wurde unterbrochen'"), 'graphics recovery should be translated into German');
 assert.ok(engine.includes("german?'GRAFIKKONTEXT VERLOREN'"), 'the graphics status should be translated into German');
