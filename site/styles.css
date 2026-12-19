@@ -112,7 +112,7 @@ body { min-width: 320px; min-height:100svh; background: #030914; }
 .universe.is-panel-open .explore-leader,.universe.is-panel-open .explore-label {
   opacity:0; visibility:hidden; transition:opacity 220ms ease;
 }
-#universe-canvas:focus-visible { outline:none; }
+#universe-canvas:focus-visible { outline: none; }
 #universe-canvas { cursor:grab; }
 #universe-canvas.is-planet-hover { cursor: pointer; }
 #universe-canvas.is-dragging { cursor:grabbing; }
