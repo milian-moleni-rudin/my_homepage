@@ -206,11 +206,11 @@ void main(){
  float detail=fbm(warped*1.9+vec2(-2.8,6.7)-drift*.25);
  float cloudSignal=broad*.64+detail*.36;
  float wisps=smoothstep(.36,.70,detail*.48+broad*.52);
- float density=clamp(smoothstep(.34,.66,cloudSignal)*1.18+wisps*.12,0.0,1.0);
- float lightCloud=smoothstep(.47,.74,cloudSignal+wisps*.10);
+ float density=clamp(smoothstep(.30,.60,cloudSignal)*1.38+wisps*.18,0.0,1.0);
+ float lightCloud=smoothstep(.43,.69,cloudSignal+wisps*.12);
  float centerRadius=length(p/vec2(max(.01,aspect*.5),.58));
  // Preserve a mostly clear center for copy, with a little atmospheric fringe.
- float edgeCloud=smoothstep(.24,.74,centerRadius);
+ float edgeCloud=smoothstep(.18,.68,centerRadius);
  density*=edgeCloud;
  lightCloud*=edgeCloud;
  vec3 deep=vec3(.012,.035,.092);

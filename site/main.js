@@ -1,7 +1,6 @@
 import { Engine } from './src/core/Engine.js';
 import { PlanetScene } from './src/scenes/PlanetScene.js';
 import { InformationPanel } from './src/ui/InformationPanel.js';
-import { ExploreCallout } from './src/ui/ExploreCallout.js';
 import { ScrollController } from './src/core/ScrollController.js';
 
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
@@ -12,6 +11,7 @@ const canvas=document.querySelector('#universe-canvas');
 const universe=document.querySelector('.universe');
 const status=document.querySelector('#render-status');
 const errorPanel=document.querySelector('#webgl-error');
+const hint=document.querySelector('#interaction-hint');
 const introTitle=document.querySelector('#intro-title');
 const introLayer=document.querySelector('#intro-layer');
 const warpField=document.querySelector('#warp-field');
@@ -19,7 +19,7 @@ const clamp=(value,min=0,max=1)=>Math.max(min,Math.min(max,value));
 const smoothstep=(a,b,value)=>{const t=clamp((value-a)/(b-a));return t*t*(3-2*t);};
 function hideLoadingScreen(){if(!loadingScreen||loadingScreen.classList.contains('is-hidden'))return;loadingScreen.classList.add('is-hidden');loadingScreen.setAttribute('aria-hidden','true');if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){loadingScreen.hidden=true;return;}loadingScreen.addEventListener('transitionend',event=>{if(event.target===loadingScreen&&event.propertyName==='opacity')loadingScreen.hidden=true;},{once:true});}
 async function revealAfterFirstFrame(){await engine.whenReady();if(document.fonts?.ready)await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));hideLoadingScreen();}
-let engine,informationPanel,exploreCallout,scrollFrame=0;
+let engine,informationPanel,scrollFrame=0;
 
 function updateScrollExperience(){
   scrollFrame=0;
@@ -50,9 +50,8 @@ function requestScrollUpdate(){if(!scrollFrame)scrollFrame=requestAnimationFrame
 
 try{
   const scrollController=new ScrollController();
-  engine=new Engine(canvas,status,errorPanel,null);
+  engine=new Engine(canvas,status,errorPanel,hint);
   informationPanel=new InformationPanel(canvas.parentElement,canvas);
-  exploreCallout=new ExploreCallout(canvas.parentElement,engine.renderer);
   informationPanel.onOpen=()=>{engine.setAtmosphereOpen(true);universe.classList.add('is-panel-open');};
   informationPanel.onClose=()=>{engine.setAtmosphereOpen(false);universe.classList.remove('is-panel-open');};
   engine.input.onTap=(event)=>{
@@ -88,7 +87,7 @@ try{
     scrollController.dispose();
     window.removeEventListener('scroll',requestScrollUpdate);window.removeEventListener('resize',requestScrollUpdate);
     canvas.removeEventListener('pointermove',updatePlanetHover);canvas.removeEventListener('pointerleave',clearPlanetHover);
-    canvas.removeEventListener('keydown',onCanvasKeyDown);universe.removeEventListener('pointermove',onAtmospherePointerMove);exploreCallout?.dispose();informationPanel.dispose();engine.dispose();
+    canvas.removeEventListener('keydown',onCanvasKeyDown);universe.removeEventListener('pointermove',onAtmospherePointerMove);informationPanel.dispose();engine.dispose();
   },{once:true});
 }catch(error){
   console.error('[Portfolio Engine]',error);errorPanel.hidden=false;
@@ -96,5 +95,5 @@ try{
   const isWebGLUnavailable=/WebGL 2 is unavailable/i.test(error?.message||'');
   if(titleText)titleText.textContent=isWebGLUnavailable?'WebGL 2 stöds inte':'3D-renderingen kunde inte starta';
   if(detail)detail.textContent=isWebGLUnavailable?'Webbläsaren eller grafikdrivrutinen blockerar WebGL 2. Prova att aktivera hårdvaruacceleration eller en annan webbläsare.':'Ett fel uppstod när 3D-motorn startade. Ladda om sidan; om felet kvarstår behöver motorn felsökas.';
-  if(status)status.textContent='RENDERER UNAVAILABLE';hideLoadingScreen();
+  if(status)status.textContent='RENDERER UNAVAILABLE';if(hint)hint.hidden=true;hideLoadingScreen();
 }

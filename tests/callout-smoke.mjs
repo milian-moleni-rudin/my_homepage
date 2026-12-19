@@ -1,33 +1,12 @@
 import assert from 'node:assert/strict';
-import { ExploreCallout } from '../site/src/ui/ExploreCallout.js';
+import { readFile } from 'node:fs/promises';
 
-globalThis.ResizeObserver=class {
-  constructor(callback){this.callback=callback;}
-  observe(){}
-  disconnect(){}
-};
+const html=await readFile(new URL('../site/index.html',import.meta.url),'utf8');
+const main=await readFile(new URL('../site/main.js',import.meta.url),'utf8');
+const styles=await readFile(new URL('../site/styles.css',import.meta.url),'utf8');
 
-const attributes={};
-const path={setAttribute(name,value){attributes[name]=value;}};
-const svg={setAttribute(name,value){attributes['svg:'+name]=value;},querySelector(){return path;}};
-const label={style:{},classList:{add(name){attributes.className=name;}},getBoundingClientRect(){return {width:108,height:18};}};
-const bounds={width:1440,height:900};
-const container={
-  querySelector(selector){if(selector==='.explore-leader')return svg;if(selector==='.explore-label')return label;return null;},
-  getBoundingClientRect(){return bounds;}
-};
-const renderer={getPlanetTopAnchor(){return {x:bounds.width/2,y:280};}};
-const callout=new ExploreCallout(container,renderer);
-assert.equal(attributes.d,'M 720.00 280.00 L 678.00 238.00 L 556.00 238.00');
-assert.equal(label.style.left,'556.00px');
-assert.equal(label.style.top,'211.00px');
-assert.equal(attributes['svg:viewBox'],'0 0 1440 900');
-assert.equal(attributes.className,'is-positioned');
-
-bounds.width=390;bounds.height=844;callout.update();
-assert.equal(attributes.d,'M 195.00 280.00 L 153.00 238.00 L 31.00 238.00');
-assert.equal(label.style.left,'31.00px');
-assert.equal(label.style.top,'211.00px');
-assert.equal(attributes['svg:viewBox'],'0 0 390 844');
-callout.dispose();
+assert.match(html,/class="interaction-hint"[^>]*>Klicka för att interagera</);
+assert.match(main,/new Engine\(canvas,status,errorPanel,hint\)/);
+assert.match(styles,/\.interaction-hint \{/);
+assert.doesNotMatch(html+main+styles,/explore-leader|explore-label|ExploreCallout/);
 console.log('callout-smoke: PASS');
