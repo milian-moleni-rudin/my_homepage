@@ -18,6 +18,8 @@ jobs:
         run: node tests/project-check.mjs
       - name: Language switcher
         run: node tests/language-switcher-check.mjs
+      - name: Experience UI features
+        run: node tests/experience-ui-check.mjs
       - name: Renderer smoke test
         run: node tests/renderer-smoke.mjs
       - name: Worker smoke test
