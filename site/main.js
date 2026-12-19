@@ -29,11 +29,9 @@ function updateScrollExperience(){
   const titleTravel=engine.input.reducedMotion?(progress>0?1:0):smoothstep(.055,.48,progress);
   const titleOffset=-titleTravel*window.innerHeight*1.22;
   const titleOpacity=engine.input.reducedMotion?(progress>0?0:1):1-smoothstep(.10,.46,progress);
-  const titleBlur=engine.input.reducedMotion?0:smoothstep(.24,.60,progress)*4.2;
   if(introTitle){
     introTitle.style.setProperty('--title-y',`${titleOffset}px`);
     introTitle.style.setProperty('--title-opacity',String(titleOpacity));
-    introTitle.style.setProperty('--title-blur',`${titleBlur.toFixed(2)}px`);
   }
   if(warpField){
     const warpIn=smoothstep(.10,.36,progress);
@@ -42,7 +40,7 @@ function updateScrollExperience(){
     warpField.style.opacity=String(warpStrength);
     warpField.style.transform=`scale(${1+progress*1.85})`;
   }
-  const planetReady=progress>=.45;
+  const planetReady=progress>=.74;
   universe.classList.toggle('is-planet-ready',planetReady);
   canvas.tabIndex=planetReady?0:-1;
   if(introLayer)introLayer.setAttribute('aria-hidden',progress>=.50?'true':'false');

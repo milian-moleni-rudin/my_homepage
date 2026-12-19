@@ -85,6 +85,7 @@ void main(){
  float ringShadow=smoothstep(.002,.035,ringT)*ringFootprint*clamp(ringPattern,.12,.88);
  float directShadow=1.0-ringShadow*.68;
  float ambient=.105;
+ base=mix(vec3(.025,.075,.29),base,.84); // Keep the marble pattern slightly quieter beneath the animated cloud shell.
  vec3 lit=base*(ambient+diffuse*.98*directShadow)+vec3(.78,.87,1.0)*spec*directShadow;
  // Keep the night side readable through faint blue environmental fill only.
  float night=1.0-smoothstep(-.18,.10,ndl);
@@ -190,25 +191,26 @@ void main(){
  float vignette=smoothstep(1.1,.12,length(p));spaceColor*=.55+.45*vignette;
  if(uAtmosphere<.001){outColor=vec4(spaceColor,1.0);return;}
  float time=uTime;
- vec2 drift=vec2(time*.018,-time*.027);
+ vec2 drift=vec2(time*.0189,-time*.02835);
  vec2 q=vec2(fbm(p*2.15+drift+vec2(1.7,3.2)),fbm(p*2.15-drift+vec2(8.1,2.4)));
- vec2 warped=p*2.65+q*1.85+drift;
+ vec2 warped=p*2.65+q*2.22+drift;
  vec2 r=vec2(fbm(warped+vec2(4.2,1.3)),fbm(warped+vec2(-2.8,6.7)));
  float broad=fbm(p*1.75+r*1.55+drift*.55);
  float middle=fbm(p*3.65+r*2.15-drift*.7);
- float fine=fbm(p*7.1+r*2.8+vec2(time*.009,-time*.014));
+ float fine=fbm(p*7.1+r*3.36+vec2(time*.00945,-time*.0147));
  float billow=smoothstep(.35,.76,broad*.64+middle*.36);
  float cloudEdge=smoothstep(.44,.77,middle*.72+fine*.28);
  float wisps=smoothstep(.46,.79,fine*.38+broad*.62);
  float density=clamp(billow*.68+cloudEdge*.23+wisps*.09,0.0,1.0);
  float lightCloud=smoothstep(.48,.78,broad*.56+middle*.44+fine*.08);
  float aspect=uResolution.x/uResolution.y;
- float textCenterX=aspect>1.4?-.15*aspect:0.0;
- float textRadiusX=aspect>1.4?aspect*.30:aspect*.47;
- float textClearance=length((p-vec2(textCenterX,0.0))/vec2(max(.01,textRadiusX),.34));
- float cloudMask=smoothstep(.72,1.18,textClearance);
- density*=cloudMask;
- lightCloud*=cloudMask;
+ float textCenterX=aspect>1.4?-.28*aspect:-.10*aspect;
+ float textRadiusX=aspect>1.4?aspect*.17:aspect*.34;
+ float textClearance=length((p-vec2(textCenterX,.015))/vec2(max(.01,textRadiusX),.285));
+ float cloudMask=smoothstep(.88,1.16,textClearance);
+ float rightCloudBoost=smoothstep(textCenterX+textRadiusX*.30,textCenterX+textRadiusX*1.9,p.x);
+ density*=cloudMask*mix(1.0,1.18,rightCloudBoost);
+ lightCloud*=cloudMask*mix(1.0,1.12,rightCloudBoost);
  vec3 deep=vec3(.012,.035,.092);
  vec3 ocean=vec3(.035,.13,.30);
  vec3 blue=vec3(.12,.34,.61);
