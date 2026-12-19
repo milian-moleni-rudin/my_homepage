@@ -502,3 +502,62 @@ html.is-help-open { overflow-y:hidden; }
   .experience-hud__meta { font-size:7px; }
 }
 @media (prefers-reduced-motion:reduce) { .help-trigger,.help-card,.experience-hud { transition-duration:.01ms !important; } }
+
+
+/* Final interaction and HUD typography refinements. */
+.help-trigger {
+  transform:translate3d(0,var(--help-y,0px),0) scale(1);
+  transform-origin:center;
+  transition:opacity 180ms ease,color 180ms ease,transform 220ms cubic-bezier(.2,.8,.2,1);
+}
+.help-trigger:hover {
+  outline:0;
+  color:#fff;
+  text-shadow:0 0 14px rgba(220,232,255,.32);
+  transform:translate3d(0,var(--help-y,0px),0) scale(1.14);
+}
+.help-trigger:active {
+  transform:translate3d(0,var(--help-y,0px),0) scale(1.06);
+}
+.experience-hud__meta {
+  font-size:9px;
+  letter-spacing:.085em;
+}
+.experience-hud__meta time {
+  font-size:inherit;
+  line-height:1.4;
+}
+.experience-hud__progress-label {
+  gap:5px;
+  font-size:9px;
+  line-height:1.4;
+}
+.experience-hud__progress-label output {
+  font-size:9px;
+}
+.experience-hud__distance {
+  gap:5px;
+}
+.experience-hud__distance strong {
+  font-size:20px;
+}
+.experience-hud__distance > span {
+  font-size:8px;
+  letter-spacing:.075em;
+}
+.experience-hud__distance small {
+  margin-left:2px;
+  font-size:7px;
+  letter-spacing:.055em;
+}
+@media (max-width:620px) {
+  .experience-hud__meta { font-size:8px; }
+  .experience-hud__progress-label { font-size:8px; }
+  .experience-hud__progress-label output { font-size:8px; }
+  .experience-hud__distance strong { font-size:18px; }
+  .experience-hud__distance > span { font-size:7px; }
+  .experience-hud__distance small { font-size:6px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .help-trigger { transition-duration:.01ms !important; }
+}
