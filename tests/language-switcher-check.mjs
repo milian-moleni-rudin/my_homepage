@@ -16,7 +16,7 @@ assert.match(html,/data-language="en"/,'the menu should offer English');
 assert.match(html,/aria-controls="language-options"/,'the trigger should identify its expandable options');
 assert.match(html,/data-i18n="aboutCopy"/,'the about copy should have a translation key');
 assert.match(styles,/\.language-switcher[\s\S]*?opacity:var\(--title-opacity,1\)/,'the picker should fade with the intro wordmark');
-assert.match(main,/languageSwitcher\?\.setIntroVisible\(false\)/,'the picker should become unavailable when the intro scrolls away');
+assert.match(main,/languageSwitcher\\?\\.setIntroVisible\\(!introHidden\\)/,'the picker should become unavailable when the intro scrolls away');
 assert.match(language,/localStorage\.getItem\('portfolio-language'\)/,'the selected language should persist between visits');
 assert.match(language,/localStorage\.setItem\('portfolio-language',language\)/,'language changes should be saved');
 assert.match(language,/document\.documentElement\.lang=this\.language==='en'\?'en-GB':'sv'/,'the document language should follow the selected language');
