@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { Renderer } from '../site/src/core/Renderer.js';
 
-const calls = { arrays: 0, elements: 0, deleted: 0, uploaded: [] };
+const calls = { arrays: 0, elements: 0, deleted: 0, uploaded: [], shaders: [] };
 let nextId = 0;
 const gl = {
   ARRAY_BUFFER: 34962, ELEMENT_ARRAY_BUFFER: 34963, STATIC_DRAW: 35044, FLOAT: 5126,
@@ -9,7 +9,7 @@ const gl = {
   DEPTH_TEST: 2929, LEQUAL: 515, BLEND: 3042, SRC_ALPHA: 770, ONE_MINUS_SRC_ALPHA: 771,
   FRAMEBUFFER: 36160, COLOR_BUFFER_BIT: 16384, DEPTH_BUFFER_BIT: 256, TRIANGLES: 4, POINTS: 0,
   UNSIGNED_SHORT: 5123,
-  createShader: () => ({ id: ++nextId }), shaderSource() {}, compileShader() {}, getShaderParameter: () => true,
+  createShader: () => ({ id: ++nextId }), shaderSource(shader, source) { calls.shaders.push(source); }, compileShader() {}, getShaderParameter: () => true,
   getShaderInfoLog: () => '', createProgram: () => ({ id: ++nextId }), attachShader() {}, linkProgram() {},
   deleteShader() {}, getProgramParameter: () => true, getProgramInfoLog: () => '',
   createVertexArray: () => ({ id: ++nextId }), createBuffer: () => ({ id: ++nextId }),
@@ -24,6 +24,8 @@ const gl = {
 globalThis.window = { devicePixelRatio: 2 };
 const canvas = { width: 0, height: 0, getContext: () => gl };
 const renderer = new Renderer(canvas);
+const atmosphereShader=calls.shaders.find(source=>source.includes('uniform vec2 uPointer'));
+assert.ok(atmosphereShader?.includes('float aspect=uResolution.x/uResolution.y;'), 'the atmosphere fragment shader must declare aspect before using pointer coordinates');
 renderer.resize(1440, 900);
 assert.equal(canvas.width, 2304, 'desktop DPR should be capped at 1.6');
 assert.equal(canvas.height, 1440);

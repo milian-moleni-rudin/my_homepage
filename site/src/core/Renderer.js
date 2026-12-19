@@ -197,6 +197,7 @@ void main(){
  float vignette=smoothstep(1.1,.12,length(p));spaceColor*=.55+.45*vignette;
  if(uAtmosphere<.001){outColor=vec4(spaceColor,1.0);return;}
  float time=uTime;
+ float aspect=uResolution.x/uResolution.y;
  vec2 drift=vec2(time*.0189,-time*.02835);
  vec2 pointerPos=vec2(uPointer.x*aspect*.5,-uPointer.y*.5);
  vec2 pointerDelta=p-pointerPos;
