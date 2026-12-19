@@ -254,14 +254,14 @@ assert.ok(main.includes('engine.triggerAtmospherePulse(event.clientX,event.clien
 console.log('atmosphere-interaction-check: PASS');
 
 
-assert.match(html, /class="intro-wordmark" viewBox="0 150 4393 2390"/, 'the intro should use fixed Nasalization vector outlines');
+assert.match(html, /class="intro-wordmark" viewBox="0 220 4393 2420"/, 'the intro should use fixed Nasalization vector outlines with increased row spacing');
 assert.equal((html.match(/<path d="M/g)||[]).length,3,'the wordmark should contain three fixed vector rows');
 assert.match(html, /fill="#2868ed"/, 'the middle name row should retain the blue accent');
 assert.doesNotMatch(styles, /Sterion|data:font/, 'the intro must not embed font software');
 assert.doesNotMatch(styles, /intro-title:hover/, 'the intro wordmark should remain static on hover');
-assert.match(styles, /@keyframes about-vapor/, 'the about typography should disperse into vapor and reform on hover');
-assert.match(styles, /info-panel__content:hover h1/, 'the about heading should receive the vapor interaction');
-assert.match(styles, /info-panel__content:hover > p/, 'the about paragraph should receive the vapor interaction');
+assert.match(styles, /@keyframes about-swoosh/, 'the about typography should make a quick smoky swoosh and return');
+assert.match(styles, /info-panel__content:hover h1/, 'the about heading should receive the smoky swoosh');
+assert.match(styles, /info-panel__content:hover > p/, 'the about paragraph should receive the smoky swoosh');
 assert.ok(styles.includes('font:400 clamp(18px,1.5vw,21px)'), 'the about paragraph should retain a readable larger size');
 assert.ok(styles.includes('font:500 clamp(48px,6.2vw,82px)'), 'the about heading should retain its larger size');
 assert.match(styles, /user-select:none/, 'the atmospheric information copy should not be selectable');
