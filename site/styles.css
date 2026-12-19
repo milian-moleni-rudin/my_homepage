@@ -216,7 +216,7 @@ body { min-width: 320px; min-height:100svh; background: #030914; }
   transition:opacity 420ms cubic-bezier(.22,.72,.24,1),visibility 0s linear 420ms;
 }
 .loading-planet { display:block; width:76px; height:76px; overflow:visible; filter:drop-shadow(0 5px 22px rgba(89,52,170,.2)); }
-.loading-planet__orbit { transform-origin:48px 48px; animation:loading-orbit 1.25s linear infinite; }
+.loading-planet__orbit { transform-box:view-box; transform-origin:50% 50%; animation:loading-orbit 1.25s linear infinite; }
 .loading-screen__label { font:500 10px/1.4 Inter,ui-sans-serif,system-ui,sans-serif; letter-spacing:.19em; text-transform:uppercase; }
 @keyframes loading-orbit { to { transform:rotate(360deg); } }
 @media (prefers-reduced-motion:reduce) {
