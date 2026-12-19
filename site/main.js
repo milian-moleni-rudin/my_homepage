@@ -40,7 +40,7 @@ function updateScrollExperience(){
     warpField.style.opacity=String(warpStrength);
     warpField.style.transform=`scale(${1+progress*1.85})`;
   }
-  const planetReady=progress>=.74;
+  const planetReady=progress>=.70;
   universe.classList.toggle('is-planet-ready',planetReady);
   canvas.tabIndex=planetReady?0:-1;
   if(introLayer)introLayer.setAttribute('aria-hidden',progress>=.50?'true':'false');
@@ -53,7 +53,21 @@ try{
   informationPanel=new InformationPanel(canvas.parentElement,canvas);
   informationPanel.onOpen=()=>engine.setAtmosphereOpen(true);
   informationPanel.onClose=()=>engine.setAtmosphereOpen(false);
-  engine.input.onTap=(event)=>{if(universe.classList.contains('is-planet-ready')&&!informationPanel.isOpen&&engine.renderer.isPlanetHit(event.clientX,event.clientY))informationPanel.open();};
+  engine.input.onTap=(event)=>{
+    if(!universe.classList.contains('is-planet-ready')||informationPanel.isOpen||!engine.renderer.isPlanetHit(event.clientX,event.clientY))return;
+    // At this point the planet is already visually almost complete. Quietly finish
+    // the final few percent of the scroll while the atmosphere transition begins.
+    const revealEnd=window.innerHeight*2.8*.74;
+    if(window.scrollY<revealEnd-1)window.scrollTo({top:revealEnd,behavior:engine.input.reducedMotion?'auto':'smooth'});
+    informationPanel.open();
+  };
+  const onAtmospherePointerMove=(event)=>{
+    if(!informationPanel.isOpen)return;
+    const rect=universe.getBoundingClientRect();
+    engine.input.targetX=((event.clientX-rect.left)/rect.width-.5)*2;
+    engine.input.targetY=((event.clientY-rect.top)/rect.height-.5)*2;
+  };
+  universe.addEventListener('pointermove',onAtmospherePointerMove,{passive:true});
   const updatePlanetHover=(event)=>{
     if(!universe.classList.contains('is-planet-ready'))return;
     const hovering=event.pointerType!=='touch'&&engine.renderer.isPlanetHit(event.clientX,event.clientY);
@@ -72,7 +86,7 @@ try{
     scrollController.dispose();
     window.removeEventListener('scroll',requestScrollUpdate);window.removeEventListener('resize',requestScrollUpdate);
     canvas.removeEventListener('pointermove',updatePlanetHover);canvas.removeEventListener('pointerleave',clearPlanetHover);
-    canvas.removeEventListener('keydown',onCanvasKeyDown);informationPanel.dispose();engine.dispose();
+    canvas.removeEventListener('keydown',onCanvasKeyDown);universe.removeEventListener('pointermove',onAtmospherePointerMove);informationPanel.dispose();engine.dispose();
   },{once:true});
 }catch(error){
   console.error('[Portfolio Engine]',error);errorPanel.hidden=false;
