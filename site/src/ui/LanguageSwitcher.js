@@ -94,7 +94,7 @@ export class LanguageSwitcher {
     const now=performance.now();
     this.triggerTapCount=now-this.lastTriggerTap<1400?this.triggerTapCount+1:1;
     this.lastTriggerTap=now;
-    if(this.triggerTapCount>=3){this.triggerTapCount=0;this.galacticMode=true;this.close();this.apply();return;}
+    if(this.triggerTapCount>=6){this.triggerTapCount=0;this.galacticMode=true;this.close();this.apply();return;}
     this.toggle();
   }
 
