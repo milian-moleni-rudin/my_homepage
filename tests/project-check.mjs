@@ -30,11 +30,11 @@ assert.match(main, /requestAnimationFrame\(\(\)=>requestAnimationFrame\(resolve\
 assert.match(main, /hideLoadingScreen\(\)/, 'the loading screen should be removed after readiness or renderer failure');
 assert.match(renderer, /float centerRadius=length\(p\/vec2/, 'the cloud shader should reserve a centered opening for the about text');
 assert.match(renderer, /edgeCloud=smoothstep\(\.24,\.74,centerRadius\)/, 'cloud banks should start earlier while preserving a mostly clear center');
-assert.match(renderer, /q\*2\.22/, 'the cloud field should have more visible spatial movement without a large speed increase');
+assert.match(renderer, /q\*1\.75/, 'the cloud field should have more lower-cost cloud warping');
 assert.match(renderer, /time\*\.0189/, 'the cloud field movement speed should increase by approximately five percent');
 assert.match(renderer, /uniform float uMarbleAmount/, 'the reveal-only marble material should have an explicit fade control');
 assert.match(renderer, /marbleAmount:uniform\(gl,this\.planetProgram,'uMarbleAmount'\)/, 'the renderer should bind the marble fade uniform');
-assert.match(renderer, /marbleAmount,1\\.0-reveal/, 'the marble should fade out as the planet reveal completes');
+assert.match(renderer, /marbleAmount,1\.0-reveal/, 'the marble should fade out as the planet reveal completes');
 assert.doesNotMatch(renderer, /marbleVein|marbleBase|marbled nebula/, 'the separate background marble layer must be removed completely');
 assert.match(renderer, /float broad=fbm\(warped/, 'the fog should use a compact broad cloud field');
 assert.match(renderer, /float detail=fbm\(warped\*1\.9/, 'the fog should use one short detail field rather than many stacked FBM layers');
