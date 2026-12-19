@@ -174,7 +174,7 @@ assert.ok(styles.includes('.warp-field::before'), 'the warp should include stron
 assert.match(styles, /repeating-conic-gradient/, 'the warp field should use lightweight radial streaks');
 assert.match(main, /warpIn=smoothstep\(\.10,\.36,progress\)/, 'the opening transition should begin earlier');
 assert.match(main, /warpOut=1-smoothstep\(\.50,\.937,progress\)/, 'the warp fade-out should last 35% longer');
-assert.doesNotMatch(html, /scroll-hint|Scrolla för att utforska/, 'the intro should not show a scroll instruction under the centered name');
+assert.match(html, /class="intro-scroll-prompt"[^>]*>Skrolla nedåt för att upptäcka<\/p>/, 'the intro should show a simple scroll instruction');
 assert.doesNotMatch(html, /letter-smoke|feTurbulence|feDisplacementMap/, 'the about text should not include a smoke distortion filter');
 assert.equal((html.match(/id="universe-canvas"/g)||[]).length,1,'the experience must keep one shared WebGL canvas');
 assert.ok(styles.includes('height:420svh'), 'the scroll runway should be 40% longer before the planet reveal');
@@ -183,9 +183,9 @@ assert.match(main, /window\.scrollY\/Math\.max\(1,window\.innerHeight\*2\.8\)/, 
 assert.match(styles, /scroll-snap-type:y proximity/, 'scroll should use proximity snapping to preserve a free, continuous feel');
 assert.match(styles, /scroll-snap-stop:normal/, 'snap stops should not force abrupt jumps between stages');
 assert.match(html, /scroll-stop--warp/, 'the intro should provide a dedicated warp-stage snap point');
-assert.ok(styles.includes('width:min(76vw,1100px); max-width:calc(100vw - 32px)'), 'the wordmark should be centered and fit narrow viewports');
-assert.ok(styles.includes('width:min(82vw, calc(100vh * 1.65))'), 'the wordmark must fit short viewports');
-assert.match(styles, /top:50%/, 'the name should be centered in the visible viewport');
+assert.ok(styles.includes('width:min(68vw,980px); max-width:calc(100vw - 32px)'), 'the wordmark should be slightly smaller and fit wide viewports');
+assert.ok(styles.includes('width:min(74vw, calc(100vh * 1.5))'), 'the wordmark must fit short viewports');
+assert.match(styles, /top:46%/, 'the name should sit slightly above the viewport center');
 assert.match(main, /smoothstep\(\.10,\.46,progress\)/, 'the title should fade noticeably faster without disappearing abruptly');
 assert.match(styles, /prefers-reduced-motion: reduce/, 'the intro must retain reduced-motion support');
 assert.doesNotMatch(main+styles, /--title-blur|filter:blur\(var\(--title-blur/, 'the title should stay on compositor-friendly opacity and transform animation without scroll-driven blur');
@@ -270,3 +270,7 @@ assert.ok(styles.includes('font:400 clamp(18px,1.5vw,21px)'), 'the about paragra
 assert.ok(styles.includes('font:500 clamp(48px,6.2vw,82px)'), 'the about heading should retain its larger size');
 assert.match(styles, /user-select:none/, 'the atmospheric information copy should not be selectable');
 assert.match(styles, /-webkit-touch-callout:none/, 'the information copy should not trigger mobile text callouts');
+assert.match(main,/informationPanel\?\.isOpen\?0:warpIn\*warpOut/,'the hyperspace layer must be suppressed as soon as the About atmosphere opens');
+assert.match(main,/lastPlanetReady!==planetReady/,'scroll-driven interaction state should only write when its threshold changes');
+assert.match(main,/lastIntroHidden!==lastIntroHidden/,'intro accessibility state should be updated only when its threshold changes');
+assert.match(styles,/\.intro-scroll-prompt[\s\S]*?font:500 11px\/1\.4 "Varela Round"/,'the scroll prompt should reuse the interaction hint type style');
