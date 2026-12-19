@@ -21,6 +21,7 @@ float fbm4(vec3 p){ float v=0.0,a=.53; for(int i=0;i<4;i++){v+=noise(p)*a;p*=2.0
 float fbm2(vec3 p){ float v=0.0,a=.56; for(int i=0;i<2;i++){v+=noise(p)*a;p*=2.03;a*=.48;} return v; }
 void main(){
  vec3 n=normalize(vNormal); vec3 viewDir=normalize(uCamera-vWorld); vec3 lightDir=normalize(uLight); vec3 localLight=normalize(uLocalLight);
+ // Spherical, latitude-driven gas-giant bands appear only during the reveal.
  // The marbled storm pattern is a reveal-only material: skip its procedural
  // noise entirely once the planet has reached its final, clean blue surface.
  vec3 base=vec3(.025,.075,.29);
