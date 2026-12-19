@@ -16,6 +16,19 @@ const panel = await readFile(join(root, 'site/src/ui/InformationPanel.js'), 'utf
 const scrollController = await readFile(join(root, 'site/src/core/ScrollController.js'), 'utf8');
 
 assert.match(html, /universe-canvas/);
+
+assert.match(html, /id="loading-screen"/, 'a full-screen loading gate should be present before the first scene');
+assert.match(html, /class="loading-planet__orbit"/, 'the loading mark should contain its own rotating planet ring');
+assert.match(styles, /background:#030914/, 'the loading screen should use the same deep navy as the starfield');
+assert.match(styles, /@keyframes loading-orbit/, 'the planet ring should rotate without a JavaScript animation loop');
+assert.match(engine, /whenReady\(\)/, 'the engine should expose a first-render readiness signal');
+assert.match(engine, /this\.markReady\(\)/, 'the first completed scene render should release the loading gate');
+assert.match(main, /await engine\.whenReady\(\)/, 'the loading screen should wait for the actual WebGL frame');
+assert.match(main, /requestAnimationFrame\(\(\)=>requestAnimationFrame\(resolve\)\)/, 'the loading screen should allow the first starfield frame to reach the compositor before fading');
+assert.match(main, /hideLoadingScreen\(\)/, 'the loading screen should be removed after readiness or renderer failure');
+assert.match(renderer, /float textClearance=/, 'the cloud shader should create a deliberate text-safe opening');
+assert.match(renderer, /density\*=cloudMask/, 'cloud density should move away from the text rather than sit behind it');
+
 assert.match(html, /class="interaction-hint"[^>]*>Klicka för att interagera</, 'a small Swedish interaction hint should be shown in the corner');
 assert.doesNotMatch(html, /explore-label|Utforska planeten|explore-leader/);
 assert.doesNotMatch(main, /ExploreCallout|exploreCallout/);
@@ -105,14 +118,14 @@ assert.match(html, /role=\x22button\x22/, 'planet canvas should be keyboard disc
 assert.match(renderer, /isPlanetHit\(clientX,clientY\)/, 'renderer should expose planet surface hit testing');
 assert.match(styles, /\.info-panel \{[\s\S]*?opacity:0; visibility:hidden; pointer-events:none;/, 'the atmospheric overlay should remain invisible until activated');
 assert.match(styles, /\.info-panel\.is-open \{[\s\S]*?opacity:1; visibility:visible; pointer-events:auto;/, 'the atmospheric overlay should fade in cleanly');
-assert.match(styles, /backdrop-filter:blur\(7px\)/, 'only the text reading area may use a subtle local blur');
+assert.doesNotMatch(styles, /backdrop-filter|info-panel__content::before/, 'the atmospheric text must sit directly in a shader-created cloud opening without a blurred panel');
 assert.match(styles, /transition-delay:620ms/, 'about text should appear after the atmospheric entry has begun');
-assert.match(styles, /\.info-panel__return/, 'the return control should be a minimal corner action');
+assert.match(styles, /\.info-panel__close/, 'the atmospheric view should use a minimal X close control');
 assert.match(styles, /prefers-reduced-motion:reduce/, 'atmospheric entry must respect reduced motion');
-assert.doesNotMatch(styles, /glass-self-reflection|border-radius:clamp\(34px,5\.2vw,72px\)|info-panel__close/, 'the liquid-glass panel design must be fully removed');
+assert.doesNotMatch(styles, /glass-self-reflection|border-radius:clamp\(34px,5\.2vw,72px\)|backdrop-filter|info-panel__content::before/, 'the liquid-glass panel design and text blur must be fully removed');
 assert.match(panel, /this\.onOpen\?\.\(\)/, 'opening the about experience should start the atmospheric camera transition');
-assert.match(panel, /this\.onClose\?\.\(\)/, 'returning should reverse the atmospheric transition');
-assert.match(panel, /\.info-panel__return/, 'the panel should bind the explicit Återvänd button');
+assert.match(panel, /this\.onClose\?\.\(\)/, 'closing should reverse the atmospheric transition');
+assert.match(panel, /\.info-panel__close/, 'the panel should bind the minimal X close control');
 assert.match(panel, /Escape/, 'the atmospheric experience should close with Escape');
 assert.match(panel, /event\.propertyName==='opacity'/, 'the panel should be hidden only after its fade-out completes');
 assert.match(main, /engine\.setAtmosphereOpen\(true\)/, 'planet activation should start the atmospheric transition');
@@ -124,21 +137,21 @@ assert.match(scene, /planetVisibility,atmosphereProgress/, 'the existing planet 
 assert.match(renderer, /uniform float uAtmosphere/, 'the shared fullscreen shader should provide the moving fog field');
 assert.match(renderer, /drawAtmosphereFog\(elapsed,atmosphereProgress\)/, 'the fog should be composited by the existing renderer');
 assert.match(renderer, /cameraDistance\+\(1\.075-this\.cameraDistance\)\*zoom/, 'the camera should move toward the planet atmosphere during entry');
-assert.match(renderer, /float alpha=uAtmosphere\*\(\.78\+density\*\.19\)/, 'the volumetric fog should gradually cover the planet view');
-assert.match(html, /class="info-panel__return"/, 'the about overlay should expose an Återvänd control');
+assert.match(renderer, /float alpha=uAtmosphere\*\(\.12\*cloudMask\+density\*\.82\)/, 'the volumetric fog should leave a clear negative-space area behind the about text');
+assert.match(html, /class="info-panel__close"[^>]*aria-label="Stäng och återvänd till planeten"/, 'the about overlay should expose an accessible X close control');
 assert.match(html, /role="dialog" aria-modal="true"/, 'the atmospheric about experience should be announced as a modal dialog');
-assert.match(panel, /event\.key==='Tab'/, 'keyboard focus should remain on the return control while the modal is open');
+assert.match(panel, /event\.key==='Tab'/, 'keyboard focus should remain on the X close control while the modal is open');
 assert.match(panel, /classList\.add\('is-about-open'\)/, 'opening the about experience should lock background scrolling');
 assert.match(scrollController, /classList\.contains\('is-about-open'\)/, 'wheel input should not scroll the page behind the atmospheric overlay');
-assert.doesNotMatch(html, /info-panel__close/, 'the old close button should not remain in the markup');
+assert.doesNotMatch(html, /info-panel__return|Återvänd/, 'the old text return control should not remain in the markup');
 assert.match(styles, /#universe-canvas:focus-visible \{ outline: none; \}/, 'keyboard focus on the full-screen canvas must not draw a viewport-sized outline');
 
 assert.match(html, /class="experience"/, 'the page should provide a scrollable experience');
 assert.match(html, /id="warp-field"/, 'the cinematic warp should share the existing universe rather than create another canvas');
 assert.ok(styles.includes('.warp-field::before'), 'the warp should include stronger light streaks');
 assert.match(styles, /repeating-conic-gradient/, 'the warp field should use lightweight radial streaks');
-assert.match(main, /warpIn=smoothstep\(\.13,\.43,progress\)/, 'the warp should build gradually during scroll');
-assert.match(main, /warpOut=1-smoothstep\(\.64,\.91,progress\)/, 'the warp should disappear as the planet reaches full size');
+assert.match(main, /warpIn=smoothstep\(\.10,\.36,progress\)/, 'the opening transition should begin earlier');
+assert.match(main, /warpOut=1-smoothstep\(\.50,\.72,progress\)/, 'the opening transition should clear sooner and more cleanly');
 assert.doesNotMatch(html, /scroll-hint|Scrolla för att utforska/, 'the intro should not show a scroll instruction under the centered name');
 assert.doesNotMatch(html, /gravity-warp|feTurbulence|feDisplacementMap/, 'the intro must not use a glitch or distortion filter');
 assert.equal((html.match(/id="universe-canvas"/g)||[]).length,1,'the experience must keep one shared WebGL canvas');
@@ -170,7 +183,7 @@ assert.ok(renderer.includes('this.localLight=new Float32Array(3)') && renderer.i
 assert.ok(main.includes('informationPanel.onOpen=()=>engine.setAtmosphereOpen(true)'), 'the shared renderer should animate into the atmosphere without pausing');
 assert.ok(main.includes('titleTravel=engine.input.reducedMotion?(progress>0?1:0):smoothstep(.055,.48,progress)'), 'the title transition should respect reduced motion');
 assert.ok(main.includes('titleOffset=-titleTravel*window.innerHeight*1.22') && styles.includes('calc(-50% + var(--title-y,0px))'), 'the title should start centered and then travel above the viewport');
-assert.ok(scene.includes('(introProgress-.50)/.36'), 'the planet should be revealed continuously after the title leaves');
+assert.ok(scene.includes('(introProgress-.45)/.29'), 'the planet marble texture should appear earlier and settle faster after the title starts to leave');
 assert.doesNotMatch(html, /intro-nebula/,'the title-only nebula layer must be removed');
 assert.doesNotMatch(styles, /\.intro-nebula|--nebula-opacity/,'the title-only nebula styles and animation must be removed');
 assert.doesNotMatch(main, /introNebula|nebulaOpacity|--nebula-opacity/,'the title-only nebula must not be updated by scroll code');

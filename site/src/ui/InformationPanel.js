@@ -2,12 +2,12 @@ export class InformationPanel {
   constructor(container,returnFocus){
     this.container=container;this.returnFocus=returnFocus;
     this.element=container.querySelector('#information-panel');
-    this.returnButton=this.element?.querySelector('.info-panel__return');
+    this.closeButton=this.element?.querySelector('.info-panel__close');
     this.isOpen=false;this.onOpen=null;this.onClose=null;this.onClosed=null;
     this.reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    this.onReturn=this.close.bind(this);this.onKeyDown=this.onKeyDown.bind(this);
+    this.onDismiss=this.close.bind(this);this.onKeyDown=this.onKeyDown.bind(this);
     this.onTransitionEnd=this.onTransitionEnd.bind(this);
-    this.returnButton?.addEventListener('click',this.onReturn);
+    this.closeButton?.addEventListener('click',this.onDismiss);
     this.element?.addEventListener('transitionend',this.onTransitionEnd);
     document.addEventListener('keydown',this.onKeyDown);
   }
@@ -20,7 +20,7 @@ export class InformationPanel {
     requestAnimationFrame(()=>{
       if(!this.isOpen)return;
       this.element.classList.add('is-open');
-      this.returnButton?.focus({preventScroll:true});
+      this.closeButton?.focus({preventScroll:true});
     });
   }
   close(){
@@ -44,11 +44,11 @@ export class InformationPanel {
   onKeyDown(event){
     if(!this.isOpen)return;
     if(event.key==='Escape'){event.preventDefault();this.close();return;}
-    if(event.key==='Tab'){event.preventDefault();this.returnButton?.focus({preventScroll:true});}
+    if(event.key==='Tab'){event.preventDefault();this.closeButton?.focus({preventScroll:true});}
   }
   dispose(){
     this.element?.removeEventListener('transitionend',this.onTransitionEnd);
-    this.returnButton?.removeEventListener('click',this.onReturn);
+    this.closeButton?.removeEventListener('click',this.onDismiss);
     document.removeEventListener('keydown',this.onKeyDown);
   }
 }

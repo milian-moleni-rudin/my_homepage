@@ -6,6 +6,7 @@ import { ScrollController } from './src/core/ScrollController.js';
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 window.scrollTo(0, 0);
 
+const loadingScreen=document.querySelector('#loading-screen');
 const canvas=document.querySelector('#universe-canvas');
 const universe=document.querySelector('.universe');
 const status=document.querySelector('#render-status');
@@ -16,6 +17,8 @@ const introLayer=document.querySelector('#intro-layer');
 const warpField=document.querySelector('#warp-field');
 const clamp=(value,min=0,max=1)=>Math.max(min,Math.min(max,value));
 const smoothstep=(a,b,value)=>{const t=clamp((value-a)/(b-a));return t*t*(3-2*t);};
+function hideLoadingScreen(){if(!loadingScreen||loadingScreen.classList.contains('is-hidden'))return;loadingScreen.classList.add('is-hidden');loadingScreen.setAttribute('aria-hidden','true');if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){loadingScreen.hidden=true;return;}loadingScreen.addEventListener('transitionend',event=>{if(event.target===loadingScreen&&event.propertyName==='opacity')loadingScreen.hidden=true;},{once:true});}
+async function revealAfterFirstFrame(){await engine.whenReady();if(document.fonts?.ready)await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));hideLoadingScreen();}
 let engine,informationPanel,scrollFrame=0;
 
 function updateScrollExperience(){
@@ -33,16 +36,16 @@ function updateScrollExperience(){
     introTitle.style.setProperty('--title-blur',`${titleBlur.toFixed(2)}px`);
   }
   if(warpField){
-    const warpIn=smoothstep(.13,.43,progress);
-    const warpOut=1-smoothstep(.64,.91,progress);
+    const warpIn=smoothstep(.10,.36,progress);
+    const warpOut=1-smoothstep(.50,.72,progress);
     const warpStrength=engine.input.reducedMotion?0:warpIn*warpOut;
     warpField.style.opacity=String(warpStrength);
     warpField.style.transform=`scale(${1+progress*1.85})`;
   }
-  const planetReady=progress>=.50;
+  const planetReady=progress>=.45;
   universe.classList.toggle('is-planet-ready',planetReady);
   canvas.tabIndex=planetReady?0:-1;
-  if(introLayer)introLayer.setAttribute('aria-hidden',progress>=.55?'true':'false');
+  if(introLayer)introLayer.setAttribute('aria-hidden',progress>=.50?'true':'false');
 }
 function requestScrollUpdate(){if(!scrollFrame)scrollFrame=requestAnimationFrame(updateScrollExperience);}
 
@@ -65,7 +68,7 @@ try{
   canvas.addEventListener('keydown',onCanvasKeyDown);
   window.addEventListener('scroll',requestScrollUpdate,{passive:true});
   window.addEventListener('resize',requestScrollUpdate,{passive:true});
-  engine.setScene(new PlanetScene());updateScrollExperience();engine.start();
+  engine.setScene(new PlanetScene());updateScrollExperience();engine.start();void revealAfterFirstFrame();
   window.addEventListener('pagehide',()=>{
     if(scrollFrame)cancelAnimationFrame(scrollFrame);
     scrollController.dispose();
@@ -79,5 +82,5 @@ try{
   const isWebGLUnavailable=/WebGL 2 is unavailable/i.test(error?.message||'');
   if(titleText)titleText.textContent=isWebGLUnavailable?'WebGL 2 stöds inte':'3D-renderingen kunde inte starta';
   if(detail)detail.textContent=isWebGLUnavailable?'Webbläsaren eller grafikdrivrutinen blockerar WebGL 2. Prova att aktivera hårdvaruacceleration eller en annan webbläsare.':'Ett fel uppstod när 3D-motorn startade. Ladda om sidan; om felet kvarstår behöver motorn felsökas.';
-  if(status)status.textContent='RENDERER UNAVAILABLE';if(hint)hint.hidden=true;
+  if(status)status.textContent='RENDERER UNAVAILABLE';if(hint)hint.hidden=true;hideLoadingScreen();
 }

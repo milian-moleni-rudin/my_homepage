@@ -11,6 +11,24 @@
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
+  <div class="loading-screen" id="loading-screen" role="status" aria-live="polite" aria-label="Laddar stjärnhimlen">
+    <svg class="loading-planet" viewBox="0 0 96 96" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="loading-planet-fill" x1="20%" y1="8%" x2="82%" y2="94%">
+          <stop offset="0" stop-color="#8851d2"/><stop offset="1" stop-color="#51249a"/>
+        </linearGradient>
+        <linearGradient id="loading-ring-fill" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#f18ab9"/><stop offset=".52" stop-color="#e94e96"/><stop offset="1" stop-color="#ffb0d1"/>
+        </linearGradient>
+      </defs>
+      <g class="loading-planet__orbit" transform="rotate(-22 48 48)"><ellipse cx="48" cy="48" rx="43" ry="14" fill="none" stroke="url(#loading-ring-fill)" stroke-width="5.5"/></g>
+      <circle cx="48" cy="48" r="26" fill="url(#loading-planet-fill)"/>
+      <path d="M25 57c12 6 34 3 47-8-3 15-14 25-27 25-10 0-18-7-20-17Z" fill="#3f1b7d" opacity=".58"/>
+      <path d="M22 56c13 7 39 5 53-10" fill="none" stroke="#b48be9" stroke-width="1.2" opacity=".38"/>
+      <g class="loading-planet__orbit" transform="rotate(-22 48 48)"><path d="M7 51c5 10 21 15 41 15 20 0 36-6 41-15" fill="none" stroke="url(#loading-ring-fill)" stroke-width="5.5" stroke-linecap="round"/></g>
+    </svg>
+    <span class="loading-screen__label">Förbereder universum</span>
+  </div>
   <main class="experience" id="experience" aria-label="Portfolio i rymden">
     <section class="universe" aria-label="Interaktiv planetmiljö">
       <canvas id="universe-canvas" aria-label="Interagera med planeten" role="button" tabindex="-1"></canvas>
@@ -48,10 +66,7 @@
 
       <span class="interaction-hint" id="interaction-hint" aria-hidden="true">Klicka för att interagera</span>
       <section class="info-panel" id="information-panel" role="dialog" aria-modal="true" aria-label="Om mig" aria-hidden="true" inert hidden>
-        <button class="info-panel__return" type="button" aria-label="Återvänd till planeten">
-          <span class="info-panel__return-icon" aria-hidden="true">←</span>
-          <span>Återvänd</span>
-        </button>
+        <button class="info-panel__close" type="button" aria-label="Stäng och återvänd till planeten"><span aria-hidden="true">×</span></button>
         <div class="info-panel__content">
           <h1>Om mig</h1>
           <p>Hej! Jag heter Milian och är intresserad av vetenskap, teknik, kreativitet och hur världen fungerar.</p>
