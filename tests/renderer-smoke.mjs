@@ -45,16 +45,15 @@ assert.equal(calls.elements, 8, 'all four original planet meshes should return a
 
 renderer.render(1.50, { rotation: 0.1, pointerX: 0, pointerY: 0, dragRotationX: 0, planetVisibility: 1, atmosphereProgress: .6 });
 assert.equal(calls.arrays, 8, 'the entering atmosphere should render its background and fog without drawing the distant starfield');
-assert.equal(calls.elements, 9, 'the atmosphere, cloud shell and rings should retire as the camera enters the fog');
+assert.equal(calls.elements, 10, 'the planet and rings should remain visible until the camera reaches the atmosphere');
 renderer.render(1.55, { rotation: 0.1, pointerX: 0, pointerY: 0, dragRotationX: 0, planetVisibility: 1, atmosphereProgress: 1 });
 assert.equal(calls.arrays, 10, 'the atmospheric interior should use the existing fullscreen triangle twice, without a new canvas');
-assert.equal(calls.elements, 9, 'the fully entered fog view should skip all planet meshes');
+assert.equal(calls.elements, 10, 'the fully entered fog view should skip all planet meshes');
 
 assert.equal(calls.uploaded.length, 9, 'expected four indexed meshes and one star buffer');
 assert.ok(calls.uploaded.every(size => size > 0));
 renderer.dispose();
 assert.ok(calls.deleted >= 10, 'GPU resources should be released');
 console.log('renderer-smoke: PASS');
-assert.match(source,/if\(atmosphereProgress<\.72\)/);
-assert.match(source,/uClickAge/);
-assert.match(source,/float vapor=wisps/);
+const fogShader=calls.shaders.find(source=>source.includes('uniform vec2 uClick'));
+assert.ok(fogShader?.includes('uClickAge')&&fogShader.includes('float vapor=wisps'), 'fog shader should expose click pulses and fine vapor wisps');
