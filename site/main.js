@@ -35,7 +35,7 @@ function updateScrollExperience(){
   }
   if(warpField){
     const warpIn=smoothstep(.10,.36,progress);
-    const warpOut=1-smoothstep(.50,.72,progress);
+    const warpOut=1-smoothstep(.50,.937,progress);
     const warpStrength=engine.input.reducedMotion?0:warpIn*warpOut;
     warpField.style.opacity=String(warpStrength);
     warpField.style.transform=`scale(${1+progress*1.85})`;
