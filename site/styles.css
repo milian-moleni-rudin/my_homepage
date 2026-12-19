@@ -278,7 +278,7 @@ body { min-width: 320px; min-height:100svh; background: #030914; }
 .language-switcher__trigger { transition:transform 180ms ease; }
 .language-switcher__trigger:hover { transform:scale(1.07); }
 .language-switcher__trigger:focus-visible,.language-switcher__option:focus-visible { outline:2px solid rgba(255,255,255,.9); outline-offset:3px; }
-.language-flag { display:block; width:36px; height:36px; object-fit:cover; border:0; border-radius:50%; clip-path:circle(50%); filter:drop-shadow(0 1px 3px rgba(0,0,0,.24)); }
+.language-flag { display:block; width:36px; height:36px; object-fit:cover; border:0; border-radius:50%; clip-path:circle(50%);  }
 .language-switcher__options {
   display:flex; align-items:center; gap:7px; width:0; max-width:0; margin-left:0;
   overflow:hidden; opacity:0; visibility:hidden; pointer-events:none;
