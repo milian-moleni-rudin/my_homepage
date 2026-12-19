@@ -30,7 +30,7 @@ assert.match(main, /requestAnimationFrame\(\(\)=>requestAnimationFrame\(resolve\
 assert.match(main, /hideLoadingScreen\(\)/, 'the loading screen should be removed after readiness or renderer failure');
 assert.match(renderer, /float centerRadius=length\(p\/vec2/, 'the cloud shader should reserve a centered opening for the about text');
 assert.ok(renderer.includes('edgeCloud=smoothstep(.11,.60,centerRadius)'), 'cloud coverage should expand while preserving a mostly clear center');
-assert.match(renderer, /q\*1\.75/, 'the cloud field should have more lower-cost cloud warping');
+assert.match(renderer, /curl\\*\\.92/, 'the smoke should use a low-cost curl-like domain warp');
 assert.match(renderer, /if\(atmosphereProgress<\.32\)/, 'the expensive cloud shell should retire as the camera enters the atmosphere');
 assert.match(renderer, /if\\(atmosphereProgress<\\.72\\)/, 'rings should remain visible until the camera reaches the atmosphere');
 assert.match(renderer, /if\(atmosphereProgress<\.52\)/, 'the atmosphere mesh should stop rendering as the full-screen fog takes over');
