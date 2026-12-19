@@ -17,7 +17,7 @@ assert.match(html,/data-language="sv"/,'the menu should offer Swedish');
 assert.match(html,/data-language="en"/,'the menu should offer English');
 assert.match(html,/data-language="de"/,'the menu should offer German');
 assert.match(html,/data-i18n-aria="selectSwedish"/,'the flag-only options should remain accessible');
-assert.match(html,/src="\.\/assets\/flags\/de\.svg"/,'the supplied German artwork should be referenced');
+assert.match(html,/src="\.\/assets\/flags\/de\.png"/,'the supplied German artwork should be referenced');
 assert.match(html,/aria-controls="language-options"/,'the trigger should identify its expandable options');
 assert.match(html,/data-i18n="aboutCopy"/,'the about copy should have a translation key');
 assert.match(styles,/\.language-switcher[\s\S]*?opacity:var\(--title-opacity,1\)/,'the picker should fade with the intro wordmark');
