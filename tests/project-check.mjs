@@ -183,8 +183,8 @@ assert.match(main, /window\.scrollY\/Math\.max\(1,window\.innerHeight\*2\.8\)/, 
 assert.match(styles, /scroll-snap-type:y proximity/, 'scroll should use proximity snapping to preserve a free, continuous feel');
 assert.match(styles, /scroll-snap-stop:normal/, 'snap stops should not force abrupt jumps between stages');
 assert.match(html, /scroll-stop--warp/, 'the intro should provide a dedicated warp-stage snap point');
-assert.match(styles, /width:min\(70vw,1040px\); max-width:92vw/, 'the Nasalization wordmark should be larger while fitting narrow viewports');
-assert.match(styles, /@media \(max-height:520px\)[\s\S]*?\.intro-title \{ width:min\(88vw, calc\(100vh \* 1\.65\)\); \}/, 'the larger Nasalization wordmark must fit short viewports');
+assert.match(styles, /width:min\\(76vw,1100px\\); max-width:calc\\(100vw - 32px\\)/, 'the wordmark should be centered and fit narrow viewports');
+assert.match(styles, /width:min\\(82vw, calc\\(100vh \\* 1\\.65\\)\\)/, 'the wordmark must fit short viewports');
 assert.match(styles, /top:50%/, 'the name should be centered in the visible viewport');
 assert.match(main, /smoothstep\(\.10,\.46,progress\)/, 'the title should fade noticeably faster without disappearing abruptly');
 assert.match(styles, /prefers-reduced-motion: reduce/, 'the intro must retain reduced-motion support');
@@ -254,7 +254,7 @@ assert.ok(main.includes('engine.triggerAtmospherePulse(event.clientX,event.clien
 console.log('atmosphere-interaction-check: PASS');
 
 
-assert.match(html, /class="intro-wordmark" viewBox="0 220 4393 2420"/, 'the intro should use fixed Nasalization vector outlines with increased row spacing');
+assert.match(html, /class="intro-wordmark" viewBox="0 75 4253 2797"/, 'the wordmark uses centered Nasalization outlines with tighter tracking, correct acute accent and larger row spacing');
 assert.equal((html.match(/<path d="M/g)||[]).length,3,'the wordmark should contain three fixed vector rows');
 assert.match(html, /fill="#2868ed"/, 'the middle name row should retain the blue accent');
 assert.doesNotMatch(styles, /Sterion|data:font/, 'the intro must not embed font software');
