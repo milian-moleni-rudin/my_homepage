@@ -24,7 +24,7 @@ const COPY = {
     webglCopy: 'Your browser or graphics driver is blocking WebGL 2. Try enabling hardware acceleration or using another browser.',
     rendererTitle: '3D rendering could not start',
     rendererCopy: 'An error occurred while starting the 3D engine. Reload the page; if the issue persists, the engine needs to be investigated.'
-  }
+  },
   de: {
     pageLabel: 'Portfolio im Weltraum', loadingAria: 'Sternenhimmel wird geladen', loadingLabel: 'Universum wird vorbereitet',
     canvasLabel: 'Mit dem Planeten interagieren', languageToggle: 'Sprache ändern', languageOptions: 'Sprache auswählen',
