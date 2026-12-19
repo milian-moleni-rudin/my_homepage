@@ -12,69 +12,66 @@ void main(){ vec4 world=uModel*vec4(aPosition,1.0); vWorld=world.xyz; vNormal=no
 const PLANET_FS = `#version 300 es
 precision highp float;
 in vec3 vWorld; in vec3 vNormal; in vec3 vLocal; in vec2 vUv;
-uniform vec3 uCamera; uniform float uTime; uniform vec3 uLight; uniform vec3 uLocalLight;
+uniform vec3 uCamera; uniform float uTime; uniform vec3 uLight; uniform vec3 uLocalLight; uniform float uMarbleAmount;
 out vec4 outColor;
 float hash(vec3 p){ p=fract(p*0.3183099+vec3(.1,.2,.3)); p*=17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
 float noise(vec3 x){ vec3 i=floor(x),f=fract(x); f=f*f*(3.0-2.0*f); return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z); }
 float fbm3(vec3 p){ float v=0.0,a=.55; for(int i=0;i<3;i++){v+=noise(p)*a;p*=2.03;a*=.48;} return v; }
 float fbm4(vec3 p){ float v=0.0,a=.53; for(int i=0;i<4;i++){v+=noise(p)*a;p*=2.03;a*=.49;} return v; }
 float fbm2(vec3 p){ float v=0.0,a=.56; for(int i=0;i<2;i++){v+=noise(p)*a;p*=2.03;a*=.48;} return v; }
-float ridged(vec3 p){float value=0.0,weight=1.0,amplitude=.52;for(int i=0;i<4;i++){float n=1.0-abs(noise(p)*2.0-1.0);n*=n;value+=n*amplitude*weight;weight=clamp(n*1.8,0.0,1.0);p*=2.12;amplitude*=.48;}return value;}
-float softBands(vec3 p){float a=fbm3(p*2.1),b=fbm3(p*5.4+vec3(3.1,1.7,2.4));return sin((a*.72+b*.28)*19.0+fbm2(p*11.0)*2.2);}
 void main(){
- vec3 n=normalize(vNormal); vec3 localN=normalize(vLocal); vec3 viewDir=normalize(uCamera-vWorld); vec3 lightDir=normalize(uLight); vec3 localLight=normalize(uLocalLight);
- vec3 p=normalize(vLocal);
- // Spherical, latitude-driven gas-giant bands. Noise is sampled in 3D
- // direction space, so the pattern has no longitude seam or pole singularity.
- vec3 warp=vec3(
+ vec3 n=normalize(vNormal); vec3 viewDir=normalize(uCamera-vWorld); vec3 lightDir=normalize(uLight); vec3 localLight=normalize(uLocalLight);
+ // The marbled storm pattern is a reveal-only material: skip its procedural
+ // noise entirely once the planet has reached its final, clean blue surface.
+ vec3 base=vec3(.025,.075,.29);
+ if(uMarbleAmount>.001){
+  vec3 p=normalize(vLocal);
+  vec3 warp=vec3(
    fbm3(p*2.1+vec3(1.7,.4,2.2)),
    fbm3(p*2.1+vec3(5.2,1.3,.6)),
    fbm3(p*2.1+vec3(.2,4.1,3.7))
- );
- float broadStorm=fbm4(p*2.35+(warp-.5)*1.25);
- float midStorm=fbm3(p*5.2+vec3(2.4,1.1,3.2)+(warp-.5)*.55);
- float fineStorm=fbm2(p*10.5+vec3(4.0,2.0,1.0));
- float latitude=p.y;
- float bandWarp=(broadStorm-.5)*.22+(midStorm-.5)*.075;
- float stormLatitude=latitude+bandWarp;
- float bandWave=sin(stormLatitude*47.0+(midStorm-.5)*5.2+(fineStorm-.5)*1.8);
- float bandDetail=sin(stormLatitude*91.0+(broadStorm-.5)*7.0);
- float bandSignal=bandWave*.72+bandDetail*.12+(broadStorm-.5)*.52;
- float bandLight=smoothstep(-.05,.82,bandSignal);
- float bandDark=smoothstep(-.82,.12,-bandSignal);
- // Large turbulent eddies break up the bands into flowing, irregular storms.
- float brightCloud=smoothstep(.53,.82,midStorm*.62+fineStorm*.38);
- float deepCurrent=smoothstep(.54,.84,1.0-broadStorm*.68-midStorm*.32);
- vec3 midnightBlue=vec3(.012,.035,.15);
- vec3 royalBlue=vec3(.025,.075,.29);
- vec3 sapphire=vec3(.045,.15,.46);
- vec3 cobalt=vec3(.055,.25,.68);
- vec3 electricBlue=vec3(.12,.38,.82);
- vec3 iceBlue=vec3(.34,.58,.91);
- vec3 blueWhite=vec3(.68,.79,.96);
- vec3 base=mix(midnightBlue,royalBlue,smoothstep(.18,.76,broadStorm));
- base=mix(base,sapphire,smoothstep(.22,.78,midStorm)*.68);
- base=mix(base,cobalt,bandLight*.40);
- base=mix(base,electricBlue,brightCloud*.34);
- base=mix(base,iceBlue,smoothstep(.58,.88,bandSignal+brightCloud*.28)*.34);
- base=mix(base,blueWhite,smoothstep(.82,.98,bandSignal+fineStorm*.12)*.10);
- base=mix(base,midnightBlue,bandDark*.28);
- base=mix(base,vec3(.018,.055,.22),deepCurrent*.28);
- // A few broad storm swirls are formed by overlapping spherical fields,
- // rather than repeated circles or a polar-coordinate texture.
- float eddy=smoothstep(.58,.82,fbm3(p*3.1+vec3(7.2,2.6,4.1)+(warp-.5)*1.8));
- float eddyRim=smoothstep(.56,.78,fbm3(p*4.4+vec3(1.3,6.1,2.8)+(warp-.5)*1.1));
- base=mix(base,vec3(.19,.39,.76),eddy*.22);
- base=mix(base,vec3(.46,.64,.91),eddy*eddyRim*.18);
- float micro=fbm2(p*18.0);
- base*=.985+micro*.03;
+  );
+  float broadStorm=fbm4(p*2.35+(warp-.5)*1.25);
+  float midStorm=fbm3(p*5.2+vec3(2.4,1.1,3.2)+(warp-.5)*.55);
+  float fineStorm=fbm2(p*10.5+vec3(4.0,2.0,1.0));
+  float latitude=p.y;
+  float bandWarp=(broadStorm-.5)*.22+(midStorm-.5)*.075;
+  float stormLatitude=latitude+bandWarp;
+  float bandWave=sin(stormLatitude*47.0+(midStorm-.5)*5.2+(fineStorm-.5)*1.8);
+  float bandDetail=sin(stormLatitude*91.0+(broadStorm-.5)*7.0);
+  float bandSignal=bandWave*.72+bandDetail*.12+(broadStorm-.5)*.52;
+  float bandLight=smoothstep(-.05,.82,bandSignal);
+  float bandDark=smoothstep(-.82,.12,-bandSignal);
+  float brightCloud=smoothstep(.53,.82,midStorm*.62+fineStorm*.38);
+  float deepCurrent=smoothstep(.54,.84,1.0-broadStorm*.68-midStorm*.32);
+  vec3 midnightBlue=vec3(.012,.035,.15);
+  vec3 royalBlue=vec3(.025,.075,.29);
+  vec3 sapphire=vec3(.045,.15,.46);
+  vec3 cobalt=vec3(.055,.25,.68);
+  vec3 electricBlue=vec3(.12,.38,.82);
+  vec3 iceBlue=vec3(.34,.58,.91);
+  vec3 blueWhite=vec3(.68,.79,.96);
+  base=mix(midnightBlue,royalBlue,smoothstep(.18,.76,broadStorm));
+  base=mix(base,sapphire,smoothstep(.22,.78,midStorm)*.68);
+  base=mix(base,cobalt,bandLight*.40);
+  base=mix(base,electricBlue,brightCloud*.34);
+  base=mix(base,iceBlue,smoothstep(.58,.88,bandSignal+brightCloud*.28)*.34);
+  base=mix(base,blueWhite,smoothstep(.82,.98,bandSignal+fineStorm*.12)*.10);
+  base=mix(base,midnightBlue,bandDark*.28);
+  base=mix(base,vec3(.018,.055,.22),deepCurrent*.28);
+  float eddy=smoothstep(.58,.82,fbm3(p*3.1+vec3(7.2,2.6,4.1)+(warp-.5)*1.8));
+  float eddyRim=smoothstep(.56,.78,fbm3(p*4.4+vec3(1.3,6.1,2.8)+(warp-.5)*1.1));
+  base=mix(base,vec3(.19,.39,.76),eddy*.22);
+  base=mix(base,vec3(.46,.64,.91),eddy*eddyRim*.18);
+  float micro=fbm2(p*18.0);
+  base*=.985+micro*.03;
+  base=mix(vec3(.025,.075,.29),base,.28*uMarbleAmount);
+ }
  float ndl=dot(n,lightDir);
  float diffuse=max(ndl,0.0);
  float terminator=smoothstep(-.12,.12,ndl);
  vec3 halfDir=normalize(lightDir+viewDir);
  float spec=pow(max(dot(n,halfDir),0.0),48.0)*.16*diffuse;
- // The ring plane is y=0 in planet-local space. Trace the sun ray to it
- // and attenuate direct sunlight where the ray crosses the visible ring bands.
  float ringDenominator=abs(localLight.y)<.0001?(localLight.y<0.0?-.0001:.0001):localLight.y;
  float ringT=-vLocal.y/ringDenominator;
  vec3 ringHit=vLocal+localLight*ringT;
@@ -85,9 +82,7 @@ void main(){
  float ringShadow=smoothstep(.002,.035,ringT)*ringFootprint*clamp(ringPattern,.12,.88);
  float directShadow=1.0-ringShadow*.68;
  float ambient=.105;
- base=mix(vec3(.025,.075,.29),base,.28); // Keep the underlying marble visible as a very subtle, persistent surface pattern.
  vec3 lit=base*(ambient+diffuse*.98*directShadow)+vec3(.78,.87,1.0)*spec*directShadow;
- // Keep the night side readable through faint blue environmental fill only.
  float night=1.0-smoothstep(-.18,.10,ndl);
  lit=mix(lit,base*vec3(.105,.145,.25)+vec3(.003,.008,.025),night*.94);
  float fresnel=pow(1.0-max(dot(n,viewDir),0.0),3.0);
@@ -182,19 +177,15 @@ float hash21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fra
 float valueNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash21(i),hash21(i+vec2(1,0)),f.x),mix(hash21(i+vec2(0,1)),hash21(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float value=0.0,amplitude=.56;for(int i=0;i<3;i++){value+=valueNoise(p)*amplitude;p=p*2.03+vec2(17.1,9.2);amplitude*=.48;}return value;}
 void main(){
- vec2 uv=vUv;vec2 p=(uv-.5)*vec2(uResolution.x/uResolution.y,1.0);
+ vec2 uv=vUv;
+ vec2 p=(uv-.5)*vec2(uResolution.x/uResolution.y,1.0);
  vec2 center=p-vec2(.28,.05);
  float neb=exp(-dot(center*vec2(1.2,2.4),center*vec2(1.2,2.4))*5.0);
  vec2 hazePoint=p+vec2(.38,.22);
  float haze=exp(-dot(hazePoint*vec2(1.0,2.0),hazePoint*vec2(1.0,2.0))*8.0);
  vec3 spaceColor=vec3(.006,.014,.032)+neb*vec3(.018,.045,.10)+haze*vec3(.035,.018,.065);
- // A very low-opacity marbled nebula is part of the world itself, not a cloud
- // layer: it remains present beneath the atmosphere and in the surrounding space.
- float marbleBase=fbm(p*1.25+vec2(fbm(p*1.7+vec2(.8,2.1)),fbm(p*1.7+vec2(4.1,.3)))*.8);
- float marbleWave=sin((p.x*1.8+p.y*1.1+marbleBase*2.7)*3.1);
- float marbleVein=smoothstep(.76,.94,abs(marbleWave));
- spaceColor+=vec3(.010,.022,.052)*(marbleVein*.55+marbleBase*.15);
- float vignette=smoothstep(1.1,.12,length(p));spaceColor*=.55+.45*vignette;
+ float vignette=smoothstep(1.1,.12,length(p));
+ spaceColor*=.55+.45*vignette;
  if(uAtmosphere<.001){outColor=vec4(spaceColor,1.0);return;}
  float time=uTime;
  float aspect=uResolution.x/uResolution.y;
@@ -203,21 +194,22 @@ void main(){
  vec2 pointerDelta=p-pointerPos;
  float pointerInfluence=exp(-dot(pointerDelta*vec2(.9,1.15),pointerDelta*vec2(.9,1.15))*8.0);
  vec2 pointerFlow=vec2(-pointerDelta.y,pointerDelta.x)*pointerInfluence*(.28+.10*sin(time*.8));
- vec2 q=vec2(fbm(p*2.15+drift+pointerFlow+vec2(1.7,3.2)),fbm(p*2.15-drift-pointerFlow+vec2(8.1,2.4)));
- vec2 warped=p*2.65+q*2.22+drift+pointerFlow*.72;
- vec2 r=vec2(fbm(warped+vec2(4.2,1.3)),fbm(warped+vec2(-2.8,6.7)));
- float broad=fbm(p*1.75+r*1.55+drift*.55);
- float middle=fbm(p*3.65+r*2.15-drift*.7);
- float fine=fbm(p*7.1+r*3.36+vec2(time*.00945,-time*.0147));
- float billow=smoothstep(.35,.76,broad*.64+middle*.36);
- float cloudEdge=smoothstep(.44,.77,middle*.72+fine*.28);
- float wisps=smoothstep(.46,.79,fine*.38+broad*.62);
- float density=clamp(billow*.68+cloudEdge*.23+wisps*.09,0.0,1.0);
- float lightCloud=smoothstep(.48,.78,broad*.56+middle*.44+fine*.08);
+ // Two low-cost noise warps plus two short FBM samples replace the former
+ // seven layered FBM fields, keeping the fog fluid on lower-powered GPUs.
+ vec2 q=vec2(
+  valueNoise(p*2.15+drift+pointerFlow+vec2(1.7,3.2)),
+  valueNoise(p*2.15-drift-pointerFlow+vec2(8.1,2.4))
+ );
+ vec2 warped=p*2.55+q*1.75+drift+pointerFlow*.72;
+ float broad=fbm(warped+vec2(4.2,1.3));
+ float detail=fbm(warped*1.9+vec2(-2.8,6.7)-drift*.25);
+ float cloudSignal=broad*.64+detail*.36;
+ float wisps=smoothstep(.36,.70,detail*.48+broad*.52);
+ float density=clamp(smoothstep(.34,.66,cloudSignal)*1.18+wisps*.12,0.0,1.0);
+ float lightCloud=smoothstep(.47,.74,cloudSignal+wisps*.10);
  float centerRadius=length(p/vec2(max(.01,aspect*.5),.58));
- // Keep the text area open in the middle; cloud banks build up toward the
- // edges and dissolve gradually as they approach the center.
- float edgeCloud=smoothstep(.30,.88,centerRadius);
+ // Preserve a mostly clear center for copy, with a little atmospheric fringe.
+ float edgeCloud=smoothstep(.24,.74,centerRadius);
  density*=edgeCloud;
  lightCloud*=edgeCloud;
  vec3 deep=vec3(.012,.035,.092);
@@ -225,13 +217,13 @@ void main(){
  vec3 blue=vec3(.12,.34,.61);
  vec3 ice=vec3(.43,.62,.84);
  vec3 mist=vec3(.72,.82,.94);
- vec3 fog=mix(deep,ocean,density*.88);
- fog=mix(fog,blue,cloudEdge*.48);
+ vec3 fog=mix(deep,ocean,density*.92);
+ fog=mix(fog,blue,wisps*.48);
  fog=mix(fog,ice,lightCloud*.52);
- fog=mix(fog,mist,smoothstep(.68,.91,broad*.55+middle*.45)*.34);
+ fog=mix(fog,mist,smoothstep(.62,.86,cloudSignal+wisps*.08)*.30);
  float verticalGlow=exp(-pow((uv.y-.57)*2.1,2.0));
  fog+=vec3(.025,.055,.10)*verticalGlow*(.22+density*.22);
- float alpha=uAtmosphere*(.055*edgeCloud+density*.82);
+ float alpha=uAtmosphere*(.025*edgeCloud+density*.88);
  outColor=vec4(fog,alpha);
 }
 `;
@@ -311,7 +303,7 @@ export class Renderer {
     this.stars=this.createStars(starData());
     this.locations={
       bg:{resolution:uniform(gl,this.backgroundProgram,'uResolution'),time:uniform(gl,this.backgroundProgram,'uTime'),atmosphere:uniform(gl,this.backgroundProgram,'uAtmosphere'),pointer:uniform(gl,this.backgroundProgram,'uPointer')},
-      planet:{mvp:uniform(gl,this.planetProgram,'uMvp'),model:uniform(gl,this.planetProgram,'uModel'),normal:uniform(gl,this.planetProgram,'uNormalMatrix'),camera:uniform(gl,this.planetProgram,'uCamera'),time:uniform(gl,this.planetProgram,'uTime'),light:uniform(gl,this.planetProgram,'uLight'),localLight:uniform(gl,this.planetProgram,'uLocalLight')},
+      planet:{mvp:uniform(gl,this.planetProgram,'uMvp'),model:uniform(gl,this.planetProgram,'uModel'),normal:uniform(gl,this.planetProgram,'uNormalMatrix'),camera:uniform(gl,this.planetProgram,'uCamera'),time:uniform(gl,this.planetProgram,'uTime'),light:uniform(gl,this.planetProgram,'uLight'),localLight:uniform(gl,this.planetProgram,'uLocalLight'),marbleAmount:uniform(gl,this.planetProgram,'uMarbleAmount')},
       atmosphere:{mvp:uniform(gl,this.atmosphereProgram,'uMvp'),modelView:uniform(gl,this.atmosphereProgram,'uModelView'),viewLight:uniform(gl,this.atmosphereProgram,'uViewLight')},
       ring:{mvp:uniform(gl,this.ringProgram,'uMvp'),time:uniform(gl,this.ringProgram,'uTime'),localLight:uniform(gl,this.ringProgram,'uLocalLight')},
       cloud:{mvp:uniform(gl,this.cloudProgram,'uMvp'),modelView:uniform(gl,this.cloudProgram,'uModelView'),time:uniform(gl,this.cloudProgram,'uTime'),localLight:uniform(gl,this.cloudProgram,'uLocalLight')},
@@ -371,7 +363,7 @@ export class Renderer {
     const reveal=planetVisibility*planetVisibility*(3-2*planetVisibility);
     const planetScale=.02+.98*reveal;
     const spin=sceneState.rotation;mat4RotationX(this.rotationX,.32+(sceneState.dragRotationX||0));mat4RotationY(this.rotationY,spin);mat4RotationZ(this.rotationZ,-.22);mat4Translation(this.translation,0,.12,0);mat4Multiply(this.model,this.translation,this.rotationZ);mat4Multiply(this.model,this.model,this.rotationY);mat4Multiply(this.model,this.model,this.rotationX);mat4Scale(this.sceneScale,planetScale,planetScale,planetScale);mat4Multiply(this.model,this.model,this.sceneScale);mat4Multiply(this.mvp,this.viewProjection,this.model);
-    gl.useProgram(this.planetProgram);gl.bindVertexArray(this.planet.vao);gl.uniformMatrix4fv(this.locations.planet.mvp,false,this.mvp);gl.uniformMatrix4fv(this.locations.planet.model,false,this.model);gl.uniformMatrix4fv(this.locations.planet.normal,false,this.model);gl.uniform3f(this.locations.planet.camera,this.camera[0],this.camera[1],this.camera[2]);const worldLight=this.worldLight,localLight=this.localLight;localLight[0]=this.model[0]*worldLight[0]+this.model[1]*worldLight[1]+this.model[2]*worldLight[2];localLight[1]=this.model[4]*worldLight[0]+this.model[5]*worldLight[1]+this.model[6]*worldLight[2];localLight[2]=this.model[8]*worldLight[0]+this.model[9]*worldLight[1]+this.model[10]*worldLight[2];gl.uniform3f(this.locations.planet.light,worldLight[0],worldLight[1],worldLight[2]);gl.uniform3f(this.locations.planet.localLight,localLight[0],localLight[1],localLight[2]);gl.uniform1f(this.locations.planet.time,elapsed);gl.drawElements(gl.TRIANGLES,this.planet.count,this.planet.indexType,0);
+    gl.useProgram(this.planetProgram);gl.bindVertexArray(this.planet.vao);gl.uniformMatrix4fv(this.locations.planet.mvp,false,this.mvp);gl.uniformMatrix4fv(this.locations.planet.model,false,this.model);gl.uniformMatrix4fv(this.locations.planet.normal,false,this.model);gl.uniform3f(this.locations.planet.camera,this.camera[0],this.camera[1],this.camera[2]);const worldLight=this.worldLight,localLight=this.localLight;localLight[0]=this.model[0]*worldLight[0]+this.model[1]*worldLight[1]+this.model[2]*worldLight[2];localLight[1]=this.model[4]*worldLight[0]+this.model[5]*worldLight[1]+this.model[6]*worldLight[2];localLight[2]=this.model[8]*worldLight[0]+this.model[9]*worldLight[1]+this.model[10]*worldLight[2];gl.uniform3f(this.locations.planet.light,worldLight[0],worldLight[1],worldLight[2]);gl.uniform3f(this.locations.planet.localLight,localLight[0],localLight[1],localLight[2]);gl.uniform1f(this.locations.planet.time,elapsed);gl.uniform1f(this.locations.planet.marbleAmount,1.0-reveal);gl.drawElements(gl.TRIANGLES,this.planet.count,this.planet.indexType,0);
     mat4Scale(this.atmosphereScale,1.035,1.035,1.035);mat4Multiply(this.atmosphereModel,this.model,this.atmosphereScale);mat4Multiply(this.atmosphereMvp,this.viewProjection,this.atmosphereModel);
     gl.enable(gl.BLEND);gl.depthMask(false);gl.useProgram(this.atmosphereProgram);gl.bindVertexArray(this.atmosphere.vao);gl.uniformMatrix4fv(this.locations.atmosphere.mvp,false,this.atmosphereMvp);mat4Multiply(this.atmosphereView,this.view,this.atmosphereModel);gl.uniformMatrix4fv(this.locations.atmosphere.modelView,false,this.atmosphereView);const viewLight=this.viewLight;viewLight[0]=this.view[0]*worldLight[0]+this.view[4]*worldLight[1]+this.view[8]*worldLight[2];viewLight[1]=this.view[1]*worldLight[0]+this.view[5]*worldLight[1]+this.view[9]*worldLight[2];viewLight[2]=this.view[2]*worldLight[0]+this.view[6]*worldLight[1]+this.view[10]*worldLight[2];gl.uniform3f(this.locations.atmosphere.viewLight,viewLight[0],viewLight[1],viewLight[2]);gl.drawElements(gl.TRIANGLES,this.atmosphere.count,this.atmosphere.indexType,0);
     // A separate animated cloud shell gives the atmosphere real parallax and soft edge breakup.
