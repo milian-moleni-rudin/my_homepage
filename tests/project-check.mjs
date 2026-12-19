@@ -271,6 +271,6 @@ assert.ok(styles.includes('font:500 clamp(48px,6.2vw,82px)'), 'the about heading
 assert.match(styles, /user-select:none/, 'the atmospheric information copy should not be selectable');
 assert.match(styles, /-webkit-touch-callout:none/, 'the information copy should not trigger mobile text callouts');
 assert.match(main,/informationPanel\?\.isOpen\?0:warpIn\*warpOut/,'the hyperspace layer must be suppressed as soon as the About atmosphere opens');
-assert.match(main,/lastPlanetReady!==planetReady/,'scroll-driven interaction state should only write when its threshold changes');
+assert.match(main,/planetReady!==lastPlanetReady/,'scroll-driven interaction state should only write when its threshold changes');
 assert.match(main,/introHidden!==lastIntroHidden/,'intro accessibility state should be updated only when its threshold changes');
 assert.match(styles,/\.intro-scroll-prompt[\s\S]*?font:500 11px\/1\.4 "Varela Round"/,'the scroll prompt should reuse the interaction hint type style');
