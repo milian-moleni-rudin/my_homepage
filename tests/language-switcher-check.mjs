@@ -22,7 +22,10 @@ assert.ok(main.includes('languageVisible=progress<.46') && main.includes('langua
 assert.ok(main.includes("languageSwitcher.root.style.setProperty('--title-opacity',String(titleOpacity))"), 'the picker opacity should follow the title opacity');
 assert.match(language,/localStorage\.getItem\('portfolio-language'\)/,'the selected language should persist between visits');
 assert.match(language,/localStorage\.setItem\('portfolio-language',language\)/,'language changes should be saved');
-assert.match(language,/document\.documentElement\.lang=this\.language==='en'\?'en-GB':'sv'/,'the document language should follow the selected language');
+assert.ok(language.includes("document.documentElement.lang=this.language==='en'?'en-GB':this.language==='de'?'de':'sv'"), 'the document language should follow the selected language');
+assert.ok(language.includes("german: 'Deutsch'"), 'German labels should be translated');
+assert.ok(language.includes("['sv','en','de']"), 'German should be a valid saved and selectable language');
+assert.match(styles,/width:238px; max-width:238px/,'the expanded menu should fit all three language choices');
 assert.match(language,/event\.key==='Escape'/,'the expanded picker should close with Escape');
 assert.match(language,/data-i18n-aria/,'accessible labels should be translated too');
 console.log('language-switcher-check: PASS');
