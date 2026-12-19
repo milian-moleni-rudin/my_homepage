@@ -20,6 +20,8 @@ const smoothstep=(a,b,value)=>{const t=clamp((value-a)/(b-a));return t*t*(3-2*t)
 function hideLoadingScreen(){if(!loadingScreen||loadingScreen.classList.contains('is-hidden'))return;loadingScreen.classList.add('is-hidden');loadingScreen.setAttribute('aria-hidden','true');if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){loadingScreen.hidden=true;return;}loadingScreen.addEventListener('transitionend',event=>{if(event.target===loadingScreen&&event.propertyName==='opacity')loadingScreen.hidden=true;},{once:true});}
 async function revealAfterFirstFrame(){await engine.whenReady();if(document.fonts?.ready)await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));hideLoadingScreen();}
 let engine,informationPanel,scrollFrame=0;
+const ATMOSPHERE_PULSE_COOLDOWN_MS=1250;
+let lastAtmospherePulseAt=-Infinity;
 
 function updateScrollExperience(){
   scrollFrame=0;
@@ -61,6 +63,7 @@ try{
     const revealEnd=window.innerHeight*2.8*.74;
     if(window.scrollY<revealEnd-1)window.scrollTo({top:revealEnd,behavior:engine.input.reducedMotion?'auto':'smooth'});
     engine.triggerAtmospherePulse(event.clientX,event.clientY);
+    lastAtmospherePulseAt=performance.now();
     informationPanel.open();
   };
   const onAtmospherePointerMove=(event)=>{
@@ -70,7 +73,13 @@ try{
     engine.input.targetY=((event.clientY-rect.top)/rect.height-.5)*2;
   };
   universe.addEventListener('pointermove',onAtmospherePointerMove,{passive:true});
-  const onAtmospherePointerDown=(event)=>{if(informationPanel.isOpen)engine.triggerAtmospherePulse(event.clientX,event.clientY);};
+  const onAtmospherePointerDown=(event)=>{
+    if(!informationPanel.isOpen)return;
+    const now=performance.now();
+    if(now-lastAtmospherePulseAt<ATMOSPHERE_PULSE_COOLDOWN_MS)return;
+    lastAtmospherePulseAt=now;
+    engine.triggerAtmospherePulse(event.clientX,event.clientY);
+  };
   universe.addEventListener('pointerdown',onAtmospherePointerDown,{passive:true});
   const updatePlanetHover=(event)=>{
     if(!universe.classList.contains('is-planet-ready'))return;
