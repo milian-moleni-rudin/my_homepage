@@ -58,7 +58,7 @@ try{
     // At this point the planet is already visually almost complete. Quietly finish
     // the final few percent of the scroll while the atmosphere transition begins.
     const revealEnd=window.innerHeight*2.8*.74;
-    if(window.scrollY<revealEnd-1)window.scrollTo({top:revealEnd,behavior:engine.input.reducedMotion?'instant':'smooth'});
+    if(window.scrollY<revealEnd-1)window.scrollTo({top:revealEnd,behavior:engine.input.reducedMotion?'auto':'smooth'});
     informationPanel.open();
   };
   const onAtmospherePointerMove=(event)=>{
