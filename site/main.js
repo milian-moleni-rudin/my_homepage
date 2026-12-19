@@ -25,6 +25,9 @@ const progressTrack=document.querySelector('#progress-track');
 const dateReadout=document.querySelector('#experience-date');
 const helpTrigger=document.querySelector('#help-trigger');
 const backgroundStar=document.querySelector('#background-star');
+const mobileScrollControl=document.querySelector('#mobile-scroll-control');
+const mobileViewport=window.matchMedia('(max-width:620px) and (pointer:coarse)');
+let mobileScrollMode=false,mobileControlTapAt=0;
 const clamp=(value,min=0,max=1)=>Math.max(min,Math.min(max,value));
 const smoothstep=(a,b,value)=>{const t=clamp((value-a)/(b-a));return t*t*(3-2*t);};
 function hideLoadingScreen(){if(!loadingScreen||loadingScreen.classList.contains('is-hidden'))return;loadingScreen.classList.add('is-hidden');loadingScreen.setAttribute('aria-hidden','true');if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){loadingScreen.hidden=true;return;}loadingScreen.addEventListener('transitionend',event=>{if(event.target===loadingScreen&&event.propertyName==='opacity')loadingScreen.hidden=true;},{once:true});}
@@ -95,6 +98,23 @@ try{
   languageSwitcher=new LanguageSwitcher();
   helpOverlay=new HelpOverlay();
   setHudDate();
+  if(mobileScrollControl){
+    const onMobileScrollControlClick=()=>{
+      if(!mobileViewport.matches)return;
+      const now=performance.now();
+      if(!mobileControlTapAt||now-mobileControlTapAt>420){mobileControlTapAt=now;return;}
+      mobileControlTapAt=0;
+      mobileScrollMode=!mobileScrollMode;
+      universe.classList.toggle('is-mobile-scroll-mode',mobileScrollMode);
+      const key=mobileScrollMode?'mobileInteractHint':'mobileScrollHint';
+      mobileScrollControl.dataset.i18n=key;
+      mobileScrollControl.dataset.i18nAria=key;
+      mobileScrollControl.textContent=languageSwitcher.t(key);
+      mobileScrollControl.setAttribute('aria-label',languageSwitcher.t(key));
+    };
+    mobileScrollControl.addEventListener('click',onMobileScrollControlClick);
+    window.addEventListener('pagehide',()=>mobileScrollControl.removeEventListener('click',onMobileScrollControlClick),{once:true});
+  }
   if(backgroundStar){
     const onStarAnimationEnd=event=>{if(event.animationName==='star-discovery'){backgroundStar.hidden=true;backgroundStar.setAttribute('aria-hidden','true');}};
     backgroundStar.addEventListener('click',()=>{if(backgroundStar.classList.contains('is-found'))return;backgroundStar.classList.add('is-found');if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){backgroundStar.hidden=true;backgroundStar.setAttribute('aria-hidden','true');}});

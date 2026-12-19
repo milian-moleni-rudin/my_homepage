@@ -25,8 +25,8 @@ assert.match(html,/data-i18n="aboutCopy"/,'the about copy should have a translat
 assert.match(styles,/\.language-switcher[\s\S]*?opacity:var\(--title-opacity,1\)/,'the picker should fade with the intro wordmark');
 assert.ok(main.includes('languageVisible=progress<.46') && main.includes('languageSwitcher?.setIntroVisible(languageVisible)'), 'the picker should become unavailable as the title fades away');
 assert.ok(main.includes("languageSwitcher.root.style.setProperty('--title-opacity',String(titleOpacity))"), 'the picker opacity should follow the title opacity');
-assert.match(language,/localStorage\.getItem\('portfolio-language'\)/,'the selected language should persist between visits');
-assert.match(language,/localStorage\.setItem\('portfolio-language',language\)/,'language changes should be saved');
+assert.match(language,/this\.language='sv'/,'every fresh page load should begin in Swedish');
+assert.doesNotMatch(language,/localStorage\.getItem\('portfolio-language'\)/,'a previously selected language must not override the Swedish start language');
 assert.ok(language.includes("document.documentElement.lang=this.language==='en'?'en-GB':this.language==='de'?'de':'sv'"), 'the document language should follow the selected language');
 assert.ok(language.includes("german: 'Deutsch'"), 'German labels should be translated');
 assert.ok(language.includes("['sv','en','de']"), 'German should be a valid saved and selectable language');

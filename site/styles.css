@@ -622,3 +622,25 @@ html.is-help-open { overflow-y:hidden; }
   pointer-events:none;
   transition:opacity 160ms ease,visibility 0s linear 160ms;
 }
+
+
+/* Mobile-only scroll mode: double-tap the small control to release the canvas. */
+.mobile-scroll-control { display:none; }
+@media (max-width:620px) and (pointer:coarse) {
+  .mobile-scroll-control {
+    position:absolute; z-index:8; left:18px; bottom:22px; display:block;
+    max-width:calc(100% - 210px); padding:7px 0; border:0; border-radius:0;
+    color:rgba(235,244,255,.82); background:transparent;
+    font:500 9px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;
+    letter-spacing:.035em; text-align:left; text-shadow:0 1px 6px rgba(0,0,0,.9);
+    opacity:0; visibility:hidden; pointer-events:none;
+    transition:opacity 220ms ease,visibility 0s linear 220ms;
+    touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+  }
+  .universe.is-planet-ready:not(.is-panel-open) .mobile-scroll-control {
+    opacity:1; visibility:visible; pointer-events:auto;
+    transition:opacity 220ms ease,visibility 0s;
+  }
+  .universe.is-mobile-scroll-mode #universe-canvas { pointer-events:none; }
+  .mobile-scroll-control:focus-visible { outline:1px solid rgba(225,241,255,.7); outline-offset:4px; }
+}
