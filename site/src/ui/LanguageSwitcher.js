@@ -1,0 +1,127 @@
+const COPY = {
+  sv: {
+    pageLabel: 'Portfolio i rymden', loadingAria: 'Laddar stjärnhimlen', loadingLabel: 'Förbereder universum',
+    canvasLabel: 'Interagera med planeten', languageToggle: 'Byt språk', languageOptions: 'Välj språk',
+    swedish: 'Svenska', english: 'English', german: 'Tyska', scrollPrompt: 'Skrolla nedåt för att upptäcka',
+    interactionHint: 'Klicka för att interagera', aboutLabel: 'Om mig', closeAbout: 'Stäng och återvänd till planeten',
+    aboutHeading: 'Om mig', aboutCopy: 'Hej! Jag heter Milian och är intresserad av vetenskap, teknik, kreativitet och hur världen fungerar.',
+    renderStatus: 'LADDAR', errorTitle: '3D-rendering är inte tillgänglig',
+    errorCopy: 'Den här upplevelsen kräver en webbläsare med stöd för WebGL 2.',
+    webglTitle: 'WebGL 2 stöds inte',
+    webglCopy: 'Webbläsaren eller grafikdrivrutinen blockerar WebGL 2. Prova att aktivera hårdvaruacceleration eller en annan webbläsare.',
+    rendererTitle: '3D-renderingen kunde inte starta',
+    rendererCopy: 'Ett fel uppstod när 3D-motorn startade. Ladda om sidan; om felet kvarstår behöver motorn felsökas.'
+  },
+  en: {
+    pageLabel: 'Portfolio in space', loadingAria: 'Loading the starfield', loadingLabel: 'Preparing the universe',
+    canvasLabel: 'Interact with the planet', languageToggle: 'Change language', languageOptions: 'Choose a language',
+    swedish: 'Svenska', english: 'English', german: 'German', scrollPrompt: 'Scroll down to explore',
+    interactionHint: 'Click to interact', aboutLabel: 'About me', closeAbout: 'Close and return to the planet',
+    aboutHeading: 'About me', aboutCopy: 'Hi! I’m Milian. I’m interested in science, technology, creativity and how the world works.',
+    renderStatus: 'LOADING', errorTitle: '3D rendering is unavailable',
+    errorCopy: 'This experience requires a browser with WebGL 2 support.',
+    webglTitle: 'WebGL 2 is not supported',
+    webglCopy: 'Your browser or graphics driver is blocking WebGL 2. Try enabling hardware acceleration or using another browser.',
+    rendererTitle: '3D rendering could not start',
+    rendererCopy: 'An error occurred while starting the 3D engine. Reload the page; if the issue persists, the engine needs to be investigated.'
+  },
+  de: {
+    pageLabel: 'Portfolio im Weltraum', loadingAria: 'Sternenhimmel wird geladen', loadingLabel: 'Universum wird vorbereitet',
+    canvasLabel: 'Mit dem Planeten interagieren', languageToggle: 'Sprache ändern', languageOptions: 'Sprache auswählen',
+    swedish: 'Schwedisch', english: 'Englisch', german: 'Deutsch', scrollPrompt: 'Scrolle nach unten, um mehr zu entdecken',
+    interactionHint: 'Zum Interagieren klicken', aboutLabel: 'Über mich', closeAbout: 'Schließen und zum Planeten zurückkehren',
+    aboutHeading: 'Über mich', aboutCopy: 'Hallo! Ich heiße Milian und interessiere mich für Wissenschaft, Technik, Kreativität und dafür, wie die Welt funktioniert.',
+    renderStatus: 'LÄDT', errorTitle: '3D-Darstellung nicht verfügbar',
+    errorCopy: 'Dieses Erlebnis erfordert einen Browser mit Unterstützung für WebGL 2.',
+    webglTitle: 'WebGL 2 wird nicht unterstützt',
+    webglCopy: 'Dein Browser oder Grafiktreiber blockiert WebGL 2. Aktiviere die Hardwarebeschleunigung oder verwende einen anderen Browser.',
+    rendererTitle: '3D-Darstellung konnte nicht gestartet werden',
+    rendererCopy: 'Beim Starten der 3D-Engine ist ein Fehler aufgetreten. Lade die Seite neu. Wenn das Problem weiterhin besteht, muss die Engine untersucht werden.'
+  }
+};
+
+export class LanguageSwitcher {
+  constructor() {
+    this.root=document.querySelector('#language-switcher');
+    this.trigger=this.root?.querySelector('.language-switcher__trigger');
+    this.options=this.root?.querySelector('#language-options');
+    this.buttons=[...(this.options?.querySelectorAll('[data-language]')||[])];
+    this.language=this.readSavedLanguage();
+    this.onTriggerClick=()=>this.toggle();
+    this.onOptionClick=event=>this.setLanguage(event.currentTarget.dataset.language);
+    this.onDocumentClick=event=>{if(this.root&&!this.root.contains(event.target))this.close();};
+    this.onKeyDown=event=>{if(event.key==='Escape'&&this.isOpen){this.close();this.trigger?.focus({preventScroll:true});}};
+    this.trigger?.addEventListener('click',this.onTriggerClick);
+    this.buttons.forEach(button=>button.addEventListener('click',this.onOptionClick));
+    document.addEventListener('pointerdown',this.onDocumentClick);
+    document.addEventListener('keydown',this.onKeyDown);
+    this.apply();
+  }
+
+  readSavedLanguage() {
+    try { const saved=localStorage.getItem('portfolio-language');return ['sv','en','de'].includes(saved)?saved:'sv'; }
+    catch { return 'sv'; }
+  }
+
+  get isOpen() { return this.root?.classList.contains('is-open')||false; }
+
+  t(key) { return COPY[this.language]?.[key]||COPY.sv[key]||key; }
+
+  apply() {
+    document.documentElement.lang=this.language==='en'?'en-GB':this.language==='de'?'de':'sv';
+    document.querySelectorAll('[data-i18n]').forEach(element=>{
+      const value=this.t(element.dataset.i18n);
+      if(value)element.textContent=value;
+    });
+    document.querySelectorAll('[data-i18n-aria]').forEach(element=>{
+      const value=this.t(element.dataset.i18nAria);
+      if(value)element.setAttribute('aria-label',value);
+    });
+    this.root?.querySelectorAll('[data-current-flag]').forEach(flag=>{
+      flag.hidden=flag.dataset.currentFlag!==this.language;
+    });
+    this.buttons.forEach(button=>{
+      button.setAttribute('aria-pressed',String(button.dataset.language===this.language));
+    });
+  }
+
+  setLanguage(language) {
+    if(!['sv','en','de'].includes(language))return;
+    if(language===this.language){this.close();return;}
+    this.language=language;
+    try { localStorage.setItem('portfolio-language',language); } catch {}
+    this.apply();
+    this.close();
+  }
+
+  setIntroVisible(visible) {
+    if(!this.root)return;
+    this.root.inert=!visible;
+    if(!visible)this.close();
+  }
+
+  toggle() { if(this.isOpen)this.close();else this.open(); }
+
+  open() {
+    if(!this.root||this.root.inert)return;
+    this.root.classList.add('is-open');
+    this.trigger?.setAttribute('aria-expanded','true');
+    this.options?.setAttribute('aria-hidden','false');
+    if(this.options)this.options.inert=false;
+  }
+
+  close() {
+    if(!this.root)return;
+    this.root.classList.remove('is-open');
+    this.trigger?.setAttribute('aria-expanded','false');
+    this.options?.setAttribute('aria-hidden','true');
+    if(this.options)this.options.inert=true;
+  }
+
+  dispose() {
+    this.trigger?.removeEventListener('click',this.onTriggerClick);
+    this.buttons.forEach(button=>button.removeEventListener('click',this.onOptionClick));
+    document.removeEventListener('pointerdown',this.onDocumentClick);
+    document.removeEventListener('keydown',this.onKeyDown);
+  }
+}

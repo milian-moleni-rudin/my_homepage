@@ -262,7 +262,8 @@ console.log('atmosphere-interaction-check: PASS');
 
 
 assert.match(html, /class="intro-wordmark" viewBox="0 75 4253 2797"/, 'the wordmark uses centered Nasalization outlines with tighter tracking, correct acute accent and larger row spacing');
-assert.equal((html.match(/<path d="M/g)||[]).length,3,'the wordmark should contain three fixed vector rows');
+const wordmark=html.slice(html.indexOf('<svg class="intro-wordmark"'),html.indexOf('</svg>',html.indexOf('<svg class="intro-wordmark"')));
+assert.equal((wordmark.match(/<path d="M/g)||[]).length,3,'the wordmark should contain three fixed vector rows');
 assert.match(html, /fill="#2868ed"/, 'the middle name row should retain the blue accent');
 assert.doesNotMatch(styles, /Sterion|data:font/, 'the intro must not embed font software');
 assert.doesNotMatch(styles, /intro-title:hover/, 'the intro wordmark should remain static on hover');

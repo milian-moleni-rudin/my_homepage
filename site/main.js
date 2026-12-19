@@ -2,6 +2,7 @@ import { Engine } from './src/core/Engine.js';
 import { PlanetScene } from './src/scenes/PlanetScene.js';
 import { InformationPanel } from './src/ui/InformationPanel.js';
 import { ScrollController } from './src/core/ScrollController.js';
+import { LanguageSwitcher } from './src/ui/LanguageSwitcher.js';
 
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 window.scrollTo(0, 0);
@@ -21,7 +22,7 @@ const clamp=(value,min=0,max=1)=>Math.max(min,Math.min(max,value));
 const smoothstep=(a,b,value)=>{const t=clamp((value-a)/(b-a));return t*t*(3-2*t);};
 function hideLoadingScreen(){if(!loadingScreen||loadingScreen.classList.contains('is-hidden'))return;loadingScreen.classList.add('is-hidden');loadingScreen.setAttribute('aria-hidden','true');if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){loadingScreen.hidden=true;return;}loadingScreen.addEventListener('transitionend',event=>{if(event.target===loadingScreen&&event.propertyName==='opacity')loadingScreen.hidden=true;},{once:true});}
 async function revealAfterFirstFrame(){await engine.whenReady();if(document.fonts?.ready)await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));hideLoadingScreen();}
-let engine,informationPanel,scrollFrame=0;
+let engine,informationPanel,languageSwitcher,scrollFrame=0,lastLanguageVisible=null;
 const ATMOSPHERE_PULSE_COOLDOWN_MS=1250;
 let lastAtmospherePulseAt=-Infinity;
 
@@ -37,6 +38,12 @@ function updateScrollExperience(){
     introTitle.style.setProperty('--title-y',`${titleOffset}px`);
     introTitle.style.setProperty('--title-opacity',String(titleOpacity));
   }
+  if(languageSwitcher?.root){
+    languageSwitcher.root.style.setProperty('--title-y',`${titleOffset}px`);
+    languageSwitcher.root.style.setProperty('--title-opacity',String(titleOpacity));
+  }
+  const languageVisible=progress<.46;
+  if(languageVisible!==lastLanguageVisible){languageSwitcher?.setIntroVisible(languageVisible);lastLanguageVisible=languageVisible;}
   if(introScrollPrompt)introScrollPrompt.style.setProperty('--scroll-prompt-opacity',String(1-smoothstep(.025,.22,progress)));
   if(warpField){
     const warpIn=smoothstep(.10,.36,progress);
@@ -58,6 +65,7 @@ function updateScrollExperience(){
 function requestScrollUpdate(){if(!scrollFrame)scrollFrame=requestAnimationFrame(updateScrollExperience);}
 
 try{
+  languageSwitcher=new LanguageSwitcher();
   const scrollController=new ScrollController();
   engine=new Engine(canvas,status,errorPanel,hint);
   informationPanel=new InformationPanel(canvas.parentElement,canvas);
@@ -102,6 +110,7 @@ try{
   window.addEventListener('resize',requestScrollUpdate,{passive:true});
   engine.setScene(new PlanetScene());updateScrollExperience();engine.start();void revealAfterFirstFrame();
   window.addEventListener('pagehide',()=>{
+    languageSwitcher?.dispose();
     if(scrollFrame)cancelAnimationFrame(scrollFrame);
     scrollController.dispose();
     window.removeEventListener('scroll',requestScrollUpdate);window.removeEventListener('resize',requestScrollUpdate);
@@ -112,7 +121,7 @@ try{
   console.error('[Portfolio Engine]',error);errorPanel.hidden=false;
   const titleText=errorPanel.querySelector('.error-panel__title'),detail=errorPanel.querySelector('p:last-child');
   const isWebGLUnavailable=/WebGL 2 is unavailable/i.test(error?.message||'');
-  if(titleText)titleText.textContent=isWebGLUnavailable?'WebGL 2 stöds inte':'3D-renderingen kunde inte starta';
-  if(detail)detail.textContent=isWebGLUnavailable?'Webbläsaren eller grafikdrivrutinen blockerar WebGL 2. Prova att aktivera hårdvaruacceleration eller en annan webbläsare.':'Ett fel uppstod när 3D-motorn startade. Ladda om sidan; om felet kvarstår behöver motorn felsökas.';
+  if(titleText)titleText.textContent=languageSwitcher?.t(isWebGLUnavailable?'webglTitle':'rendererTitle')||(isWebGLUnavailable?'WebGL 2 stöds inte':'3D-renderingen kunde inte starta');
+  if(detail)detail.textContent=languageSwitcher?.t(isWebGLUnavailable?'webglCopy':'rendererCopy')||(isWebGLUnavailable?'Webbläsaren eller grafikdrivrutinen blockerar WebGL 2. Prova att aktivera hårdvaruacceleration eller en annan webbläsare.':'Ett fel uppstod när 3D-motorn startade. Ladda om sidan; om felet kvarstår behöver motorn felsökas.');
   if(status)status.textContent='RENDERER UNAVAILABLE';if(hint)hint.hidden=true;hideLoadingScreen();
 }

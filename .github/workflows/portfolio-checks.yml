@@ -16,6 +16,8 @@ jobs:
         run: node tests/import-check.mjs
       - name: Project invariants
         run: node tests/project-check.mjs
+      - name: Language switcher
+        run: node tests/language-switcher-check.mjs
       - name: Renderer smoke test
         run: node tests/renderer-smoke.mjs
       - name: Worker smoke test
