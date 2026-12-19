@@ -285,3 +285,8 @@ assert.match(styles, /\.help-trigger \{[\s\S]*?appearance:none;[\s\S]*?border:0;
 
 
 assert.match(styles, /\.help-trigger:hover,[\s\S]*?\.help-trigger:focus-visible \{[\s\S]*?background:transparent !important;[\s\S]*?box-shadow:none !important;[\s\S]*?outline:none !important;/, 'the help glyph must remain transparent in hover, active and focus states so earlier generic hover styles cannot paint a square');
+
+
+assert.match(styles, /\.background-star \{[\s\S]*?opacity:0;[\s\S]*?visibility:hidden;[\s\S]*?pointer-events:none;/, 'the star easter egg should be hidden outside the planet scene by default');
+assert.match(styles, /\.universe\.is-planet-ready:not\(\.is-panel-open\) \.background-star \{[\s\S]*?opacity:1;[\s\S]*?visibility:visible;[\s\S]*?pointer-events:auto;/, 'the star easter egg should appear only while the revealed planet scene is active');
+assert.match(styles, /\.universe\.is-panel-open \.background-star \{[\s\S]*?opacity:0;[\s\S]*?visibility:hidden;[\s\S]*?pointer-events:none;/, 'the star easter egg must disappear from the About atmosphere screen');
