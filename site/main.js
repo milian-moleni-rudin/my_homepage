@@ -62,7 +62,7 @@ try{
   engine=new Engine(canvas,status,errorPanel,hint);
   informationPanel=new InformationPanel(canvas.parentElement,canvas);
   informationPanel.onOpen=()=>{engine.setAtmosphereOpen(true);universe.classList.add('is-panel-open');if(warpField)warpField.style.opacity='0';};
-  informationPanel.onClose=()=>{engine.setAtmosphereOpen(false);universe.classList.remove('is-panel-open');};
+  informationPanel.onClose=()=>{engine.setAtmosphereOpen(false);universe.classList.remove('is-panel-open');requestScrollUpdate();};
   engine.input.onTap=(event)=>{
     if(!universe.classList.contains('is-planet-ready')||informationPanel.isOpen||!engine.renderer.isPlanetHit(event.clientX,event.clientY))return;
     // At this point the planet is already visually almost complete. Quietly finish
