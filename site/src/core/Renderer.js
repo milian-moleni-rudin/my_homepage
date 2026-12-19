@@ -173,58 +173,62 @@ const BACKGROUND_VS = `#version 300 es
 precision highp float; const vec2 P[3]=vec2[3](vec2(-1.,-1.),vec2(3.,-1.),vec2(-1.,3.)); out vec2 vUv; void main(){vec2 p=P[gl_VertexID];vUv=p*.5+.5;gl_Position=vec4(p,0.,1.);}
 `;
 const BACKGROUND_FS = `#version 300 es
-precision highp float; in vec2 vUv; uniform vec2 uResolution; uniform float uTime; uniform float uAtmosphere; uniform vec2 uPointer; out vec4 outColor;
+precision highp float; in vec2 vUv; uniform vec2 uResolution; uniform float uTime; uniform float uAtmosphere; uniform vec2 uPointer; uniform vec2 uClick; uniform float uClickAge; out vec4 outColor;
 float hash21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float valueNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash21(i),hash21(i+vec2(1,0)),f.x),mix(hash21(i+vec2(0,1)),hash21(i+vec2(1,1)),f.x),f.y);}
-float fbm(vec2 p){float value=0.0,amplitude=.56;for(int i=0;i<3;i++){value+=valueNoise(p)*amplitude;p=p*2.03+vec2(17.1,9.2);amplitude*=.48;}return value;}
+float fbm(vec2 p){float value=0.0,amplitude=.54;for(int i=0;i<4;i++){value+=valueNoise(p)*amplitude;p=p*2.02+vec2(17.1,9.2);amplitude*=.47;}return value;}
 void main(){
- vec2 uv=vUv;
- vec2 p=(uv-.5)*vec2(uResolution.x/uResolution.y,1.0);
+ vec2 uv=vUv;float aspect=uResolution.x/uResolution.y;
+ vec2 p=(uv-.5)*vec2(aspect,1.0);
  vec2 center=p-vec2(.28,.05);
  float neb=exp(-dot(center*vec2(1.2,2.4),center*vec2(1.2,2.4))*5.0);
  vec2 hazePoint=p+vec2(.38,.22);
  float haze=exp(-dot(hazePoint*vec2(1.0,2.0),hazePoint*vec2(1.0,2.0))*8.0);
  vec3 spaceColor=vec3(.006,.014,.032)+neb*vec3(.018,.045,.10)+haze*vec3(.035,.018,.065);
- float vignette=smoothstep(1.1,.12,length(p));
- spaceColor*=.55+.45*vignette;
+ float vignette=smoothstep(1.1,.12,length(p));spaceColor*=.55+.45*vignette;
  if(uAtmosphere<.001){outColor=vec4(spaceColor,1.0);return;}
  float time=uTime;
- float aspect=uResolution.x/uResolution.y;
- vec2 drift=vec2(time*.0189,-time*.02835);
  vec2 pointerPos=vec2(uPointer.x*aspect*.5,-uPointer.y*.5);
  vec2 pointerDelta=p-pointerPos;
  float pointerInfluence=exp(-dot(pointerDelta*vec2(.9,1.15),pointerDelta*vec2(.9,1.15))*8.0);
- vec2 pointerFlow=vec2(-pointerDelta.y,pointerDelta.x)*pointerInfluence*(.28+.10*sin(time*.8));
- // Two low-cost noise warps plus two short FBM samples replace the former
- // seven layered FBM fields, keeping the fog fluid on lower-powered GPUs.
- vec2 q=vec2(
-  valueNoise(p*2.15+drift+pointerFlow+vec2(1.7,3.2)),
-  valueNoise(p*2.15-drift-pointerFlow+vec2(8.1,2.4))
- );
- vec2 warped=p*2.55+q*1.75+drift+pointerFlow*.72;
- float broad=fbm(warped+vec2(4.2,1.3));
- float detail=fbm(warped*1.9+vec2(-2.8,6.7)-drift*.25);
- float cloudSignal=broad*.64+detail*.36;
- float wisps=smoothstep(.36,.70,detail*.48+broad*.52);
- float density=clamp(smoothstep(.30,.60,cloudSignal)*1.38+wisps*.18,0.0,1.0);
- float lightCloud=smoothstep(.43,.69,cloudSignal+wisps*.12);
+ vec2 pointerFlow=vec2(-pointerDelta.y,pointerDelta.x)*pointerInfluence*(.16+.06*sin(time*.55));
+ vec2 clickPos=vec2(uClick.x*aspect*.5,-uClick.y*.5);
+ vec2 clickDelta=p-clickPos;float clickDistance=length(clickDelta);
+ float pulseAge=max(0.0,uClickAge);
+ float pulse=exp(-pow((clickDistance-pulseAge*.78)*8.0,2.0))*exp(-pulseAge*1.65)*step(0.0,1.25-pulseAge);
+ vec2 clickPush=normalize(clickDelta+vec2(.0001))*pulse*.34;
+ vec2 drift=vec2(time*.010,-time*.038);
+ // Slowly advected domain warping makes broad billows, while higher octaves
+ // break their edges into vapor-like wisps instead of smooth jelly lobes.
+ vec2 warpA=vec2(valueNoise(p*2.0+drift+vec2(2.4,7.1)),valueNoise(p*2.0-drift+vec2(8.2,1.6)));
+ vec2 warpB=vec2(valueNoise(p*3.1-drift*1.35+vec2(5.1,3.8)),valueNoise(p*3.1+drift*1.2+vec2(1.3,9.4)));
+ vec2 curl=vec2(warpA.y-warpB.x,warpB.y-warpA.x);
+ vec2 flow=p*2.55+drift+curl*.92+pointerFlow-clickPush;
+ float mass=fbm(flow);
+ float billow=fbm(flow*1.92+vec2(-time*.012,time*.021));
+ float fine=fbm(flow*4.15+vec2(time*.018,-time*.032));
+ float cloudBody=mass*.62+billow*.38;
+ float density=smoothstep(.35,.62,cloudBody)*1.12;
+ float wisps=smoothstep(.43,.69,fine*.58+billow*.42);
+ float vapor=wisps*(1.0-smoothstep(.66,.88,cloudBody))*.32;
+ density=clamp(density+vapor,0.0,1.0);
  float centerRadius=length(p/vec2(max(.01,aspect*.5),.58));
- // Preserve a mostly clear center for copy, with a little atmospheric fringe.
- float edgeCloud=smoothstep(.18,.68,centerRadius);
- density*=edgeCloud;
- lightCloud*=edgeCloud;
- vec3 deep=vec3(.012,.035,.092);
- vec3 ocean=vec3(.035,.13,.30);
- vec3 blue=vec3(.12,.34,.61);
- vec3 ice=vec3(.43,.62,.84);
- vec3 mist=vec3(.72,.82,.94);
- vec3 fog=mix(deep,ocean,density*.92);
- fog=mix(fog,blue,wisps*.48);
- fog=mix(fog,ice,lightCloud*.52);
- fog=mix(fog,mist,smoothstep(.62,.86,cloudSignal+wisps*.08)*.30);
+ // A readable central corridor, with a soft fringe rather than a hard empty hole.
+ float edgeCloud=smoothstep(.11,.60,centerRadius);
+ density*=edgeCloud;wisps*=edgeCloud;
+ float silverLining=smoothstep(.47,.72,cloudBody+fine*.10)*edgeCloud;
+ vec3 deep=vec3(.009,.025,.067);
+ vec3 ocean=vec3(.025,.095,.23);
+ vec3 blue=vec3(.075,.23,.46);
+ vec3 ice=vec3(.34,.53,.77);
+ vec3 mist=vec3(.66,.78,.92);
+ vec3 fog=mix(deep,ocean,density*.94);
+ fog=mix(fog,blue,wisps*.38);
+ fog=mix(fog,ice,silverLining*.52);
+ fog=mix(fog,mist,smoothstep(.68,.88,cloudBody+fine*.13)*.28);
  float verticalGlow=exp(-pow((uv.y-.57)*2.1,2.0));
- fog+=vec3(.025,.055,.10)*verticalGlow*(.22+density*.22);
- float alpha=uAtmosphere*(.025*edgeCloud+density*.88);
+ fog+=vec3(.025,.055,.10)*verticalGlow*(.18+density*.22);
+ float alpha=uAtmosphere*(.018*edgeCloud+density*.91);
  outColor=vec4(fog,alpha);
 }
 `;
@@ -303,7 +307,7 @@ export class Renderer {
     this.ring=this.createIndexedMesh(ringData(),4);
     this.stars=this.createStars(starData());
     this.locations={
-      bg:{resolution:uniform(gl,this.backgroundProgram,'uResolution'),time:uniform(gl,this.backgroundProgram,'uTime'),atmosphere:uniform(gl,this.backgroundProgram,'uAtmosphere'),pointer:uniform(gl,this.backgroundProgram,'uPointer')},
+      bg:{resolution:uniform(gl,this.backgroundProgram,'uResolution'),time:uniform(gl,this.backgroundProgram,'uTime'),atmosphere:uniform(gl,this.backgroundProgram,'uAtmosphere'),pointer:uniform(gl,this.backgroundProgram,'uPointer'),click:uniform(gl,this.backgroundProgram,'uClick'),clickAge:uniform(gl,this.backgroundProgram,'uClickAge')},
       planet:{mvp:uniform(gl,this.planetProgram,'uMvp'),model:uniform(gl,this.planetProgram,'uModel'),normal:uniform(gl,this.planetProgram,'uNormalMatrix'),camera:uniform(gl,this.planetProgram,'uCamera'),time:uniform(gl,this.planetProgram,'uTime'),light:uniform(gl,this.planetProgram,'uLight'),localLight:uniform(gl,this.planetProgram,'uLocalLight'),marbleAmount:uniform(gl,this.planetProgram,'uMarbleAmount')},
       atmosphere:{mvp:uniform(gl,this.atmosphereProgram,'uMvp'),modelView:uniform(gl,this.atmosphereProgram,'uModelView'),viewLight:uniform(gl,this.atmosphereProgram,'uViewLight')},
       ring:{mvp:uniform(gl,this.ringProgram,'uMvp'),time:uniform(gl,this.ringProgram,'uTime'),localLight:uniform(gl,this.ringProgram,'uLocalLight')},
@@ -354,13 +358,13 @@ export class Renderer {
     };
   }
   render(elapsed,sceneState){const gl=this.gl;gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,this.canvas.width,this.canvas.height);gl.clearColor(.003,.008,.02,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-    gl.disable(gl.DEPTH_TEST);gl.useProgram(this.backgroundProgram);gl.bindVertexArray(this.backgroundVao);gl.uniform2f(this.locations.bg.resolution,this.canvas.width,this.canvas.height);gl.uniform1f(this.locations.bg.time,elapsed);gl.uniform1f(this.locations.bg.atmosphere,0);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);
+    gl.disable(gl.DEPTH_TEST);gl.useProgram(this.backgroundProgram);gl.bindVertexArray(this.backgroundVao);gl.uniform2f(this.locations.bg.resolution,this.canvas.width,this.canvas.height);gl.uniform1f(this.locations.bg.time,elapsed);gl.uniform1f(this.locations.bg.atmosphere,0);gl.uniform1f(this.locations.bg.clickAge,10);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);
     const atmosphereProgress=Math.max(0,Math.min(1,sceneState.atmosphereProgress??0));
     const zoomT=Math.max(0,Math.min(1,atmosphereProgress/.82));const zoom=zoomT*zoomT*(3-2*zoomT);
     this.setCamera(0,0,this.cameraDistance+(1.075-this.cameraDistance)*zoom);
     if(atmosphereProgress<.58){gl.useProgram(this.starProgram);gl.bindVertexArray(this.stars.vao);gl.uniformMatrix4fv(this.locations.star.vp,false,this.viewProjection);gl.uniform1f(this.locations.star.time,elapsed);gl.drawArrays(gl.POINTS,0,this.stars.count);}
     const planetVisibility=Math.max(0,Math.min(1,sceneState.planetVisibility??1));
-    if(planetVisibility<=0||atmosphereProgress>=.985){this.drawAtmosphereFog(elapsed,atmosphereProgress,sceneState.pointerX,sceneState.pointerY);gl.bindVertexArray(null);this.frame++;return;}
+    if(planetVisibility<=0||atmosphereProgress>=.985){this.drawAtmosphereFog(elapsed,atmosphereProgress,sceneState.pointerX,sceneState.pointerY,sceneState.atmospherePulseX,sceneState.atmospherePulseY,sceneState.atmospherePulseAge);gl.bindVertexArray(null);this.frame++;return;}
     const reveal=planetVisibility*planetVisibility*(3-2*planetVisibility);
     const planetScale=.02+.98*reveal;
     const spin=sceneState.rotation;mat4RotationX(this.rotationX,.32+(sceneState.dragRotationX||0));mat4RotationY(this.rotationY,spin);mat4RotationZ(this.rotationZ,-.22);mat4Translation(this.translation,0,.12,0);mat4Multiply(this.model,this.translation,this.rotationZ);mat4Multiply(this.model,this.model,this.rotationY);mat4Multiply(this.model,this.model,this.rotationX);mat4Scale(this.sceneScale,planetScale,planetScale,planetScale);mat4Multiply(this.model,this.model,this.sceneScale);mat4Multiply(this.mvp,this.viewProjection,this.model);
@@ -382,14 +386,14 @@ export class Renderer {
       gl.drawElements(gl.TRIANGLES,this.cloudShell.count,this.cloudShell.indexType,0);
     }
     // Draw both ring faces while they remain visible at the start of the zoom.
-    if(atmosphereProgress<.14){
+    if(atmosphereProgress<.72){
       gl.disable(gl.CULL_FACE);gl.depthMask(false);gl.useProgram(this.ringProgram);gl.bindVertexArray(this.ring.vao);
       gl.uniformMatrix4fv(this.locations.ring.mvp,false,this.mvp);gl.uniform1f(this.locations.ring.time,elapsed);gl.uniform3f(this.locations.ring.localLight,localLight[0],localLight[1],localLight[2]);
       gl.drawElements(gl.TRIANGLES,this.ring.count,this.ring.indexType,0);
     }
     gl.depthMask(true);
-    this.drawAtmosphereFog(elapsed,atmosphereProgress,sceneState.pointerX,sceneState.pointerY);gl.bindVertexArray(null);this.frame++;
+    this.drawAtmosphereFog(elapsed,atmosphereProgress,sceneState.pointerX,sceneState.pointerY,sceneState.atmospherePulseX,sceneState.atmospherePulseY,sceneState.atmospherePulseAge);gl.bindVertexArray(null);this.frame++;
   }
-  drawAtmosphereFog(elapsed,progress,pointerX=0,pointerY=0){if(progress<=.001)return;const gl=this.gl;gl.disable(gl.DEPTH_TEST);gl.depthMask(false);gl.useProgram(this.backgroundProgram);gl.bindVertexArray(this.backgroundVao);gl.uniform2f(this.locations.bg.resolution,this.canvas.width,this.canvas.height);gl.uniform1f(this.locations.bg.time,elapsed);gl.uniform1f(this.locations.bg.atmosphere,progress);gl.uniform2f(this.locations.bg.pointer,pointerX,pointerY);gl.drawArrays(gl.TRIANGLES,0,3);gl.depthMask(true);gl.enable(gl.DEPTH_TEST);}
+  drawAtmosphereFog(elapsed,progress,pointerX=0,pointerY=0,clickX=0,clickY=0,clickAge=10){if(progress<=.001)return;const gl=this.gl;gl.disable(gl.DEPTH_TEST);gl.depthMask(false);gl.useProgram(this.backgroundProgram);gl.bindVertexArray(this.backgroundVao);gl.uniform2f(this.locations.bg.resolution,this.canvas.width,this.canvas.height);gl.uniform1f(this.locations.bg.time,elapsed);gl.uniform1f(this.locations.bg.atmosphere,progress);gl.uniform2f(this.locations.bg.pointer,pointerX,pointerY);gl.uniform2f(this.locations.bg.click,clickX,clickY);gl.uniform1f(this.locations.bg.clickAge,clickAge);gl.drawArrays(gl.TRIANGLES,0,3);gl.depthMask(true);gl.enable(gl.DEPTH_TEST);}
   dispose(){const gl=this.gl;for(const [r,t] of this.resources){if(t==='program')gl.deleteProgram(r);else if(t==='buffer')gl.deleteBuffer(r);else if(t==='vao')gl.deleteVertexArray(r);}this.resources.length=0;}
 }
