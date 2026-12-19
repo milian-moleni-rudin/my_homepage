@@ -245,3 +245,19 @@ body { min-width: 320px; min-height:100svh; background: #030914; }
   .loading-spinner { animation:none; }
   .loading-screen,.loading-screen.is-hidden { transition-duration:.01ms; }
 }
+
+/* About copy is a visual surface, not selectable text. */
+.info-panel__content, .info-panel__content * {
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+}
+@media (max-width:620px) {
+  .intro-title { font-size:clamp(54px,12.2vw,88px); }
+}
+@media (max-height:520px) and (min-width:621px) {
+  .intro-title { font-size:clamp(48px,10vh,88px); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .intro-title:hover .intro-word { animation:none; filter:none; }
+}
