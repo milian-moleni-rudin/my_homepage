@@ -46,7 +46,7 @@ body { min-width: 320px; min-height:100svh; background: #030914; }
   transform:translate3d(-50%,calc(-50% + var(--title-y,0px)),0);
   opacity:var(--title-opacity,1); pointer-events:auto;
   will-change:transform,opacity; backface-visibility:hidden;
-  width:min(74vw,1040px); max-width:92vw;
+  width:min(70vw,1040px); max-width:92vw;
   letter-spacing:.018em; text-align:center;
   filter:drop-shadow(0 0 13px rgba(80,112,255,.12)) drop-shadow(0 4px 28px rgba(0,0,0,.72));
 }
