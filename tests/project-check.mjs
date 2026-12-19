@@ -183,7 +183,7 @@ assert.match(main, /window\.scrollY\/Math\.max\(1,window\.innerHeight\*2\.8\)/, 
 assert.match(styles, /scroll-snap-type:y proximity/, 'scroll should use proximity snapping to preserve a free, continuous feel');
 assert.match(styles, /scroll-snap-stop:normal/, 'snap stops should not force abrupt jumps between stages');
 assert.match(html, /scroll-stop--warp/, 'the intro should provide a dedicated warp-stage snap point');
-assert.match(styles, /width:min\(74vw,1040px\); max-width:92vw/, 'the Nasalization wordmark should be larger while fitting narrow viewports');
+assert.match(styles, /width:min\(70vw,1040px\); max-width:92vw/, 'the Nasalization wordmark should be larger while fitting narrow viewports');
 assert.match(styles, /@media \(max-height:520px\)[\s\S]*?\.intro-title \{ width:min\(88vw, calc\(100vh \* 1\.65\)\); \}/, 'the larger Nasalization wordmark must fit short viewports');
 assert.match(styles, /top:50%/, 'the name should be centered in the visible viewport');
 assert.match(main, /smoothstep\(\.10,\.46,progress\)/, 'the title should fade noticeably faster without disappearing abruptly');
