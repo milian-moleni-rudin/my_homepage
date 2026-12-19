@@ -25,9 +25,8 @@ const progressTrack=document.querySelector('#progress-track');
 const dateReadout=document.querySelector('#experience-date');
 const helpTrigger=document.querySelector('#help-trigger');
 const backgroundStar=document.querySelector('#background-star');
-const mobileScrollControl=document.querySelector('#mobile-scroll-control');
 const mobileViewport=window.matchMedia('(max-width:620px) and (pointer:coarse)');
-let mobileScrollMode=false,mobileControlTapAt=0;
+let mobileTwoFingerScroll=false,lastTwoFingerCenterY=0;
 const clamp=(value,min=0,max=1)=>Math.max(min,Math.min(max,value));
 const smoothstep=(a,b,value)=>{const t=clamp((value-a)/(b-a));return t*t*(3-2*t);};
 function hideLoadingScreen(){if(!loadingScreen||loadingScreen.classList.contains('is-hidden'))return;loadingScreen.classList.add('is-hidden');loadingScreen.setAttribute('aria-hidden','true');if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){loadingScreen.hidden=true;return;}loadingScreen.addEventListener('transitionend',event=>{if(event.target===loadingScreen&&event.propertyName==='opacity')loadingScreen.hidden=true;},{once:true});}
@@ -98,23 +97,38 @@ try{
   languageSwitcher=new LanguageSwitcher();
   helpOverlay=new HelpOverlay();
   setHudDate();
-  if(mobileScrollControl){
-    const onMobileScrollControlClick=()=>{
-      if(!mobileViewport.matches)return;
-      const now=performance.now();
-      if(!mobileControlTapAt||now-mobileControlTapAt>420){mobileControlTapAt=now;return;}
-      mobileControlTapAt=0;
-      mobileScrollMode=!mobileScrollMode;
-      universe.classList.toggle('is-mobile-scroll-mode',mobileScrollMode);
-      const key=mobileScrollMode?'mobileInteractHint':'mobileScrollHint';
-      mobileScrollControl.dataset.i18n=key;
-      mobileScrollControl.dataset.i18nAria=key;
-      mobileScrollControl.textContent=languageSwitcher.t(key);
-      mobileScrollControl.setAttribute('aria-label',languageSwitcher.t(key));
-    };
-    mobileScrollControl.addEventListener('click',onMobileScrollControlClick);
-    window.addEventListener('pagehide',()=>mobileScrollControl.removeEventListener('click',onMobileScrollControlClick),{once:true});
-  }
+  const touchCenterY=touches=>{let total=0;for(let i=0;i<touches.length;i++)total+=touches[i].clientY;return total/touches.length;};
+  const onMultiTouchStart=event=>{
+    if(!mobileViewport.matches||!universe.classList.contains('is-planet-ready')||informationPanel?.isOpen||event.touches.length<2)return;
+    mobileTwoFingerScroll=true;
+    lastTwoFingerCenterY=touchCenterY(event.touches);
+    if(engine?.input){
+      engine.input.multiTouchScrolling=true;
+      engine.input.suppressNextTouchTap=true;
+      engine.input.dragging=false;
+      engine.input.velocityX=0;engine.input.velocityY=0;
+    }
+    canvas.classList.remove('is-dragging');
+  };
+  const onMultiTouchMove=event=>{
+    if(!mobileViewport.matches||!mobileTwoFingerScroll||event.touches.length<2)return;
+    if(event.cancelable)event.preventDefault();
+    const centerY=touchCenterY(event.touches);
+    const delta=lastTwoFingerCenterY-centerY;
+    lastTwoFingerCenterY=centerY;
+    if(Math.abs(delta)>.1)window.scrollBy(0,delta);
+  };
+  const onMultiTouchEnd=event=>{
+    if(event.touches.length<2){mobileTwoFingerScroll=false;lastTwoFingerCenterY=0;}
+    if(event.touches.length===0&&engine?.input){
+      engine.input.multiTouchScrolling=false;
+      engine.input.suppressNextTouchTap=false;
+    }
+  };
+  universe.addEventListener('touchstart',onMultiTouchStart,{passive:true,capture:true});
+  universe.addEventListener('touchmove',onMultiTouchMove,{passive:false,capture:true});
+  universe.addEventListener('touchend',onMultiTouchEnd,{passive:true,capture:true});
+  universe.addEventListener('touchcancel',onMultiTouchEnd,{passive:true,capture:true});
   if(backgroundStar){
     const onStarAnimationEnd=event=>{if(event.animationName==='star-discovery'){backgroundStar.hidden=true;backgroundStar.setAttribute('aria-hidden','true');}};
     backgroundStar.addEventListener('click',()=>{if(backgroundStar.classList.contains('is-found'))return;backgroundStar.classList.add('is-found');if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){backgroundStar.hidden=true;backgroundStar.setAttribute('aria-hidden','true');}});
@@ -169,6 +183,7 @@ try{
     scrollController.dispose();
     window.removeEventListener('scroll',requestScrollUpdate);window.removeEventListener('resize',requestScrollUpdate);
     canvas.removeEventListener('pointermove',updatePlanetHover);canvas.removeEventListener('pointerleave',clearPlanetHover);
+    universe.removeEventListener('touchstart',onMultiTouchStart,true);universe.removeEventListener('touchmove',onMultiTouchMove,true);universe.removeEventListener('touchend',onMultiTouchEnd,true);universe.removeEventListener('touchcancel',onMultiTouchEnd,true);
     canvas.removeEventListener('keydown',onCanvasKeyDown);universe.removeEventListener('pointermove',onAtmospherePointerMove);universe.removeEventListener('pointerdown',onAtmospherePointerDown);informationPanel.dispose();engine.dispose();
   },{once:true});
 }catch(error){
