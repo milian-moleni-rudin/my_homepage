@@ -13,6 +13,8 @@ const status=document.querySelector('#render-status');
 const errorPanel=document.querySelector('#webgl-error');
 const hint=document.querySelector('#interaction-hint');
 const introTitle=document.querySelector('#intro-title');
+const introScrollPrompt=document.querySelector('#intro-scroll-prompt');
+let lastPlanetReady=null,lastIntroHidden=null;
 const introLayer=document.querySelector('#intro-layer');
 const warpField=document.querySelector('#warp-field');
 const clamp=(value,min=0,max=1)=>Math.max(min,Math.min(max,value));
@@ -35,18 +37,23 @@ function updateScrollExperience(){
     introTitle.style.setProperty('--title-y',`${titleOffset}px`);
     introTitle.style.setProperty('--title-opacity',String(titleOpacity));
   }
+  if(introScrollPrompt)introScrollPrompt.style.setProperty('--scroll-prompt-opacity',String(1-smoothstep(.025,.22,progress)));
   if(warpField){
     const warpIn=smoothstep(.10,.36,progress);
     const warpOut=1-smoothstep(.50,.937,progress);
-    const warpStrength=engine.input.reducedMotion?0:warpIn*warpOut;
+    const warpStrength=engine.input.reducedMotion||informationPanel?.isOpen?0:warpIn*warpOut;
     warpField.style.opacity=String(warpStrength);
     warpField.style.transform=`scale(${1+progress*1.85})`;
   }
   const planetReady=progress>=.74;
-  universe.classList.toggle('is-planet-ready',planetReady);
-  canvas.tabIndex=planetReady?0:-1;
-  if(!planetReady){canvas.classList.remove('is-planet-hover');universe.classList.remove('is-planet-hover');}
-  if(introLayer)introLayer.setAttribute('aria-hidden',progress>=.50?'true':'false');
+  if(planetReady!==lastPlanetReady){
+    universe.classList.toggle('is-planet-ready',planetReady);
+    canvas.tabIndex=planetReady?0:-1;
+    if(!planetReady){canvas.classList.remove('is-planet-hover');universe.classList.remove('is-planet-hover');}
+    lastPlanetReady=planetReady;
+  }
+  const introHidden=progress>=.50;
+  if(introHidden!==lastIntroHidden){if(introLayer)introLayer.setAttribute('aria-hidden',String(introHidden));lastIntroHidden=introHidden;}
 }
 function requestScrollUpdate(){if(!scrollFrame)scrollFrame=requestAnimationFrame(updateScrollExperience);}
 
@@ -54,7 +61,7 @@ try{
   const scrollController=new ScrollController();
   engine=new Engine(canvas,status,errorPanel,hint);
   informationPanel=new InformationPanel(canvas.parentElement,canvas);
-  informationPanel.onOpen=()=>{engine.setAtmosphereOpen(true);universe.classList.add('is-panel-open');};
+  informationPanel.onOpen=()=>{engine.setAtmosphereOpen(true);universe.classList.add('is-panel-open');if(warpField)warpField.style.opacity='0';};
   informationPanel.onClose=()=>{engine.setAtmosphereOpen(false);universe.classList.remove('is-panel-open');};
   engine.input.onTap=(event)=>{
     if(!universe.classList.contains('is-planet-ready')||informationPanel.isOpen||!engine.renderer.isPlanetHit(event.clientX,event.clientY))return;
