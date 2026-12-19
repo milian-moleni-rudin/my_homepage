@@ -2,7 +2,7 @@ const COPY = {
   sv: {
     pageLabel: 'Portfolio i rymden', loadingAria: 'Laddar stjärnhimlen', loadingLabel: 'Förbereder universum',
     canvasLabel: 'Interagera med planeten', languageToggle: 'Byt språk', languageOptions: 'Välj språk',
-    swedish: 'Svenska', english: 'English', scrollPrompt: 'Skrolla nedåt för att upptäcka',
+    swedish: 'Svenska', english: 'English', german: 'Tyska', scrollPrompt: 'Skrolla nedåt för att upptäcka',
     interactionHint: 'Klicka för att interagera', aboutLabel: 'Om mig', closeAbout: 'Stäng och återvänd till planeten',
     aboutHeading: 'Om mig', aboutCopy: 'Hej! Jag heter Milian och är intresserad av vetenskap, teknik, kreativitet och hur världen fungerar.',
     renderStatus: 'LADDAR', errorTitle: '3D-rendering är inte tillgänglig',
@@ -15,7 +15,7 @@ const COPY = {
   en: {
     pageLabel: 'Portfolio in space', loadingAria: 'Loading the starfield', loadingLabel: 'Preparing the universe',
     canvasLabel: 'Interact with the planet', languageToggle: 'Change language', languageOptions: 'Choose a language',
-    swedish: 'Svenska', english: 'English', scrollPrompt: 'Scroll down to explore',
+    swedish: 'Svenska', english: 'English', german: 'German', scrollPrompt: 'Scroll down to explore',
     interactionHint: 'Click to interact', aboutLabel: 'About me', closeAbout: 'Close and return to the planet',
     aboutHeading: 'About me', aboutCopy: 'Hi! I’m Milian. I’m interested in science, technology, creativity and how the world works.',
     renderStatus: 'LOADING', errorTitle: '3D rendering is unavailable',
@@ -24,6 +24,19 @@ const COPY = {
     webglCopy: 'Your browser or graphics driver is blocking WebGL 2. Try enabling hardware acceleration or using another browser.',
     rendererTitle: '3D rendering could not start',
     rendererCopy: 'An error occurred while starting the 3D engine. Reload the page; if the issue persists, the engine needs to be investigated.'
+  }
+  de: {
+    pageLabel: 'Portfolio im Weltraum', loadingAria: 'Sternenhimmel wird geladen', loadingLabel: 'Universum wird vorbereitet',
+    canvasLabel: 'Mit dem Planeten interagieren', languageToggle: 'Sprache ändern', languageOptions: 'Sprache auswählen',
+    swedish: 'Schwedisch', english: 'Englisch', german: 'Deutsch', scrollPrompt: 'Scrolle nach unten, um mehr zu entdecken',
+    interactionHint: 'Zum Interagieren klicken', aboutLabel: 'Über mich', closeAbout: 'Schließen und zum Planeten zurückkehren',
+    aboutHeading: 'Über mich', aboutCopy: 'Hallo! Ich heiße Milian und interessiere mich für Wissenschaft, Technik, Kreativität und dafür, wie die Welt funktioniert.',
+    renderStatus: 'LÄDT', errorTitle: '3D-Darstellung nicht verfügbar',
+    errorCopy: 'Dieses Erlebnis erfordert einen Browser mit Unterstützung für WebGL 2.',
+    webglTitle: 'WebGL 2 wird nicht unterstützt',
+    webglCopy: 'Dein Browser oder Grafiktreiber blockiert WebGL 2. Aktiviere die Hardwarebeschleunigung oder verwende einen anderen Browser.',
+    rendererTitle: '3D-Darstellung konnte nicht gestartet werden',
+    rendererCopy: 'Beim Starten der 3D-Engine ist ein Fehler aufgetreten. Lade die Seite neu. Wenn das Problem weiterhin besteht, muss die Engine untersucht werden.'
   }
 };
 
@@ -46,7 +59,7 @@ export class LanguageSwitcher {
   }
 
   readSavedLanguage() {
-    try { return localStorage.getItem('portfolio-language')==='en'?'en':'sv'; }
+    try { const saved=localStorage.getItem('portfolio-language');return ['sv','en','de'].includes(saved)?saved:'sv'; }
     catch { return 'sv'; }
   }
 
@@ -55,7 +68,7 @@ export class LanguageSwitcher {
   t(key) { return COPY[this.language]?.[key]||COPY.sv[key]||key; }
 
   apply() {
-    document.documentElement.lang=this.language==='en'?'en-GB':'sv';
+    document.documentElement.lang=this.language==='en'?'en-GB':this.language==='de'?'de':'sv';
     document.querySelectorAll('[data-i18n]').forEach(element=>{
       const value=this.t(element.dataset.i18n);
       if(value)element.textContent=value;
@@ -73,7 +86,7 @@ export class LanguageSwitcher {
   }
 
   setLanguage(language) {
-    if(language!=='sv'&&language!=='en')return;
+    if(!['sv','en','de'].includes(language))return;
     if(language===this.language){this.close();return;}
     this.language=language;
     try { localStorage.setItem('portfolio-language',language); } catch {}
