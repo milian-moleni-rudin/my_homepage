@@ -1,7 +1,8 @@
 import { Engine } from './src/core/Engine.js';
 import { PlanetScene } from './src/scenes/PlanetScene.js';
 import { InformationPanel } from './src/ui/InformationPanel.js';
-import { ScrollController } from './src/core/ScrollController.js';\nimport { LanguageSwitcher } from './src/ui/LanguageSwitcher.js';
+import { ScrollController } from './src/core/ScrollController.js';
+import { LanguageSwitcher } from './src/ui/LanguageSwitcher.js';
 
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 window.scrollTo(0, 0);
@@ -53,11 +54,12 @@ function updateScrollExperience(){
     lastPlanetReady=planetReady;
   }
   const introHidden=progress>=.50;
-  if(introHidden!==lastIntroHidden){if(introLayer)introLayer.setAttribute('aria-hidden',String(introHidden));lastIntroHidden=introHidden;}
+  if(introHidden!==lastIntroHidden){if(introLayer)introLayer.setAttribute('aria-hidden',String(introHidden));languageSwitcher?.setIntroVisible(!introHidden);lastIntroHidden=introHidden;}
 }
 function requestScrollUpdate(){if(!scrollFrame)scrollFrame=requestAnimationFrame(updateScrollExperience);}
 
 try{
+  languageSwitcher=new LanguageSwitcher();
   const scrollController=new ScrollController();
   engine=new Engine(canvas,status,errorPanel,hint);
   informationPanel=new InformationPanel(canvas.parentElement,canvas);
@@ -102,6 +104,7 @@ try{
   window.addEventListener('resize',requestScrollUpdate,{passive:true});
   engine.setScene(new PlanetScene());updateScrollExperience();engine.start();void revealAfterFirstFrame();
   window.addEventListener('pagehide',()=>{
+    languageSwitcher?.dispose();
     if(scrollFrame)cancelAnimationFrame(scrollFrame);
     scrollController.dispose();
     window.removeEventListener('scroll',requestScrollUpdate);window.removeEventListener('resize',requestScrollUpdate);
@@ -112,7 +115,7 @@ try{
   console.error('[Portfolio Engine]',error);errorPanel.hidden=false;
   const titleText=errorPanel.querySelector('.error-panel__title'),detail=errorPanel.querySelector('p:last-child');
   const isWebGLUnavailable=/WebGL 2 is unavailable/i.test(error?.message||'');
-  if(titleText)titleText.textContent=isWebGLUnavailable?'WebGL 2 stöds inte':'3D-renderingen kunde inte starta';
-  if(detail)detail.textContent=isWebGLUnavailable?'Webbläsaren eller grafikdrivrutinen blockerar WebGL 2. Prova att aktivera hårdvaruacceleration eller en annan webbläsare.':'Ett fel uppstod när 3D-motorn startade. Ladda om sidan; om felet kvarstår behöver motorn felsökas.';
+  if(titleText)titleText.textContent=languageSwitcher?.t(isWebGLUnavailable?'webglTitle':'rendererTitle')||(isWebGLUnavailable?'WebGL 2 stöds inte':'3D-renderingen kunde inte starta');
+  if(detail)detail.textContent=languageSwitcher?.t(isWebGLUnavailable?'webglCopy':'rendererCopy')||(isWebGLUnavailable?'Webbläsaren eller grafikdrivrutinen blockerar WebGL 2. Prova att aktivera hårdvaruacceleration eller en annan webbläsare.':'Ett fel uppstod när 3D-motorn startade. Ladda om sidan; om felet kvarstår behöver motorn felsökas.');
   if(status)status.textContent='RENDERER UNAVAILABLE';if(hint)hint.hidden=true;hideLoadingScreen();
 }
