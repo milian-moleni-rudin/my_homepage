@@ -51,14 +51,12 @@ assert.match(renderer, /pointerFlow=vec2\(-pointerDelta\.y,pointerDelta\.x\)/, '
 assert.match(renderer, /density\*=edgeCloud/, 'cloud density should fade toward the clear central text area');
 assert.match(renderer, /uniform2f\(this\.locations\.bg\.pointer,pointerX,pointerY\)/, 'pointer position should reach the atmosphere shader');
 
-assert.match(html, /class="explore-leader"/, 'the original planet-anchored leader line should be restored');
-assert.match(html, /class="explore-label"[^>]*>Utforska planeten</, 'the planet label should return beside the leader');
-assert.match(main, /new ExploreCallout\(canvas\.parentElement,engine\.renderer\)/, 'the callout should use the renderer-projected planet anchor');
-assert.match(callout, /getPlanetTopAnchor\(\)/, 'the callout must follow the planet silhouette');
+assert.match(html, /class="interaction-hint"[^>]*>Klicka för att interagera</, 'restore the original simple corner interaction hint');
 assert.match(main, /const planetReady=progress>=\.74/, 'the planet must be fully revealed before pointer or keyboard activation');
-assert.match(styles, /\.universe\.is-planet-ready \.explore-label\.is-positioned/, 'the callout should only appear once the planet is ready');
+assert.match(main, /new Engine\(canvas,status,errorPanel,hint\)/, 'the engine should own the original hint visibility lifecycle');
+assert.doesNotMatch(html+styles+main, /explore-leader|explore-label|ExploreCallout/, 'do not add a new planet icon, dot or leader line');
+assert.match(styles, /\.universe\.is-planet-ready \.interaction-hint/, 'the original hint should appear only when the planet is ready');
 assert.match(styles, /text-align:left/, 'about copy should be left-aligned inside its centered content column');
-assert.doesNotMatch(html+styles+main, /interaction-hint|Klicka för att interagera/, 'the old corner hint should be removed');
 assert.match(styles, /#universe-canvas\.is-planet-hover \{ cursor: pointer; \}/, 'the cursor should clearly identify the planet as clickable');
 assert.doesNotMatch(html, /identity__name|scene-caption/);
 assert.match(main, /new PlanetScene\(\)/);
