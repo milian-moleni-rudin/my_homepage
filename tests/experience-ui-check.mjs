@@ -16,6 +16,7 @@ assert.match(html,/role="dialog" aria-modal="true"/);
 for(const key of ['helpScrollTitle','helpObjectsTitle','helpEggsTitle'])assert.ok(html.includes('data-i18n="'+key+'"'));
 assert.match(html,/11,34/);
 assert.match(html,/data-i18n="distanceAway"/);
+for(const label of ["distanceAway: 'BORT'","distanceAway: 'AWAY'","distanceAway: 'ENTFERNT'"])assert.ok(language.includes(label),`distance suffix must be translated: ${label}`);
 assert.doesNotMatch(html,/4\.2|SIMULERAD NAVIGATIONSDATA|SECTOR MMR-01|FÄLTHANDBOK|MMR—01|UTFORSKA I DIN EGEN TAKT|✳/);
 assert.match(html,/id="progress-value"/);
 assert.match(html,/id="progress-fill"/);
