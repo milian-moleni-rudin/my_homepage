@@ -40,7 +40,7 @@ assert.ok(engine.includes("german?'3D-Darstellung wurde unterbrochen'"), 'graphi
 assert.ok(engine.includes("german?'GRAFIKKONTEXT VERLOREN'"), 'the graphics status should be translated into German');
 assert.match(styles,/width:36px; height:36px; aspect-ratio:1; object-fit:cover/,'desktop flags must use equal square image boxes');
 assert.match(styles,/\.language-flag \{ width:34px; height:34px; \}/,'mobile flags must use equal square image boxes');
-assert.match(styles,/language-flag\\[src\\$="\\/sv\\.png"\\] \\{ transform:scale\\(1\\.16\\); transform-origin:center; \\}/,'Swedish flag artwork must be scaled inside the same circular button box');
+assert.ok(styles.includes('.language-flag[src$="/sv.png"] { transform:scale(1.16); transform-origin:center; }'),'Swedish flag artwork must be scaled inside the same circular button box');
 assert.match(styles,/overflow:visible; opacity:0; visibility:hidden; pointer-events:none;/,'expanded flag artwork must not be clipped by the options wrapper');
 for(const [index,flag] of flagFiles.entries()) {
   assert.equal(flag.readUInt32BE(16),96,`flag ${index} must be 96 pixels wide`);
