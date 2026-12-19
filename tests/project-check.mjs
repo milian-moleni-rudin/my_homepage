@@ -184,7 +184,7 @@ assert.match(styles, /scroll-snap-type:y proximity/, 'scroll should use proximit
 assert.match(styles, /scroll-snap-stop:normal/, 'snap stops should not force abrupt jumps between stages');
 assert.match(html, /scroll-stop--warp/, 'the intro should provide a dedicated warp-stage snap point');
 assert.match(styles, /width:max-content; max-width:92vw/, 'the Sterion title should stay centered and fit narrow viewports');
-assert.match(styles, /@media \(max-height:520px\)[\s\S]*?\.intro-title \{ font-size:clamp\(48px,10vh,88px\); \}/, 'the Sterion title must scale down on short viewports');
+assert.match(styles, /@media \(max-height:520px\)[\s\S]*?\.intro-title \{ font-size:clamp\(50px,11vh,104px\); \}/, 'the larger Sterion title must scale down on short viewports');
 assert.match(styles, /top:50%/, 'the name should be centered in the visible viewport');
 assert.match(main, /smoothstep\(\.10,\.46,progress\)/, 'the title should fade noticeably faster without disappearing abruptly');
 assert.match(styles, /prefers-reduced-motion: reduce/, 'the intro must retain reduced-motion support');
