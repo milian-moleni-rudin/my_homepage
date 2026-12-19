@@ -143,7 +143,7 @@ assert.match(engine, /atmosphereProgress\+=\(this\.atmosphereTarget-this\.atmosp
 assert.match(manager, /atmosphereProgress=0/, 'the scene manager should pass atmospheric progress without another renderer');
 assert.match(scene, /planetVisibility,atmosphereProgress/, 'the existing planet scene should pass the transition to the renderer');
 assert.match(renderer, /uniform float uAtmosphere/, 'the shared fullscreen shader should provide the moving fog field');
-assert.match(renderer, /drawAtmosphereFog\(elapsed,atmosphereProgress\)/, 'the fog should be composited by the existing renderer');
+assert.match(renderer, /drawAtmosphereFog\(elapsed,atmosphereProgress,sceneState\.pointerX,sceneState\.pointerY\)/, 'the fog should be composited by the existing renderer');
 assert.match(renderer, /cameraDistance\+\(1\.075-this\.cameraDistance\)\*zoom/, 'the camera should move toward the planet atmosphere during entry');
 assert.match(renderer, /float alpha=uAtmosphere\*\(\.055\*edgeCloud\+density\*\.82\)/, 'the volumetric fog should fade toward the centered text while remaining visible at the edges');
 assert.match(html, /class="info-panel__close"[^>]*aria-label="Stäng och återvänd till planeten"/, 'the about overlay should expose an accessible X close control');
