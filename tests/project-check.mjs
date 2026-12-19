@@ -44,7 +44,7 @@ assert.ok(renderer.includes('float mass=fbm(flow'), 'the fog should use a broad 
 assert.ok(renderer.includes('float billow=fbm(flow*1.92'), 'the fog should use a second billowing layer');
 assert.ok(renderer.includes('density=smoothstep(.35,.62,cloudBody)*1.12'), 'cloud density should increase while preserving a clear text corridor');
 assert.doesNotMatch(renderer.slice(renderer.indexOf('const BACKGROUND_FS'),renderer.indexOf('function compile')), /float r=vec2|float middle=fbm|marbleVein/, 'the fog shader should avoid the former expensive stacked noise and background marble');
-assert.equal((renderer.slice(renderer.indexOf('const BACKGROUND_FS'),renderer.indexOf('function compile')).split('fbm(').length-1),4, 'the full-screen fog should use a compact four-sample smoke field');
+assert.equal(renderer.slice(renderer.indexOf('const BACKGROUND_FS'),renderer.indexOf('function compile')).split('fbm(').length-1,4, 'the full-screen fog should use a compact four-sample smoke field');
 assert.match(renderer, /uniform vec2 uPointer/, 'the atmosphere shader should respond to pointer position');
 assert.match(renderer, /float aspect=uResolution\.x\/uResolution\.y;[\s\S]*?uPointer\.x\*aspect/, 'the atmosphere shader must define its aspect ratio before using pointer and centered-cloud coordinates');
 assert.match(renderer, /pointerFlow=vec2\(-pointerDelta\.y,pointerDelta\.x\)/, 'pointer movement should locally swirl the atmospheric cloud field');
