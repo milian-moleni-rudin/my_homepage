@@ -30,19 +30,19 @@ assert.match(main, /requestAnimationFrame\(\(\)=>requestAnimationFrame\(resolve\
 assert.match(main, /hideLoadingScreen\(\)/, 'the loading screen should be removed after readiness or renderer failure');
 assert.match(renderer, /float centerRadius=length\(p\/vec2/, 'the cloud shader should reserve a centered opening for the about text');
 assert.ok(renderer.includes('edgeCloud=smoothstep(.11,.60,centerRadius)'), 'cloud coverage should expand while preserving a mostly clear center');
-assert.match(renderer, /curl\\*\\.92/, 'the smoke should use a low-cost curl-like domain warp');
+assert.ok(renderer.includes('curl*.92'), 'the smoke should use a low-cost curl-like domain warp');
 assert.match(renderer, /if\(atmosphereProgress<\.32\)/, 'the expensive cloud shell should retire as the camera enters the atmosphere');
 assert.match(renderer, /if\\(atmosphereProgress<\\.72\\)/, 'rings should remain visible until the camera reaches the atmosphere');
 assert.match(renderer, /if\(atmosphereProgress<\.52\)/, 'the atmosphere mesh should stop rendering as the full-screen fog takes over');
-assert.match(renderer, /time\\*\\.010/, 'the vapor field should advect slowly over time');
+assert.ok(renderer.includes('time*.010'), 'the atmosphere should advect slowly');
 assert.match(renderer, /uniform float uMarbleAmount/, 'the reveal-only marble material should have an explicit fade control');
 assert.match(renderer, /if\(uMarbleAmount>\.001\)/, 'the expensive marble shader path should be skipped after the reveal');
 assert.match(renderer, /marbleAmount:uniform\(gl,this\.planetProgram,'uMarbleAmount'\)/, 'the renderer should bind the marble fade uniform');
 assert.match(renderer, /marbleAmount,1\.0-reveal/, 'the marble should fade out as the planet reveal completes');
 assert.doesNotMatch(renderer, /marbleVein|marbleBase|marbled nebula/, 'the separate background marble layer must be removed completely');
-assert.match(renderer, /float mass=fbm\\(flow/, 'the fog should use a broad advected smoke mass');
-assert.match(renderer, /float billow=fbm\\(flow\\*1\\.92/, 'the fog should use a second billowing layer');
-assert.ok(renderer.includes('density=smoothstep(.35,.62,cloudBody)*1.12'), 'cloud density should be stronger without filling the center');
+assert.ok(renderer.includes('float mass=fbm(flow'), 'the fog should use a broad advected smoke mass');
+assert.ok(renderer.includes('float billow=fbm(flow*1.92'), 'the fog should use a second billowing layer');
+assert.ok(renderer.includes('density=smoothstep(.35,.62,cloudBody)*1.12'), 'cloud density should increase while preserving a clear text corridor');
 assert.doesNotMatch(renderer.slice(renderer.indexOf('const BACKGROUND_FS'),renderer.indexOf('function compile')), /float r=vec2|float middle=fbm|float fine=fbm|marbleVein/, 'the fog shader should avoid the former expensive stacked noise and background marble');
 assert.equal((renderer.slice(renderer.indexOf('const BACKGROUND_FS'),renderer.indexOf('function compile')).match(/fbm\(/g)||[]).length,3, 'the full-screen fog should use only two short FBM samples');
 assert.match(renderer, /uniform vec2 uPointer/, 'the atmosphere shader should respond to pointer position');
@@ -213,8 +213,8 @@ assert.match(styles, /\.scroll-stop--warp \{ top:140svh; \}/,'the warp stage sho
 assert.match(styles, /\.scroll-stop--planet \{ top:280svh; \}/,'the planet stage should begin after the extended 2.8 viewport runway');
 assert.match(scrollController, /Math\.abs\(event\.deltaY\)<\.05/,'small precision wheel inputs should not be discarded');
 assert.match(scrollController, /deltaY\*scale\*\.82/,'wheel input should have enough overall sensitivity to start scrolling easily');
-assert.match(scrollController, /reversing\?\.52:\.4/,'the first wheel input and a direction reversal should get a small immediate response');
-assert.match(scrollController, /Math\.exp\(-frameDelta\*9\)/,'wheel easing should remain responsive without adding a heavy trailing effect');
+assert.ok(scrollController.includes('reversing?.78:.52'), 'wheel direction reversals should get a stronger immediate response');
+assert.ok(scrollController.includes('Math.exp(-frameDelta*17)'), 'wheel easing should respond quickly');
 assert.match(scrollController, /if\(Math\.abs\(eased-current\)>\.25\)/,'the scroll loop should avoid tiny redundant scroll writes');
 assert.match(scrollController, /is-wheel-smoothing/,'scroll snap should be suspended only while the eased wheel movement is active');
 assert.match(main, /new ScrollController\(\)/,'the experience should install the damped scroll controller');
@@ -244,13 +244,13 @@ assert.match(html,/M1150 1070L1185 1040H1230L1195 1070Z/,'the accent must be dra
 assert.match(main,/1-smoothstep\(\.10,\.46,progress\)/,'the intro title should fade out sooner during the same scroll sequence');
 console.log('intro-viewport-and-accent-check: PASS');
 
-assert.match(scrollController,/now-this\.lastInputAt>180/,'a fresh wheel gesture should rebase against the current scroll position instead of stale inertia');
+assert.ok(scrollController.includes('now-this.lastInputAt>120'), 'fresh wheel gestures should rebase quickly');
 assert.match(scrollController,/this\.targetY=current/,'direction changes should cancel the previous direction target');
 assert.match(scrollController,/if\(isNewGesture\|\|reversing\)/,'only the start of a gesture or a reversal should perform an immediate scroll write');
 assert.match(scrollController,/window\.scrollTo\(0,/,'the animation loop should use the numeric scrollTo overload and avoid per-frame options objects');
 assert.match(scrollController,/this\.lastDirection=0/,'wheel direction state should reset after settling and touch input');
 
-assert.match(renderer,/if\(atmosphereProgress<\.72\)/,'rings must remain rendered through the visible early camera zoom');
+assert.ok(renderer.includes('if(atmosphereProgress<.72)'), 'rings must remain rendered through the visible early camera zoom');
 assert.match(renderer,/uniform vec2 uClick/,'the atmosphere shader should receive a click position');
 assert.match(renderer,/pulseAge\*\.78/,'click response should travel outward as a radial cloud displacement');
 assert.match(renderer,/float cloudBody=mass\*\.62\+billow\*\.38/,'atmosphere should use layered billowing smoke forms');
