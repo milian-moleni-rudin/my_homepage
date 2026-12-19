@@ -583,3 +583,21 @@ html.is-help-open { overflow-y:hidden; }
   text-shadow:0 0 3px rgba(255,255,255,.9),0 0 16px rgba(190,216,255,.62);
   transform:translate3d(0,var(--help-y,0px),0) scale(1.14);
 }
+
+
+/* Prevent the earlier generic hover rule from painting a square behind the help glyph. */
+.help-trigger,
+.help-trigger:hover,
+.help-trigger:active,
+.help-trigger:focus,
+.help-trigger:focus-visible {
+  background:transparent !important;
+  border:0 !important;
+  border-radius:0;
+  box-shadow:none !important;
+  outline:none !important;
+}
+.help-trigger:hover {
+  color:#fff;
+  text-shadow:0 0 3px rgba(255,255,255,.9),0 0 16px rgba(190,216,255,.62);
+}
