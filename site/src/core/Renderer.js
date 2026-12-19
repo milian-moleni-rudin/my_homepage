@@ -380,6 +380,7 @@ export class Renderer {
       gl.uniform1f(this.locations.cloud.time,elapsed);gl.uniform3f(this.locations.cloud.localLight,localLight[0],localLight[1],localLight[2]);
       gl.drawElements(gl.TRIANGLES,this.cloudShell.count,this.cloudShell.indexType,0);
     }
+    // Draw both ring faces while they remain visible at the start of the zoom.
     if(atmosphereProgress<.14){
       gl.disable(gl.CULL_FACE);gl.depthMask(false);gl.useProgram(this.ringProgram);gl.bindVertexArray(this.ring.vao);
       gl.uniformMatrix4fv(this.locations.ring.mvp,false,this.mvp);gl.uniform1f(this.locations.ring.time,elapsed);gl.uniform3f(this.locations.ring.localLight,localLight[0],localLight[1],localLight[2]);
