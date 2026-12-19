@@ -249,3 +249,12 @@ assert.match(scrollController,/this\.targetY=current/,'direction changes should 
 assert.match(scrollController,/if\(isNewGesture\|\|reversing\)/,'only the start of a gesture or a reversal should perform an immediate scroll write');
 assert.match(scrollController,/window\.scrollTo\(0,/,'the animation loop should use the numeric scrollTo overload and avoid per-frame options objects');
 assert.match(scrollController,/this\.lastDirection=0/,'wheel direction state should reset after settling and touch input');
+
+assert.match(renderer,/if\(atmosphereProgress<\.72\)/,'rings must remain rendered through the visible early camera zoom');
+assert.match(renderer,/uniform vec2 uClick/,'the atmosphere shader should receive a click position');
+assert.match(renderer,/pulseAge\*\.78/,'click response should travel outward as a radial cloud displacement');
+assert.match(renderer,/float cloudBody=mass\*\.62\+billow\*\.38/,'atmosphere should use layered billowing smoke forms');
+assert.match(renderer,/float vapor=wisps\*/,'fine vapor wisps should soften cloud edges');
+assert.match(engine,/triggerAtmospherePulse\(clientX,clientY\)/,'the engine should carry click impulses through its existing frame loop');
+assert.match(main,/engine\.triggerAtmospherePulse\(event\.clientX,event\.clientY\)/,'planet click should create a cloud displacement pulse');
+console.log('atmosphere-interaction-check: PASS');
