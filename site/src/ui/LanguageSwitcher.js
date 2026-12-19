@@ -10,7 +10,7 @@ const COPY = {
     helpScrollTitle: 'Skrolla för att fortsätta', helpScrollCopy: 'Resan utvecklas medan du rör dig nedåt på sidan.',
     helpObjectsTitle: 'Tryck på 3D-objekt', helpObjectsCopy: 'Klicka på planeten och andra objekt för att upptäcka vad som finns inuti.',
     helpEggsTitle: 'Håll ögonen öppna', helpEggsCopy: 'Alla detaljer är inte uppenbara. Leta efter dolda easter eggs.',
-    helpFooter: 'UTFORSKA I DIN EGEN TAKT', distanceLabel: 'DISTANS FRÅN JORDEN', distanceNote: 'SIMULERAD NAVIGATIONSDATA', progressLabel: 'EXPEDITION',
+    helpFooter: 'UTFORSKA I DIN EGEN TAKT', distanceLabel: 'DISTANS FRÅN JORDEN', distanceNote: 'SIMULERAD NAVIGATIONSDATA', progressLabel: 'EXPEDITION', hudLabel: 'Navigationsinformationen', progressAria: 'Portfolio-Fortschritt', hudLabel: 'Navigation information', progressAria: 'Portfolio progress', hudLabel: 'Navigationsinformation', progressAria: 'Portföljens förlopp',
     renderStatus: 'LADDAR', errorTitle: '3D-rendering är inte tillgänglig',
     errorCopy: 'Den här upplevelsen kräver en webbläsare med stöd för WebGL 2.',
     webglTitle: 'WebGL 2 stöds inte',
@@ -114,7 +114,7 @@ export class LanguageSwitcher {
     this.buttons.forEach(button=>{
       button.hidden=button.dataset.language===this.language;
       button.setAttribute('aria-pressed',String(button.dataset.language===this.language));
-      button.setAttribute('aria-label',this.t(button.dataset.i18nAria));
+      button.setAttribute('aria-label',COPY[this.language]?.[button.dataset.i18nAria]||COPY.sv[button.dataset.i18nAria]||button.dataset.i18nAria);
     });
   }
 
