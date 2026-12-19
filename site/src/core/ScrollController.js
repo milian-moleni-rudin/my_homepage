@@ -44,7 +44,7 @@ export class ScrollController {
     const delta=this.targetY-current;
     const frameDelta=Math.min(.05,Math.max(0,(now-(this.lastFrameAt||now-16))*.001));
     this.lastFrameAt=now;
-    const eased=current+delta*(1-Math.exp(-frameDelta*7));
+    const eased=current+delta*(1-Math.exp(-frameDelta*9));
     if(Math.abs(eased-current)>.25)window.scrollTo(0,Math.abs(delta)<.5?this.targetY:eased);
     if(Math.abs(delta)<.65&&now-this.lastInputAt>140) {
       this.frame=0;this.active=false;this.lastFrameAt=0;this.lastDirection=0;
