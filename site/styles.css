@@ -40,14 +40,23 @@ body { min-width: 320px; min-height:100svh; background: #030914; }
 .visual-filters { position:absolute; width:0; height:0; overflow:hidden; }
 .intro-layer { position:absolute; z-index:3; inset:0; display:grid; place-items:center; pointer-events:none; }
 .intro-title {
-  position:absolute; z-index:1; top:50%; left:50%;
+  position:absolute; z-index:1; top:46%; left:50%;
   display:block; box-sizing:border-box;
-  width:min(76vw,1100px); max-width:calc(100vw - 32px);
+  width:min(68vw,980px); max-width:calc(100vw - 32px);
   margin:0; padding:0;
   transform:translate3d(-50%,calc(-50% + var(--title-y,0px)),0);
   opacity:var(--title-opacity,1); pointer-events:auto;
   will-change:transform,opacity; backface-visibility:hidden;
   text-align:center; line-height:0;
+}
+.intro-scroll-prompt {
+  position:absolute; z-index:3; left:50%; bottom:clamp(34px,7vh,72px);
+  margin:0; transform:translate3d(-50%,0,0);
+  color:rgba(207,222,244,.68);
+  font:500 11px/1.4 "Varela Round","Avenir Next",ui-rounded,system-ui,sans-serif;
+  letter-spacing:.025em; white-space:nowrap; pointer-events:none;
+  text-shadow:0 1px 12px rgba(0,0,0,.72);
+  opacity:var(--scroll-prompt-opacity,1); will-change:opacity;
 }
 .intro-wordmark {
   display:block; width:100%; max-width:100%; height:auto; margin:0 auto;
@@ -92,6 +101,7 @@ body { min-width: 320px; min-height:100svh; background: #030914; }
 .universe.is-planet-ready .interaction-hint { opacity:.86; visibility:visible; transition:opacity 260ms ease; }
 .universe.is-planet-hover .interaction-hint { opacity:1; color:rgba(226,237,255,.82); }
 .universe.is-panel-open .interaction-hint { opacity:0; }
+.universe.is-panel-open .warp-field { visibility:hidden; }
 #universe-canvas:focus-visible { outline: none; }
 #universe-canvas { cursor:grab; }
 #universe-canvas.is-planet-hover { cursor: pointer; }
@@ -242,10 +252,10 @@ body { min-width: 320px; min-height:100svh; background: #030914; }
   -webkit-touch-callout:none;
 }
 @media (max-width:620px) {
-  .intro-title { width:min(88vw,720px); max-width:calc(100vw - 28px); }
+  .intro-title { width:min(82vw,680px); max-width:calc(100vw - 28px); }
 }
 @media (max-height:520px) and (min-width:621px) {
-  .intro-title { width:min(82vw, calc(100vh * 1.65)); }
+  .intro-title { width:min(74vw, calc(100vh * 1.5)); }
 }
 @media (prefers-reduced-motion:reduce) {
 }
