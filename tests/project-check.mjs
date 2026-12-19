@@ -28,15 +28,21 @@ assert.match(main, /await engine\.whenReady\(\)/, 'the loading screen should wai
 assert.match(main, /requestAnimationFrame\(\(\)=>requestAnimationFrame\(resolve\)\)/, 'the loading screen should allow the first starfield frame to reach the compositor before fading');
 assert.match(main, /hideLoadingScreen\(\)/, 'the loading screen should be removed after readiness or renderer failure');
 assert.match(renderer, /float centerRadius=length\(p\/vec2/, 'the cloud shader should reserve a centered opening for the about text');
-assert.match(renderer, /edgeCloud=smoothstep\(\.30,\.88,centerRadius\)/, 'cloud banks should strengthen toward the edges and fade toward the center');
+assert.match(renderer, /edgeCloud=smoothstep\(\.82,1\.35,centerRadius\)/, 'cloud banks should build closer to the center while preserving a clear text area');
 assert.match(renderer, /q\*2\.22/, 'the cloud field should have more visible spatial movement without a large speed increase');
 assert.match(renderer, /time\*\.0189/, 'the cloud field movement speed should increase by approximately five percent');
 assert.match(renderer, /base=mix\(vec3\(\.025,\.075,\.29\),base,\.28\)/, 'the marble surface should remain present at a consistently subtle opacity');
-assert.match(renderer, /float marbleVein=smoothstep/, 'a faint marble nebula should remain in the background independently of the fog layer');
+assert.doesNotMatch(renderer, /marbleBase|marbleWave|marbleVein/, 'the atmosphere background must not render a second persistent marble layer');
+assert.match(renderer, /for\(int i=0;i<2;i\+\+\)/, 'fullscreen fog noise should use two octaves to reduce per-pixel work');
 assert.match(renderer, /uniform vec2 uPointer/, 'the atmosphere shader should respond to pointer position');
 assert.match(renderer, /float aspect=uResolution\.x\/uResolution\.y;[\s\S]*?uPointer\.x\*aspect/, 'the atmosphere shader must define its aspect ratio before using pointer and centered-cloud coordinates');
 assert.match(renderer, /pointerFlow=vec2\(-pointerDelta\.y,pointerDelta\.x\)/, 'pointer movement should locally swirl the atmospheric cloud field');
 assert.match(renderer, /density\*=edgeCloud/, 'cloud density should fade toward the clear central text area');
+assert.match(renderer, /float centerRadius=length\(p\/vec2\(max\(\.01,aspect\*\.31\),\.22\)\)/, 'the clear center should match the text block proportions');
+assert.match(main, /const planetReady=progress>=\.74/, 'planet interaction should wait until the planet has fully revealed');
+assert.doesNotMatch(main, /revealEnd|window\.scrollTo\(\{top:/, 'planet activation must not automatically complete the scroll');
+assert.match(styles, /text-align:left; transform:translate3d\(-50%,calc\(-50% \+ 22px\),0\)/, 'the about text block should be centered with left-aligned text');
+assert.match(styles, /max-width:640px; margin:0; color:/, 'the about paragraph should align to the left edge of the centered content block');
 assert.match(renderer, /uniform2f\(this\.locations\.bg\.pointer,pointerX,pointerY\)/, 'pointer position should reach the atmosphere shader');
 
 assert.match(html, /class="interaction-hint"[^>]*>Klicka för att interagera</, 'a small Swedish interaction hint should be shown in the corner');
