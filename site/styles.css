@@ -114,7 +114,7 @@ body { min-width: 320px; min-height:100svh; background: #030914; }
 }
 #universe-canvas:focus-visible { outline:none; }
 #universe-canvas { cursor:grab; }
-#universe-canvas.is-planet-hover { cursor:pointer; }
+#universe-canvas.is-planet-hover { cursor: pointer; }
 #universe-canvas.is-dragging { cursor:grabbing; }
 .universe::after {
   content:""; position:absolute; z-index:1; inset:0; pointer-events:none; opacity:0;
