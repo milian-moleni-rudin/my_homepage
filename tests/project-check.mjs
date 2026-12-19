@@ -28,7 +28,7 @@ assert.match(main, /await engine\.whenReady\(\)/, 'the loading screen should wai
 assert.match(main, /requestAnimationFrame\(\(\)=>requestAnimationFrame\(resolve\)\)/, 'the loading screen should allow the first starfield frame to reach the compositor before fading');
 assert.match(main, /hideLoadingScreen\(\)/, 'the loading screen should be removed after readiness or renderer failure');
 assert.match(renderer, /float centerRadius=length\(p\/vec2/, 'the cloud shader should reserve a centered opening for the about text');
-assert.match(renderer, /edgeCloud=smoothstep\(\.30,\.88,centerRadius\)/, 'cloud banks should strengthen toward the edges and fade toward the center');
+assert.match(renderer, /edgeCloud=smoothstep\(\.82,1\.35,centerRadius\)/, 'cloud banks should strengthen toward the edges and fade toward the center');
 assert.match(renderer, /q\*2\.22/, 'the cloud field should have more visible spatial movement without a large speed increase');
 assert.match(renderer, /time\*\.0189/, 'the cloud field movement speed should increase by approximately five percent');
 assert.match(renderer, /base=mix\(vec3\(\.025,\.075,\.29\),base,\.28\)/, 'the marble surface should remain present at a consistently subtle opacity');
