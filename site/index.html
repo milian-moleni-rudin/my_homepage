@@ -18,12 +18,6 @@
   <main class="experience" id="experience" aria-label="Portfolio i rymden">
     <section class="universe" aria-label="Interaktiv planetmiljö">
       <canvas id="universe-canvas" aria-label="Interagera med planeten" role="button" tabindex="-1"></canvas>
-      <svg class="visual-filters" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-        <filter id="letter-smoke" x="-35%" y="-35%" width="170%" height="170%" color-interpolation-filters="sRGB">
-          <feTurbulence type="fractalNoise" baseFrequency=".035 .09" numOctaves="3" seed="12" result="vapor"/>
-          <feDisplacementMap in="SourceGraphic" in2="vapor" scale="25" xChannelSelector="R" yChannelSelector="G"/>
-        </filter>
-      </svg>
       <div class="warp-field" id="warp-field" aria-hidden="true"></div>
       <div class="vignette" aria-hidden="true"></div>
 
