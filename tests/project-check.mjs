@@ -251,6 +251,10 @@ assert.ok(renderer.includes('float cloudBody=mass*.62+billow*.38'), 'atmosphere 
 assert.ok(renderer.includes('float vapor=wisps'), 'fine vapor wisps should soften cloud edges');
 assert.ok(engine.includes('triggerAtmospherePulse(clientX,clientY)'), 'the engine should carry click impulses through its existing frame loop');
 assert.ok(main.includes('engine.triggerAtmospherePulse(event.clientX,event.clientY)'), 'planet click should create a cloud displacement pulse');
+assert.match(main, /ATMOSPHERE_PULSE_COOLDOWN_MS=1250/, 'background pulses should wait until the visible pulse animation has completed');
+assert.match(main, /now-lastAtmospherePulseAt<ATMOSPHERE_PULSE_COOLDOWN_MS/, 'rapid background clicks should be ignored without visual cooldown feedback');
+assert.match(main, /lastAtmospherePulseAt=performance\.now\(\)/, 'the opening pulse should start the same cooldown window');
+
 console.log('atmosphere-interaction-check: PASS');
 
 
