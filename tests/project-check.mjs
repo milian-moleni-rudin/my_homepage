@@ -32,7 +32,7 @@ assert.match(renderer, /float centerRadius=length\(p\/vec2/, 'the cloud shader s
 assert.ok(renderer.includes('edgeCloud=smoothstep(.11,.60,centerRadius)'), 'cloud coverage should expand while preserving a mostly clear center');
 assert.ok(renderer.includes('curl*.92'), 'the smoke should use a low-cost curl-like domain warp');
 assert.match(renderer, /if\(atmosphereProgress<\.32\)/, 'the expensive cloud shell should retire as the camera enters the atmosphere');
-assert.match(renderer, /if\\(atmosphereProgress<\\.72\\)/, 'rings should remain visible until the camera reaches the atmosphere');
+assert.ok(renderer.includes('if(atmosphereProgress<.72)'), 'rings should remain visible until the camera reaches the atmosphere');
 assert.match(renderer, /if\(atmosphereProgress<\.52\)/, 'the atmosphere mesh should stop rendering as the full-screen fog takes over');
 assert.ok(renderer.includes('time*.010'), 'the atmosphere should advect slowly');
 assert.match(renderer, /uniform float uMarbleAmount/, 'the reveal-only marble material should have an explicit fade control');
@@ -44,7 +44,7 @@ assert.ok(renderer.includes('float mass=fbm(flow'), 'the fog should use a broad 
 assert.ok(renderer.includes('float billow=fbm(flow*1.92'), 'the fog should use a second billowing layer');
 assert.ok(renderer.includes('density=smoothstep(.35,.62,cloudBody)*1.12'), 'cloud density should increase while preserving a clear text corridor');
 assert.doesNotMatch(renderer.slice(renderer.indexOf('const BACKGROUND_FS'),renderer.indexOf('function compile')), /float r=vec2|float middle=fbm|marbleVein/, 'the fog shader should avoid the former expensive stacked noise and background marble');
-assert.equal((renderer.slice(renderer.indexOf('const BACKGROUND_FS'),renderer.indexOf('function compile')).match(/fbm\\(/g)||[]).length,4, 'the full-screen fog should use a compact four-sample smoke field');
+assert.equal((renderer.slice(renderer.indexOf('const BACKGROUND_FS'),renderer.indexOf('function compile')).split('fbm(').length-1),4, 'the full-screen fog should use a compact four-sample smoke field');
 assert.match(renderer, /uniform vec2 uPointer/, 'the atmosphere shader should respond to pointer position');
 assert.match(renderer, /float aspect=uResolution\.x\/uResolution\.y;[\s\S]*?uPointer\.x\*aspect/, 'the atmosphere shader must define its aspect ratio before using pointer and centered-cloud coordinates');
 assert.match(renderer, /pointerFlow=vec2\(-pointerDelta\.y,pointerDelta\.x\)/, 'pointer movement should locally swirl the atmospheric cloud field');
@@ -157,7 +157,7 @@ assert.match(engine, /atmosphereProgress\+=\(this\.atmosphereTarget-this\.atmosp
 assert.match(manager, /atmosphereProgress=0/, 'the scene manager should pass atmospheric progress without another renderer');
 assert.match(scene, /planetVisibility,atmosphereProgress/, 'the existing planet scene should pass the transition to the renderer');
 assert.match(renderer, /uniform float uAtmosphere/, 'the shared fullscreen shader should provide the moving fog field');
-assert.match(renderer, /drawAtmosphereFog\(elapsed,atmosphereProgress,sceneState\.pointerX,sceneState\.pointerY\)/, 'the fog should be composited by the existing renderer');
+assert.ok(renderer.includes('drawAtmosphereFog(elapsed,atmosphereProgress,sceneState.pointerX,sceneState.pointerY,sceneState.atmospherePulseX'), 'the fog should receive click-pulse data in the existing renderer');
 assert.match(renderer, /cameraDistance\+\(1\.075-this\.cameraDistance\)\*zoom/, 'the camera should move toward the planet atmosphere during entry');
 assert.ok(renderer.includes('density*.91'), 'the smoke composite should preserve a readable text center');
 assert.match(html, /class="info-panel__close"[^>]*aria-label="Stäng och återvänd till planeten"/, 'the about overlay should expose an accessible X close control');
