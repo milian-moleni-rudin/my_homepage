@@ -8,7 +8,7 @@ export class PlanetScene {
     this.pointerX=input.pointerX;this.pointerY=input.pointerY;
     this.dragRotationX=input.dragRotationX;this.dragRotationY=input.dragRotationY;
   }
-  render(renderer,elapsed,introProgress=1,atmosphereProgress=0){const t=this.reducedMotion?(introProgress>=.86?1:0):Math.max(0,Math.min(1,(introProgress-.45)/.29));const planetVisibility=t*t*(3-2*t);renderer.render(elapsed,{rotation:this.rotation+this.dragRotationY,pointerX:this.pointerX,pointerY:this.pointerY,dragRotationX:this.dragRotationX,planetVisibility,atmosphereProgress,pointerX:this.pointerX,pointerY:this.pointerY});}
+  render(renderer,elapsed,introProgress=1,atmosphereProgress=0){const t=this.reducedMotion?(introProgress>=.86?1:0):Math.max(0,Math.min(1,(introProgress-.45)/.29));const planetVisibility=t*t*(3-2*t);renderer.render(elapsed,{rotation:this.rotation+this.dragRotationY,pointerX:this.pointerX,pointerY:this.pointerY,dragRotationX:this.dragRotationX,planetVisibility,atmosphereProgress});}
   resize(){}
   exit(){}
 }
