@@ -15,7 +15,7 @@ export class Engine {
   markReady(){if(this.ready)return;this.ready=true;this.resolveReady?.();this.resolveReady=null;}
   setIntroProgress(progress){
     const next=Math.max(0,Math.min(1,progress));
-    const crossedPlanetBoundary=(this.introProgress<.5&&next>=.5)||(this.introProgress>=.5&&next<.5);
+    const crossedPlanetBoundary=(this.introProgress<.45&&next>=.45)||(this.introProgress>=.45&&next<.45);
     if(crossedPlanetBoundary){this.input.resetOrientation();this.scenes.activeScene?.resetPose?.();}
     this.introProgress=next;
     if(this.running&&this.input.reducedMotion)this.renderStatic();
