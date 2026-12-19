@@ -254,10 +254,10 @@ assert.ok(main.includes('engine.triggerAtmospherePulse(event.clientX,event.clien
 console.log('atmosphere-interaction-check: PASS');
 
 
-assert.match(html, /class="intro-word intro-word--top"[^>]*>MILIAN</, 'top name row should remain white');
-assert.match(html, /class="intro-word intro-word--middle"[^>]*>MOLÈNI</, 'middle name row should retain the blue accent');
-assert.match(html, /class="intro-word intro-word--bottom"[^>]*>RUDIN</, 'bottom name row should remain white');
-assert.match(styles, /font-family:\"Sterion\"/, 'the supplied Sterion font should be embedded locally');
+assert.match(html, /class="intro-wordmark" viewBox="0 150 4393 2390"/, 'the intro should use fixed Nasalization vector outlines');
+assert.equal((html.match(/<path d="M/g)||[]).length,3,'the wordmark should contain three fixed vector rows');
+assert.match(html, /fill="#2868ed"/, 'the middle name row should retain the blue accent');
+assert.doesNotMatch(styles, /Sterion|data:font/, 'the intro must not embed font software');
 assert.doesNotMatch(styles, /intro-title:hover/, 'the intro wordmark should remain static on hover');
 assert.match(styles, /@keyframes about-vapor/, 'the about typography should disperse into vapor and reform on hover');
 assert.match(styles, /info-panel__content:hover h1/, 'the about heading should receive the vapor interaction');
