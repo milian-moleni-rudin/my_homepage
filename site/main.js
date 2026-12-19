@@ -22,7 +22,7 @@ const clamp=(value,min=0,max=1)=>Math.max(min,Math.min(max,value));
 const smoothstep=(a,b,value)=>{const t=clamp((value-a)/(b-a));return t*t*(3-2*t);};
 function hideLoadingScreen(){if(!loadingScreen||loadingScreen.classList.contains('is-hidden'))return;loadingScreen.classList.add('is-hidden');loadingScreen.setAttribute('aria-hidden','true');if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){loadingScreen.hidden=true;return;}loadingScreen.addEventListener('transitionend',event=>{if(event.target===loadingScreen&&event.propertyName==='opacity')loadingScreen.hidden=true;},{once:true});}
 async function revealAfterFirstFrame(){await engine.whenReady();if(document.fonts?.ready)await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));hideLoadingScreen();}
-let engine,informationPanel,languageSwitcher,scrollFrame=0;
+let engine,informationPanel,languageSwitcher,scrollFrame=0,lastLanguageVisible=null;
 const ATMOSPHERE_PULSE_COOLDOWN_MS=1250;
 let lastAtmospherePulseAt=-Infinity;
 
@@ -38,6 +38,12 @@ function updateScrollExperience(){
     introTitle.style.setProperty('--title-y',`${titleOffset}px`);
     introTitle.style.setProperty('--title-opacity',String(titleOpacity));
   }
+  if(languageSwitcher?.root){
+    languageSwitcher.root.style.setProperty('--title-y',`${titleOffset}px`);
+    languageSwitcher.root.style.setProperty('--title-opacity',String(titleOpacity));
+  }
+  const languageVisible=progress<.46;
+  if(languageVisible!==lastLanguageVisible){languageSwitcher?.setIntroVisible(languageVisible);lastLanguageVisible=languageVisible;}
   if(introScrollPrompt)introScrollPrompt.style.setProperty('--scroll-prompt-opacity',String(1-smoothstep(.025,.22,progress)));
   if(warpField){
     const warpIn=smoothstep(.10,.36,progress);
@@ -54,7 +60,7 @@ function updateScrollExperience(){
     lastPlanetReady=planetReady;
   }
   const introHidden=progress>=.50;
-  if(introHidden!==lastIntroHidden){if(introLayer)introLayer.setAttribute('aria-hidden',String(introHidden));languageSwitcher?.setIntroVisible(!introHidden);lastIntroHidden=introHidden;}
+  if(introHidden!==lastIntroHidden){if(introLayer)introLayer.setAttribute('aria-hidden',String(introHidden));lastIntroHidden=introHidden;}
 }
 function requestScrollUpdate(){if(!scrollFrame)scrollFrame=requestAnimationFrame(updateScrollExperience);}
 
