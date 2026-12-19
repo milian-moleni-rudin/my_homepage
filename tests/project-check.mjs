@@ -31,6 +31,9 @@ assert.match(main, /hideLoadingScreen\(\)/, 'the loading screen should be remove
 assert.match(renderer, /float centerRadius=length\(p\/vec2/, 'the cloud shader should reserve a centered opening for the about text');
 assert.match(renderer, /edgeCloud=smoothstep\(\.24,\.74,centerRadius\)/, 'cloud banks should start earlier while preserving a mostly clear center');
 assert.match(renderer, /q\*1\.75/, 'the cloud field should have more lower-cost cloud warping');
+assert.match(renderer, /if\\(atmosphereProgress<\\.32\\)/, 'the expensive cloud shell should retire as the camera enters the atmosphere');
+assert.match(renderer, /if\\(atmosphereProgress<\\.14\\)/, 'the outer rings should stop rendering once outside the camera view');
+assert.match(renderer, /if\\(atmosphereProgress<\\.52\\)/, 'the atmosphere mesh should stop rendering as the full-screen fog takes over');
 assert.match(renderer, /time\*\.0189/, 'the cloud field movement speed should increase by approximately five percent');
 assert.match(renderer, /uniform float uMarbleAmount/, 'the reveal-only marble material should have an explicit fade control');
 assert.match(renderer, /if\\(uMarbleAmount>\\.001\\)/, 'the expensive marble shader path should be skipped after the reveal');
