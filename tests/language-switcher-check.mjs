@@ -8,6 +8,8 @@ const styles=await readFile(join(root,'site/styles.css'),'utf8');
 const main=await readFile(join(root,'site/main.js'),'utf8');
 const language=await readFile(join(root,'site/src/ui/LanguageSwitcher.js'),'utf8');
 const engine=await readFile(join(root,'site/src/core/Engine.js'),'utf8');
+const flagFiles=await Promise.all(['sv.png','en.png','de.png'].map(name=>readFile(join(root,'site/assets/flags',name))));
+
 
 assert.match(html,/id="language-switcher"/,'the language picker should be part of the opening intro');
 assert.match(html,/data-current-flag="sv" src="\.\/assets\/flags\/sv\.png"/,'Swedish should use its circular flag artwork');
@@ -36,4 +38,11 @@ assert.match(language,/button\.hidden=button\.dataset\.language===this\.language
 assert.match(language,/data-i18n-aria/,'accessible labels should be translated too');
 assert.ok(engine.includes("german?'3D-Darstellung wurde unterbrochen'"), 'graphics recovery should be translated into German');
 assert.ok(engine.includes("german?'GRAFIKKONTEXT VERLOREN'"), 'the graphics status should be translated into German');
+assert.match(styles,/width:36px; height:36px; aspect-ratio:1; object-fit:cover/,'desktop flags must use equal square image boxes');
+assert.match(styles,/\.language-flag \{ width:34px; height:34px; \}/,'mobile flags must use equal square image boxes');
+assert.doesNotMatch(styles,/language-flag\[src\$=.*sv\.png/,'Swedish must not receive a larger image box than the other flags');
+for(const [index,flag] of flagFiles.entries()) {
+  assert.equal(flag.readUInt32BE(16),96,`flag ${index} must be 96 pixels wide`);
+  assert.equal(flag.readUInt32BE(20),96,`flag ${index} must be 96 pixels tall`);
+}
 console.log('language-switcher-check: PASS');
