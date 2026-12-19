@@ -18,15 +18,20 @@ const scrollController = await readFile(join(root, 'site/src/core/ScrollControll
 assert.match(html, /universe-canvas/);
 
 assert.match(html, /id="loading-screen"/, 'a full-screen loading gate should be present before the first scene');
-assert.match(html, /class="loading-planet__orbit"/, 'the loading mark should contain its own rotating planet ring');
+assert.match(html, /class="loading-spinner"/, 'the loading mark should use the supplied segmented circular spinner reference');
 assert.match(styles, /background:#030914/, 'the loading screen should use the same deep navy as the starfield');
-assert.match(styles, /@keyframes loading-orbit/, 'the planet ring should rotate without a JavaScript animation loop');
+assert.match(styles, /@keyframes loading-spin/, 'the planet ring should rotate without a JavaScript animation loop');
 assert.match(engine, /whenReady\(\)/, 'the engine should expose a first-render readiness signal');
 assert.match(engine, /this\.markReady\(\)/, 'the first completed scene render should release the loading gate');
 assert.match(main, /await engine\.whenReady\(\)/, 'the loading screen should wait for the actual WebGL frame');
 assert.match(main, /requestAnimationFrame\(\(\)=>requestAnimationFrame\(resolve\)\)/, 'the loading screen should allow the first starfield frame to reach the compositor before fading');
 assert.match(main, /hideLoadingScreen\(\)/, 'the loading screen should be removed after readiness or renderer failure');
 assert.match(renderer, /float textClearance=/, 'the cloud shader should create a deliberate text-safe opening');
+assert.match(renderer, /textCenterX=aspect>1\.4\?-.28\*aspect/, 'the cloud opening should sit behind the left-aligned text, leaving more clouds on the right');
+assert.match(renderer, /rightCloudBoost=smoothstep/, 'cloud density should be stronger to the right of the text');
+assert.match(renderer, /q\*2\.22/, 'the cloud field should have more visible spatial movement without a large speed increase');
+assert.match(renderer, /time\*\.0189/, 'the cloud field movement speed should increase by approximately five percent');
+assert.match(renderer, /base=mix\(vec3\(\.025,\.075,\.29\),base,\.84\)/, 'the marble contrast should be slightly reduced while remaining beneath the cloud shell');
 assert.match(renderer, /density\*=cloudMask/, 'cloud density should move away from the text rather than sit behind it');
 
 assert.match(html, /class="interaction-hint"[^>]*>Klicka för att interagera</, 'a small Swedish interaction hint should be shown in the corner');
@@ -158,15 +163,15 @@ assert.equal((html.match(/id="universe-canvas"/g)||[]).length,1,'the experience 
 assert.ok(styles.includes('height:420svh'), 'the scroll runway should be 40% longer before the planet reveal');
 assert.match(styles, /\.universe \{[\s\S]*?position: fixed; inset:0/, 'the same 3D universe must remain fixed to the viewport throughout scrolling');
 assert.match(main, /window\.scrollY\/Math\.max\(1,window\.innerHeight\*2\.8\)/, 'the intro should use a deliberately paced 2.8-viewport scroll runway');
-assert.match(styles, /scroll-snap-type:y mandatory/, 'scroll should snap to deliberate stages rather than fling past the entire intro');
-assert.match(styles, /scroll-snap-stop:always/, 'a fast wheel or touch gesture must not skip the intermediate stage');
+assert.match(styles, /scroll-snap-type:y proximity/, 'scroll should use proximity snapping to preserve a free, continuous feel');
+assert.match(styles, /scroll-snap-stop:normal/, 'snap stops should not force abrupt jumps between stages');
 assert.match(html, /scroll-stop--warp/, 'the intro should provide a dedicated warp-stage snap point');
 assert.match(styles, /width:min\(92vw,46svh\)/, 'the title should be slightly larger while remaining constrained by viewport width and height');
 assert.match(styles, /max-height:78svh/, 'the wordmark must stay inside short browser viewports');
 assert.match(styles, /top:50%/, 'the name should be centered in the visible viewport');
 assert.match(main, /smoothstep\(\.10,\.46,progress\)/, 'the title should fade noticeably faster without disappearing abruptly');
 assert.match(styles, /prefers-reduced-motion: reduce/, 'the intro must retain reduced-motion support');
-assert.match(main, /--title-blur/, 'the title should dissolve with a restrained blur as it fades');
+assert.doesNotMatch(main+styles, /--title-blur|filter:blur\(var\(--title-blur/, 'the title should stay on compositor-friendly opacity and transform animation without scroll-driven blur');
 assert.match(styles, /mix-blend-mode:screen/, 'the hyperspace rays should blend as luminous light');
 assert.match(engine, /this\.scenes\.render\(this\.renderer,this\.elapsed,this\.introProgress,this\.atmosphereProgress\)/, 'the engine should pass both scroll and atmospheric progress through its single frame loop');
 assert.match(renderer, /sceneState\.planetVisibility\?\?1/, 'the renderer should support hiding the planet while preserving the background');
@@ -192,7 +197,7 @@ assert.match(styles, /\.scroll-stop--planet \{ top:280svh; \}/,'the planet stage
 assert.match(scrollController, /Math\.abs\(event\.deltaY\)<\.05/,'small precision wheel inputs should not be discarded');
 assert.match(scrollController, /deltaY\*scale\*\.82/,'wheel input should have enough overall sensitivity to start scrolling easily');
 assert.match(scrollController, /reversing\?\.52:\.4/,'the first wheel input and a direction reversal should get a small immediate response');
-assert.match(scrollController, /Math\.exp\(-frameDelta\*7\)/,'wheel easing should catch up more responsively while remaining frame-rate independent');
+assert.match(scrollController, /Math\.exp\(-frameDelta\*9\)/,'wheel easing should remain responsive without adding a heavy trailing effect');
 assert.match(scrollController, /if\(Math\.abs\(eased-current\)>\.25\)/,'the scroll loop should avoid tiny redundant scroll writes');
 assert.match(scrollController, /is-wheel-smoothing/,'scroll snap should be suspended only while the eased wheel movement is active');
 assert.match(main, /new ScrollController\(\)/,'the experience should install the damped scroll controller');
