@@ -5,12 +5,14 @@ import { SceneManager } from './SceneManager.js';
 export class Engine {
   constructor(canvas, statusElement, errorPanel, hintElement) {
     this.canvas=canvas;this.statusElement=statusElement;this.errorPanel=errorPanel;this.hintElement=hintElement;this.renderer=new Renderer(canvas);this.input=new Input(canvas);this.scenes=new SceneManager(this.renderer);
-    this.running=false;this.lastTime=0;this.elapsed=0;this.frameHandle=0;this.introProgress=0;this.atmosphereProgress=0;this.atmosphereTarget=0;this.resizeObserver=new ResizeObserver(()=>this.resize());
+    this.running=false;this.lastTime=0;this.elapsed=0;this.frameHandle=0;this.introProgress=0;this.atmosphereProgress=0;this.atmosphereTarget=0;this.ready=false;this.readyPromise=new Promise(resolve=>{this.resolveReady=resolve;});this.resizeObserver=new ResizeObserver(()=>this.resize());
     this.onVisibilityChange=this.onVisibilityChange.bind(this);this.onContextLost=this.onContextLost.bind(this);this.tick=this.tick.bind(this);
     this.resizeObserver.observe(canvas.parentElement);document.addEventListener('visibilitychange',this.onVisibilityChange);canvas.addEventListener('webglcontextlost',this.onContextLost);
     this.resize();
   }
   setScene(scene){this.scenes.set(scene);}
+  whenReady(){return this.readyPromise;}
+  markReady(){if(this.ready)return;this.ready=true;this.resolveReady?.();this.resolveReady=null;}
   setIntroProgress(progress){
     const next=Math.max(0,Math.min(1,progress));
     const crossedPlanetBoundary=(this.introProgress<.5&&next>=.5)||(this.introProgress>=.5&&next<.5);
@@ -20,12 +22,12 @@ export class Engine {
   }
   setAtmosphereOpen(open){this.atmosphereTarget=open?1:0;if(this.input.reducedMotion){this.atmosphereProgress=this.atmosphereTarget;this.renderStatic();}}
   resize(){const rect=this.canvas.parentElement.getBoundingClientRect();this.renderer.resize(rect.width,rect.height);this.scenes.resize(rect.width,rect.height);if(this.running&&this.input.reducedMotion)this.renderStatic();}
-  renderStatic(){this.input.update(0);this.scenes.update(0,this.elapsed,this.input);this.scenes.render(this.renderer,this.elapsed,this.introProgress,this.atmosphereProgress);}
+  renderStatic(){this.input.update(0);this.scenes.update(0,this.elapsed,this.input);this.scenes.render(this.renderer,this.elapsed,this.introProgress,this.atmosphereProgress);this.markReady();}
   onVisibilityChange(){if(document.hidden){this.stop();}else{this.start();}}
-  onContextLost(){this.stop();if(this.statusElement)this.statusElement.textContent='GRAPHICS CONTEXT LOST';if(this.errorPanel){this.errorPanel.hidden=false;const title=this.errorPanel.querySelector('.error-panel__title');const detail=this.errorPanel.querySelector('p:last-child');if(title)title.textContent='3D-renderingen avbröts';if(detail)detail.textContent='Webbläsaren tappade grafikanslutningen. Ladda om sidan för att starta om upplevelsen.';}if(this.hintElement)this.hintElement.hidden=true;}
-  fail(error){console.error('[Portfolio Engine]',error);this.stop();if(this.statusElement)this.statusElement.textContent='RENDERER UNAVAILABLE';if(this.errorPanel)this.errorPanel.hidden=false;if(this.hintElement)this.hintElement.hidden=true;}
+  onContextLost(){this.markReady();this.stop();if(this.statusElement)this.statusElement.textContent='GRAPHICS CONTEXT LOST';if(this.errorPanel){this.errorPanel.hidden=false;const title=this.errorPanel.querySelector('.error-panel__title');const detail=this.errorPanel.querySelector('p:last-child');if(title)title.textContent='3D-renderingen avbröts';if(detail)detail.textContent='Webbläsaren tappade grafikanslutningen. Ladda om sidan för att starta om upplevelsen.';}if(this.hintElement)this.hintElement.hidden=true;}
+  fail(error){console.error('[Portfolio Engine]',error);this.markReady();this.stop();if(this.statusElement)this.statusElement.textContent='RENDERER UNAVAILABLE';if(this.errorPanel)this.errorPanel.hidden=false;if(this.hintElement)this.hintElement.hidden=true;}
   start(){if(this.running||document.hidden)return;this.running=true;this.lastTime=0;if(this.statusElement)this.statusElement.textContent='SYSTEM ONLINE';if(this.input.reducedMotion)this.renderStatic();else this.frameHandle=requestAnimationFrame(this.tick);}
   stop(){this.running=false;if(this.frameHandle)cancelAnimationFrame(this.frameHandle);this.frameHandle=0;}
-  tick(now){if(!this.running)return;try{const time=now*.001;const delta=this.lastTime?Math.min(time-this.lastTime,.05):0;this.lastTime=time;this.elapsed+=delta;this.input.update(delta);this.scenes.update(delta,this.elapsed,this.input);const atmosphereEase=1-Math.exp(-delta*3.6);this.atmosphereProgress+=(this.atmosphereTarget-this.atmosphereProgress)*atmosphereEase;if(Math.abs(this.atmosphereTarget-this.atmosphereProgress)<.001)this.atmosphereProgress=this.atmosphereTarget;this.scenes.render(this.renderer,this.elapsed,this.introProgress,this.atmosphereProgress);this.frameHandle=requestAnimationFrame(this.tick);}catch(error){this.fail(error);}}
+  tick(now){if(!this.running)return;try{const time=now*.001;const delta=this.lastTime?Math.min(time-this.lastTime,.05):0;this.lastTime=time;this.elapsed+=delta;this.input.update(delta);this.scenes.update(delta,this.elapsed,this.input);const atmosphereEase=1-Math.exp(-delta*3.6);this.atmosphereProgress+=(this.atmosphereTarget-this.atmosphereProgress)*atmosphereEase;if(Math.abs(this.atmosphereTarget-this.atmosphereProgress)<.001)this.atmosphereProgress=this.atmosphereTarget;this.scenes.render(this.renderer,this.elapsed,this.introProgress,this.atmosphereProgress);this.markReady();this.frameHandle=requestAnimationFrame(this.tick);}catch(error){this.fail(error);}}
   dispose(){this.stop();this.resizeObserver.disconnect();document.removeEventListener('visibilitychange',this.onVisibilityChange);this.canvas.removeEventListener('webglcontextlost',this.onContextLost);this.scenes.dispose();this.input.dispose();this.renderer.dispose();}
 }
