@@ -23,6 +23,7 @@ const progressValue=document.querySelector('#progress-value');
 const progressFill=document.querySelector('#progress-fill');
 const progressTrack=document.querySelector('#progress-track');
 const dateReadout=document.querySelector('#experience-date');
+const helpTrigger=document.querySelector('#help-trigger');
 const backgroundStar=document.querySelector('#background-star');
 const clamp=(value,min=0,max=1)=>Math.max(min,Math.min(max,value));
 const smoothstep=(a,b,value)=>{const t=clamp((value-a)/(b-a));return t*t*(3-2*t);};
@@ -64,8 +65,12 @@ function updateScrollExperience(){
     languageSwitcher.root.style.setProperty('--title-y',`${titleOffset}px`);
     languageSwitcher.root.style.setProperty('--title-opacity',String(titleOpacity));
   }
+  if(helpTrigger){
+    helpTrigger.style.setProperty('--help-y',`${titleOffset*.45}px`);
+    helpTrigger.style.setProperty('--title-opacity',String(titleOpacity));
+  }
   const languageVisible=progress<.46;
-  if(languageVisible!==lastLanguageVisible){languageSwitcher?.setIntroVisible(languageVisible);lastLanguageVisible=languageVisible;}
+  if(languageVisible!==lastLanguageVisible){languageSwitcher?.setIntroVisible(languageVisible);helpOverlay?.setTriggerVisible(languageVisible);lastLanguageVisible=languageVisible;}
   if(introScrollPrompt)introScrollPrompt.style.setProperty('--scroll-prompt-opacity',String(1-smoothstep(.025,.22,progress)));
   if(warpField){
     const warpIn=smoothstep(.10,.36,progress);

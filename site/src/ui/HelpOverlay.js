@@ -16,8 +16,14 @@ export class HelpOverlay {
     document.addEventListener('keydown',this.onKeyDown);
   }
   get isOpen(){return !!this.root&&!this.root.hidden&&this.root.classList.contains('is-open');}
+  setTriggerVisible(visible){
+    if(!this.trigger)return;
+    this.trigger.inert=!visible;
+    this.trigger.setAttribute('aria-hidden',String(!visible));
+    if(!visible)this.close();
+  }
   open(){
-    if(!this.root||this.isOpen)return;
+    if(!this.root||this.isOpen||this.trigger?.inert)return;
     this.previousFocus=document.activeElement;
     this.root.hidden=false;this.root.inert=false;this.root.setAttribute('aria-hidden','false');
     document.documentElement.classList.add('is-help-open');
