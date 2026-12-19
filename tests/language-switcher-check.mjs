@@ -10,9 +10,9 @@ const language=await readFile(join(root,'site/src/ui/LanguageSwitcher.js'),'utf8
 const engine=await readFile(join(root,'site/src/core/Engine.js'),'utf8');
 
 assert.match(html,/id="language-switcher"/,'the language picker should be part of the opening intro');
-assert.match(html,/data-current-flag="sv" src="\.\/assets\/flags\/sv\.svg"/,'Swedish should use its circular flag artwork');
-assert.match(html,/data-current-flag="en" src="\.\/assets\/flags\/en\.svg"/,'English should use its circular UK flag artwork');
-assert.match(html,/data-current-flag="de" src="\.\/assets\/flags\/de\.svg"/,'German should use its circular flag artwork');
+assert.match(html,/data-current-flag="sv" src="\.\/assets\/flags\/sv\.png"/,'Swedish should use its circular flag artwork');
+assert.match(html,/data-current-flag="en" src="\.\/assets\/flags\/en\.png"/,'English should use its circular UK flag artwork');
+assert.match(html,/data-current-flag="de" src="\.\/assets\/flags\/de\.png"/,'German should use its circular flag artwork');
 assert.match(html,/data-language="sv"/,'the menu should offer Swedish');
 assert.match(html,/data-language="en"/,'the menu should offer English');
 assert.match(html,/data-language="de"/,'the menu should offer German');
