@@ -180,7 +180,7 @@ const BACKGROUND_FS = `#version 300 es
 precision highp float; in vec2 vUv; uniform vec2 uResolution; uniform float uTime; uniform float uAtmosphere; uniform vec2 uPointer; out vec4 outColor;
 float hash21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float valueNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash21(i),hash21(i+vec2(1,0)),f.x),mix(hash21(i+vec2(0,1)),hash21(i+vec2(1,1)),f.x),f.y);}
-float fbm(vec2 p){float value=0.0,amplitude=.56;for(int i=0;i<3;i++){value+=valueNoise(p)*amplitude;p=p*2.03+vec2(17.1,9.2);amplitude*=.48;}return value;}
+float fbm(vec2 p){float value=0.0,amplitude=.62;for(int i=0;i<2;i++){value+=valueNoise(p)*amplitude;p=p*2.03+vec2(17.1,9.2);amplitude*=.46;}return value;}
 void main(){
  vec2 uv=vUv;vec2 p=(uv-.5)*vec2(uResolution.x/uResolution.y,1.0);
  vec2 center=p-vec2(.28,.05);
@@ -188,12 +188,6 @@ void main(){
  vec2 hazePoint=p+vec2(.38,.22);
  float haze=exp(-dot(hazePoint*vec2(1.0,2.0),hazePoint*vec2(1.0,2.0))*8.0);
  vec3 spaceColor=vec3(.006,.014,.032)+neb*vec3(.018,.045,.10)+haze*vec3(.035,.018,.065);
- // A very low-opacity marbled nebula is part of the world itself, not a cloud
- // layer: it remains present beneath the atmosphere and in the surrounding space.
- float marbleBase=fbm(p*1.25+vec2(fbm(p*1.7+vec2(.8,2.1)),fbm(p*1.7+vec2(4.1,.3)))*.8);
- float marbleWave=sin((p.x*1.8+p.y*1.1+marbleBase*2.7)*3.1);
- float marbleVein=smoothstep(.76,.94,abs(marbleWave));
- spaceColor+=vec3(.010,.022,.052)*(marbleVein*.55+marbleBase*.15);
  float vignette=smoothstep(1.1,.12,length(p));spaceColor*=.55+.45*vignette;
  if(uAtmosphere<.001){outColor=vec4(spaceColor,1.0);return;}
  float time=uTime;
@@ -214,10 +208,10 @@ void main(){
  float wisps=smoothstep(.46,.79,fine*.38+broad*.62);
  float density=clamp(billow*.68+cloudEdge*.23+wisps*.09,0.0,1.0);
  float lightCloud=smoothstep(.48,.78,broad*.56+middle*.44+fine*.08);
- float centerRadius=length(p/vec2(max(.01,aspect*.5),.58));
- // Keep the text area open in the middle; cloud banks build up toward the
- // edges and dissolve gradually as they approach the center.
- float edgeCloud=smoothstep(.30,.88,centerRadius);
+ float centerRadius=length(p/vec2(max(.01,aspect*.31),.22));
+ // Preserve a clean elliptical text opening, while bringing fuller cloud banks
+ // much closer to the center and keeping the outer frame richly atmospheric.
+ float edgeCloud=smoothstep(.82,1.35,centerRadius);
  density*=edgeCloud;
  lightCloud*=edgeCloud;
  vec3 deep=vec3(.012,.035,.092);
