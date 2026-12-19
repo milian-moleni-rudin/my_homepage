@@ -203,7 +203,7 @@ void main(){
  float density=clamp(billow*.68+cloudEdge*.23+wisps*.09,0.0,1.0);
  float lightCloud=smoothstep(.48,.78,broad*.56+middle*.44+fine*.08);
  float aspect=uResolution.x/uResolution.y;
- float textClearance=length((p-vec2(-.02*aspect,0.0))/vec2(max(.01,aspect*.44),.36));
+ float textCenterX=aspect>1.4?-.15*aspect:0.0;\n float textRadiusX=aspect>1.4?aspect*.30:aspect*.47;\n float textClearance=length((p-vec2(textCenterX,0.0))/vec2(max(.01,textRadiusX),.34));
  float cloudMask=smoothstep(.72,1.18,textClearance);
  density*=cloudMask;
  lightCloud*=cloudMask;
