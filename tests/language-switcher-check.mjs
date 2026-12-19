@@ -9,7 +9,7 @@ const main=await readFile(join(root,'site/main.js'),'utf8');
 const language=await readFile(join(root,'site/src/ui/LanguageSwitcher.js'),'utf8');
 const engine=await readFile(join(root,'site/src/core/Engine.js'),'utf8');
 const flagFiles=await Promise.all(['sv.png','en.png','de.png'].map(name=>readFile(join(root,'site/assets/flags',name))));
-const flagFiles=await Promise.all(['sv.png','en.png','de.png'].map(name=>readFile(join(root,'site/assets/flags',name))));
+
 
 assert.match(html,/id="language-switcher"/,'the language picker should be part of the opening intro');
 assert.match(html,/data-current-flag="sv" src="\.\/assets\/flags\/sv\.png"/,'Swedish should use its circular flag artwork');
