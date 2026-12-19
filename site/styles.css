@@ -279,9 +279,11 @@ body { min-width: 320px; min-height:100svh; background: #030914; }
 .language-switcher__trigger:hover { transform:scale(1.07); }
 .language-switcher__trigger:focus-visible,.language-switcher__option:focus-visible { outline:2px solid rgba(255,255,255,.9); outline-offset:3px; }
 .language-flag { display:block; width:36px; height:36px; aspect-ratio:1; object-fit:cover; object-position:center; border:0; border-radius:50%; clip-path:circle(50%); }
+/* The Swedish artwork has more transparent inset than the other supplied circular flags. Enlarge only its pixels, not its button box. */
+.language-flag[src$="/sv.png"] { transform:scale(1.16); transform-origin:center; }
 .language-switcher__options {
   display:flex; align-items:center; gap:7px; width:0; max-width:0; margin-left:0;
-  overflow:hidden; opacity:0; visibility:hidden; pointer-events:none;
+  overflow:visible; opacity:0; visibility:hidden; pointer-events:none;
   transition:width 280ms cubic-bezier(.16,1,.3,1),margin-left 280ms ease,opacity 160ms ease,visibility 0s linear 280ms;
 }
 .language-switcher.is-open .language-switcher__options {
