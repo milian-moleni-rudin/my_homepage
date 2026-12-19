@@ -2,7 +2,7 @@ export class InformationPanel {
   constructor(container,returnFocus){
     this.container=container;this.returnFocus=returnFocus;
     this.element=container.querySelector('#information-panel');
-    this.closeButton=this.element?.querySelector('.info-panel__return');
+    this.closeButton=this.element?.querySelector('.info-panel__close');
     this.isOpen=false;this.onOpen=null;this.onClose=null;this.onClosed=null;
     this.reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.onDismiss=this.close.bind(this);this.onKeyDown=this.onKeyDown.bind(this);
