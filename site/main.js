@@ -76,7 +76,7 @@ try{
     canvas.classList.toggle('is-planet-hover',hovering);canvas.parentElement.classList.toggle('is-planet-hover',hovering);
   };
   const clearPlanetHover=()=>{canvas.classList.remove('is-planet-hover');canvas.parentElement.classList.remove('is-planet-hover');};
-  const onCanvasKeyDown=(event)=>{if((event.key==='Enter'||event.key===' ')&&universe.classList.contains('is-planet-ready')&&!informationPanel.isOpen&&engine.renderer.isPlanetHit(engine.renderer.width*.5+canvas.getBoundingClientRect().left,engine.renderer.height*.5+canvas.getBoundingClientRect().top)){event.preventDefault();informationPanel.open();}};
+  const onCanvasKeyDown=(event)=>{if((event.key==='Enter'||event.key===' ')&&universe.classList.contains('is-planet-ready')&&!informationPanel.isOpen){event.preventDefault();informationPanel.open();}};
   canvas.addEventListener('pointermove',updatePlanetHover,{passive:true});
   canvas.addEventListener('pointerleave',clearPlanetHover,{passive:true});
   canvas.addEventListener('keydown',onCanvasKeyDown);
