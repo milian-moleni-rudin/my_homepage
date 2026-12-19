@@ -173,9 +173,9 @@ assert.match(html, /id="warp-field"/, 'the cinematic warp should share the exist
 assert.ok(styles.includes('.warp-field::before'), 'the warp should include stronger light streaks');
 assert.match(styles, /repeating-conic-gradient/, 'the warp field should use lightweight radial streaks');
 assert.match(main, /warpIn=smoothstep\(\.10,\.36,progress\)/, 'the opening transition should begin earlier');
-assert.match(main, /warpOut=1-smoothstep\(\.50,\.72,progress\)/, 'the opening transition should clear sooner and more cleanly');
+assert.match(main, /warpOut=1-smoothstep\(\.50,\.937,progress\)/, 'the warp fade-out should last 35% longer');
 assert.doesNotMatch(html, /scroll-hint|Scrolla för att utforska/, 'the intro should not show a scroll instruction under the centered name');
-assert.match(html, /id="letter-smoke"[\s\S]*?feTurbulence[\s\S]*?feDisplacementMap/, 'the about typography should use the shared vapor distortion filter');
+assert.doesNotMatch(html, /letter-smoke|feTurbulence|feDisplacementMap/, 'the about text should not include a smoke distortion filter');
 assert.equal((html.match(/id="universe-canvas"/g)||[]).length,1,'the experience must keep one shared WebGL canvas');
 assert.ok(styles.includes('height:420svh'), 'the scroll runway should be 40% longer before the planet reveal');
 assert.match(styles, /\.universe \{[\s\S]*?position: fixed; inset:0/, 'the same 3D universe must remain fixed to the viewport throughout scrolling');
@@ -259,9 +259,9 @@ assert.equal((html.match(/<path d="M/g)||[]).length,3,'the wordmark should conta
 assert.match(html, /fill="#2868ed"/, 'the middle name row should retain the blue accent');
 assert.doesNotMatch(styles, /Sterion|data:font/, 'the intro must not embed font software');
 assert.doesNotMatch(styles, /intro-title:hover/, 'the intro wordmark should remain static on hover');
-assert.match(styles, /@keyframes about-swoosh/, 'the about typography should make a quick smoky swoosh and return');
-assert.match(styles, /info-panel__content:hover h1/, 'the about heading should receive the smoky swoosh');
-assert.match(styles, /info-panel__content:hover > p/, 'the about paragraph should receive the smoky swoosh');
+assert.doesNotMatch(styles, /about-swoosh|letter-smoke/, 'the about text should remain visually static without effects');
+assert.doesNotMatch(styles, /info-panel__content:hover|info-panel__content:focus-within/, 'hover and focus must not animate the about text');
+
 assert.ok(styles.includes('font:400 clamp(18px,1.5vw,21px)'), 'the about paragraph should retain a readable larger size');
 assert.ok(styles.includes('font:500 clamp(48px,6.2vw,82px)'), 'the about heading should retain its larger size');
 assert.match(styles, /user-select:none/, 'the atmospheric information copy should not be selectable');
