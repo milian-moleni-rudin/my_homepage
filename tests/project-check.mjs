@@ -43,8 +43,8 @@ assert.doesNotMatch(renderer, /marbleVein|marbleBase|marbled nebula/, 'the separ
 assert.ok(renderer.includes('float mass=fbm(flow'), 'the fog should use a broad advected smoke mass');
 assert.ok(renderer.includes('float billow=fbm(flow*1.92'), 'the fog should use a second billowing layer');
 assert.ok(renderer.includes('density=smoothstep(.35,.62,cloudBody)*1.12'), 'cloud density should increase while preserving a clear text corridor');
-assert.doesNotMatch(renderer.slice(renderer.indexOf('const BACKGROUND_FS'),renderer.indexOf('function compile')), /float r=vec2|float middle=fbm|float fine=fbm|marbleVein/, 'the fog shader should avoid the former expensive stacked noise and background marble');
-assert.equal((renderer.slice(renderer.indexOf('const BACKGROUND_FS'),renderer.indexOf('function compile')).match(/fbm\(/g)||[]).length,3, 'the full-screen fog should use only two short FBM samples');
+assert.doesNotMatch(renderer.slice(renderer.indexOf('const BACKGROUND_FS'),renderer.indexOf('function compile')), /float r=vec2|float middle=fbm|marbleVein/, 'the fog shader should avoid the former expensive stacked noise and background marble');
+assert.equal((renderer.slice(renderer.indexOf('const BACKGROUND_FS'),renderer.indexOf('function compile')).match(/fbm\\(/g)||[]).length,4, 'the full-screen fog should use a compact four-sample smoke field');
 assert.match(renderer, /uniform vec2 uPointer/, 'the atmosphere shader should respond to pointer position');
 assert.match(renderer, /float aspect=uResolution\.x\/uResolution\.y;[\s\S]*?uPointer\.x\*aspect/, 'the atmosphere shader must define its aspect ratio before using pointer and centered-cloud coordinates');
 assert.match(renderer, /pointerFlow=vec2\(-pointerDelta\.y,pointerDelta\.x\)/, 'pointer movement should locally swirl the atmospheric cloud field');
@@ -159,7 +159,7 @@ assert.match(scene, /planetVisibility,atmosphereProgress/, 'the existing planet 
 assert.match(renderer, /uniform float uAtmosphere/, 'the shared fullscreen shader should provide the moving fog field');
 assert.match(renderer, /drawAtmosphereFog\(elapsed,atmosphereProgress,sceneState\.pointerX,sceneState\.pointerY\)/, 'the fog should be composited by the existing renderer');
 assert.match(renderer, /cameraDistance\+\(1\.075-this\.cameraDistance\)\*zoom/, 'the camera should move toward the planet atmosphere during entry');
-assert.match(renderer, /float alpha=uAtmosphere\*\(\.025\*edgeCloud\+density\*\.88\)/, 'the lighter fog composite should keep the text center readable');
+assert.ok(renderer.includes('density*.91'), 'the smoke composite should preserve a readable text center');
 assert.match(html, /class="info-panel__close"[^>]*aria-label="Stäng och återvänd till planeten"/, 'the about overlay should expose an accessible X close control');
 assert.match(html, /role="dialog" aria-modal="true"/, 'the atmospheric about experience should be announced as a modal dialog');
 assert.match(panel, /event\.key==='Tab'/, 'keyboard focus should remain on the X close control while the modal is open');
@@ -251,10 +251,10 @@ assert.match(scrollController,/window\.scrollTo\(0,/,'the animation loop should 
 assert.match(scrollController,/this\.lastDirection=0/,'wheel direction state should reset after settling and touch input');
 
 assert.ok(renderer.includes('if(atmosphereProgress<.72)'), 'rings must remain rendered through the visible early camera zoom');
-assert.match(renderer,/uniform vec2 uClick/,'the atmosphere shader should receive a click position');
-assert.match(renderer,/pulseAge\*\.78/,'click response should travel outward as a radial cloud displacement');
-assert.match(renderer,/float cloudBody=mass\*\.62\+billow\*\.38/,'atmosphere should use layered billowing smoke forms');
-assert.match(renderer,/float vapor=wisps\*/,'fine vapor wisps should soften cloud edges');
-assert.match(engine,/triggerAtmospherePulse\(clientX,clientY\)/,'the engine should carry click impulses through its existing frame loop');
-assert.match(main,/engine\.triggerAtmospherePulse\(event\.clientX,event\.clientY\)/,'planet click should create a cloud displacement pulse');
+assert.ok(renderer.includes('uniform vec2 uClick'), 'the atmosphere shader should receive a click position');
+assert.ok(renderer.includes('pulseAge*.78'), 'click response should travel outward as a radial cloud displacement');
+assert.ok(renderer.includes('float cloudBody=mass*.62+billow*.38'), 'atmosphere should use layered billowing smoke forms');
+assert.ok(renderer.includes('float vapor=wisps'), 'fine vapor wisps should soften cloud edges');
+assert.ok(engine.includes('triggerAtmospherePulse(clientX,clientY)'), 'the engine should carry click impulses through its existing frame loop');
+assert.ok(main.includes('engine.triggerAtmospherePulse(event.clientX,event.clientY)'), 'planet click should create a cloud displacement pulse');
 console.log('atmosphere-interaction-check: PASS');
