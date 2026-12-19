@@ -21,6 +21,7 @@ assert.match(html, /id="loading-screen"/, 'a full-screen loading gate should be 
 assert.match(html, /class="loading-spinner"/, 'the loading mark should use the supplied segmented circular spinner reference');
 assert.match(styles, /background:#030914/, 'the loading screen should use the same deep navy as the starfield');
 assert.match(styles, /@keyframes loading-spin/, 'the planet ring should rotate without a JavaScript animation loop');
+assert.match(styles, /animation:loading-spin 3\.2s linear infinite/, 'the segmented loader should rotate slowly and calmly');
 assert.match(engine, /whenReady\(\)/, 'the engine should expose a first-render readiness signal');
 assert.match(engine, /this\.markReady\(\)/, 'the first completed scene render should release the loading gate');
 assert.match(main, /await engine\.whenReady\(\)/, 'the loading screen should wait for the actual WebGL frame');
@@ -33,6 +34,7 @@ assert.match(renderer, /time\*\.0189/, 'the cloud field movement speed should in
 assert.match(renderer, /base=mix\(vec3\(\.025,\.075,\.29\),base,\.28\)/, 'the marble surface should remain present at a consistently subtle opacity');
 assert.match(renderer, /float marbleVein=smoothstep/, 'a faint marble nebula should remain in the background independently of the fog layer');
 assert.match(renderer, /uniform vec2 uPointer/, 'the atmosphere shader should respond to pointer position');
+assert.match(renderer, /float aspect=uResolution\.x\/uResolution\.y;[\s\S]*?uPointer\.x\*aspect/, 'the atmosphere shader must define its aspect ratio before using pointer and centered-cloud coordinates');
 assert.match(renderer, /pointerFlow=vec2\(-pointerDelta\.y,pointerDelta\.x\)/, 'pointer movement should locally swirl the atmospheric cloud field');
 assert.match(renderer, /density\*=edgeCloud/, 'cloud density should fade toward the clear central text area');
 assert.match(renderer, /uniform2f\(this\.locations\.bg\.pointer,pointerX,pointerY\)/, 'pointer position should reach the atmosphere shader');
