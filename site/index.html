@@ -21,6 +21,38 @@
       <canvas id="universe-canvas" aria-label="Interagera med planeten" data-i18n-aria="canvasLabel" role="button" tabindex="-1"></canvas>
       <div class="warp-field" id="warp-field" aria-hidden="true"></div>
       <div class="vignette" aria-hidden="true"></div>
+      <button class="help-trigger" id="help-trigger" type="button" aria-label="Öppna hjälp" data-i18n-aria="helpOpen" aria-expanded="false" aria-controls="help-overlay">?</button>
+      <aside class="experience-hud" aria-label="Navigationsinformation">
+        <div class="experience-hud__top">
+          <span class="experience-hud__sector">SECTOR MMR-01</span>
+          <time id="experience-date" datetime="2026-12-19">19·12·2026</time>
+        </div>
+        <div class="experience-hud__distance">
+          <span data-i18n="distanceLabel">DISTANS FRÅN JORDEN</span>
+          <strong>4.2 <small>LY</small></strong>
+        </div>
+        <div class="experience-hud__range" data-i18n="distanceNote">SIMULERAD NAVIGATIONSDATA</div>
+        <div class="experience-hud__progress">
+          <div class="experience-hud__progress-label"><span data-i18n="progressLabel">EXPEDITION</span><output id="progress-value">0%</output></div>
+          <div class="experience-hud__track" role="progressbar" aria-label="Portfolio progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-track"><span id="progress-fill"></span></div>
+        </div>
+      </aside>
+      <button class="background-star" id="background-star" type="button" aria-label="En liten hemlighet" data-i18n-aria="starEasterEgg"><span aria-hidden="true"></span></button>
+      <div class="help-overlay" id="help-overlay" aria-hidden="true" hidden>
+        <button class="help-overlay__scrim" type="button" data-help-close aria-label="Stäng hjälp" data-i18n-aria="helpClose"></button>
+        <section class="help-card" role="dialog" aria-modal="true" aria-labelledby="help-title" aria-describedby="help-description">
+          <div class="help-card__topline"><span data-i18n="helpEyebrow">FÄLTHANDBOK / 001</span><span>MMR—01</span></div>
+          <button class="help-card__close" type="button" data-help-close aria-label="Stäng hjälp" data-i18n-aria="helpClose"><span aria-hidden="true">×</span></button>
+          <h2 id="help-title" data-i18n="helpTitle">Så utforskar du</h2>
+          <p class="help-card__lead" id="help-description" data-i18n="helpLead">Några saker att känna till innan du lämnar omloppsbanan.</p>
+          <div class="help-card__steps">
+            <article class="help-step"><span class="help-step__number">01</span><div><h3 data-i18n="helpScrollTitle">Skrolla för att fortsätta</h3><p data-i18n="helpScrollCopy">Resan utvecklas medan du rör dig nedåt på sidan.</p></div></article>
+            <article class="help-step"><span class="help-step__number">02</span><div><h3 data-i18n="helpObjectsTitle">Tryck på 3D-objekt</h3><p data-i18n="helpObjectsCopy">Klicka på planeten och andra objekt för att upptäcka vad som finns inuti.</p></div></article>
+            <article class="help-step"><span class="help-step__number">03</span><div><h3 data-i18n="helpEggsTitle">Håll ögonen öppna</h3><p data-i18n="helpEggsCopy">Alla detaljer är inte uppenbara. Leta efter dolda easter eggs.</p></div></article>
+          </div>
+          <div class="help-card__footer"><span data-i18n="helpFooter">UTFORSKA I DIN EGEN TAKT</span><span>✳</span></div>
+        </section>
+      </div>
 
       <div class="intro-layer" id="intro-layer" aria-hidden="false">
         <div class="language-switcher" id="language-switcher">
@@ -28,6 +60,7 @@
             <img class="language-flag" data-current-flag="sv" src="./assets/flags/sv.png" alt="">
             <img class="language-flag" data-current-flag="en" src="./assets/flags/en.png" alt="" hidden>
             <img class="language-flag" data-current-flag="de" src="./assets/flags/de.png" alt="" hidden>
+            <img class="language-flag language-flag--galactic" data-current-flag="galactic" src="./assets/flags/galactic.svg" alt="" hidden>
           </button>
           <div class="language-switcher__options" id="language-options" role="group" aria-label="Välj språk" data-i18n-aria="languageOptions" aria-hidden="true" inert>
             <button class="language-switcher__option" type="button" data-language="sv" data-i18n-aria="selectSwedish" aria-label="Svenska" aria-pressed="true"><img class="language-flag" src="./assets/flags/sv.png" alt=""></button>
