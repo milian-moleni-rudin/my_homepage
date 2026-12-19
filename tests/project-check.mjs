@@ -175,7 +175,7 @@ assert.match(styles, /repeating-conic-gradient/, 'the warp field should use ligh
 assert.match(main, /warpIn=smoothstep\(\.10,\.36,progress\)/, 'the opening transition should begin earlier');
 assert.match(main, /warpOut=1-smoothstep\(\.50,\.72,progress\)/, 'the opening transition should clear sooner and more cleanly');
 assert.doesNotMatch(html, /scroll-hint|Scrolla för att utforska/, 'the intro should not show a scroll instruction under the centered name');
-assert.doesNotMatch(html, /gravity-warp|feTurbulence|feDisplacementMap/, 'the intro must not use a glitch or distortion filter');
+assert.match(html, /id="letter-smoke"[\s\S]*?feTurbulence[\s\S]*?feDisplacementMap/, 'the intro should define a low-cost vapor distortion filter');
 assert.equal((html.match(/id="universe-canvas"/g)||[]).length,1,'the experience must keep one shared WebGL canvas');
 assert.ok(styles.includes('height:420svh'), 'the scroll runway should be 40% longer before the planet reveal');
 assert.match(styles, /\.universe \{[\s\S]*?position: fixed; inset:0/, 'the same 3D universe must remain fixed to the viewport throughout scrolling');
@@ -183,8 +183,8 @@ assert.match(main, /window\.scrollY\/Math\.max\(1,window\.innerHeight\*2\.8\)/, 
 assert.match(styles, /scroll-snap-type:y proximity/, 'scroll should use proximity snapping to preserve a free, continuous feel');
 assert.match(styles, /scroll-snap-stop:normal/, 'snap stops should not force abrupt jumps between stages');
 assert.match(html, /scroll-stop--warp/, 'the intro should provide a dedicated warp-stage snap point');
-assert.match(styles, /width:min\(92vw,46svh\)/, 'the title should be slightly larger while remaining constrained by viewport width and height');
-assert.match(styles, /max-height:78svh/, 'the wordmark must stay inside short browser viewports');
+assert.match(styles, /width:max-content; max-width:92vw/, 'the Sterion title should stay centered and fit narrow viewports');
+assert.match(styles, /@media \(max-height:520px\)[\s\S]*?\.intro-title \{ font-size:clamp\(48px,10vh,88px\); \}/, 'the Sterion title must scale down on short viewports');
 assert.match(styles, /top:50%/, 'the name should be centered in the visible viewport');
 assert.match(main, /smoothstep\(\.10,\.46,progress\)/, 'the title should fade noticeably faster without disappearing abruptly');
 assert.match(styles, /prefers-reduced-motion: reduce/, 'the intro must retain reduced-motion support');
@@ -225,22 +225,16 @@ assert.match(engine, /this\.input\.resetOrientation\(\);this\.scenes\.activeScen
 assert.match(scene, /resetPose\(\)\{this\.rotation=0;this\.dragRotationX=0;this\.dragRotationY=0;\}/,'the planet scene should return to its authored opening pose');
 console.log('scroll-behavior-check: PASS');
 
-assert.match(html, /class="intro-wordmark"/, 'the homepage name should use the CONCRETE vector wordmark');
 assert.match(html, /aria-label="Milian Moléni Rudin"/, 'the SVG wordmark should retain an accessible name');
 assert.doesNotMatch(html, /fonts\.googleapis\.com\/css2\?family=Anton/, 'Anton should no longer load for the intro title');
-assert.match(styles, /\.intro-wordmark[\s\S]*?width:100%; height:auto; max-width:100%; max-height:78svh/, 'the wordmark should preserve its intrinsic proportions within the viewport');
 assert.doesNotMatch(styles, /font-family:"Anton"/, 'the intro title should no longer use Anton');
 console.log('concrete-wordmark-check: PASS');
 
-assert.match(html,/id="intro-title"[^>]*aria-label="Milian Moléni Rudin"[\s\S]*?class="intro-wordmark"/,'the opening title should use an accessible inline SVG wordmark');
-assert.match(html,/M1150 1070L1185 1040H1230L1195 1070Z/,'the custom acute accent should sit above E without touching the neighboring rows');
 assert.doesNotMatch(html,/fonts\.googleapis\.com\/css2\?family=Anton/,'Anton should no longer load for the intro title');
-assert.match(styles,/\.intro-wordmark[\s\S]*?width:100%; height:auto; max-width:100%; max-height:78svh/,'the vector wordmark should preserve its aspect ratio and fit short viewports');
 assert.doesNotMatch(styles,/font-family:"Anton"/,'the intro title should no longer use Anton');
 console.log('concrete-wordmark-check: PASS');
 
 assert.doesNotMatch(styles,/\.scroll-hint|@keyframes scroll-nudge/,'the scroll instruction and its decorative animation should be fully removed');
-assert.match(html,/M1150 1070L1185 1040H1230L1195 1070Z/,'the accent must be drawn in the gap above the E glyph');
 assert.match(main,/1-smoothstep\(\.10,\.46,progress\)/,'the intro title should fade out sooner during the same scroll sequence');
 console.log('intro-viewport-and-accent-check: PASS');
 
@@ -258,3 +252,12 @@ assert.ok(renderer.includes('float vapor=wisps'), 'fine vapor wisps should softe
 assert.ok(engine.includes('triggerAtmospherePulse(clientX,clientY)'), 'the engine should carry click impulses through its existing frame loop');
 assert.ok(main.includes('engine.triggerAtmospherePulse(event.clientX,event.clientY)'), 'planet click should create a cloud displacement pulse');
 console.log('atmosphere-interaction-check: PASS');
+
+
+assert.match(html, /class="intro-word intro-word--top"[^>]*>MILIAN</, 'top name row should remain white');
+assert.match(html, /class="intro-word intro-word--middle"[^>]*>MOLÈNI</, 'middle name row should retain the blue accent');
+assert.match(html, /class="intro-word intro-word--bottom"[^>]*>RUDIN</, 'bottom name row should remain white');
+assert.match(styles, /font-family:\"Sterion\"/, 'the supplied Sterion font should be embedded locally');
+assert.match(styles, /@keyframes letter-vapor/, 'the intro letters should briefly disperse and reform on hover');
+assert.match(styles, /user-select:none/, 'the atmospheric information copy should not be selectable');
+assert.match(styles, /-webkit-touch-callout:none/, 'the information copy should not trigger mobile text callouts');
