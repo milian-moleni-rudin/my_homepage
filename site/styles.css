@@ -561,3 +561,25 @@ html.is-help-open { overflow-y:hidden; }
 @media (prefers-reduced-motion:reduce) {
   .help-trigger { transition-duration:.01ms !important; }
 }
+
+
+/* The help glyph should never show a rectangular browser/button focus box. */
+.help-trigger {
+  appearance:none;
+  -webkit-appearance:none;
+  border:0;
+  outline:none;
+  box-shadow:none;
+  background:transparent;
+  -webkit-tap-highlight-color:transparent;
+}
+.help-trigger:focus,
+.help-trigger:focus-visible {
+  outline:none;
+  box-shadow:none;
+}
+.help-trigger:focus-visible {
+  color:#fff;
+  text-shadow:0 0 3px rgba(255,255,255,.9),0 0 16px rgba(190,216,255,.62);
+  transform:translate3d(0,var(--help-y,0px),0) scale(1.14);
+}

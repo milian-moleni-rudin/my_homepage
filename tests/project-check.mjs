@@ -278,3 +278,7 @@ assert.match(main,/informationPanel\?\.isOpen\?0:warpIn\*warpOut/,'the hyperspac
 assert.match(main,/planetReady!==lastPlanetReady/,'scroll-driven interaction state should only write when its threshold changes');
 assert.match(main,/introHidden!==lastIntroHidden/,'intro accessibility state should be updated only when its threshold changes');
 assert.match(styles,/\.intro-scroll-prompt[\s\S]*?font:500 11px\/1\.4 "Varela Round"/,'the scroll prompt should reuse the interaction hint type style');
+
+
+assert.match(styles, /\.help-trigger:focus-visible \{[\s\S]*?outline:none;[\s\S]*?text-shadow:[^;]+;/, 'the help glyph should use a subtle glow instead of a rectangular keyboard focus outline');
+assert.match(styles, /\.help-trigger \{[\s\S]*?appearance:none;[\s\S]*?border:0;[\s\S]*?box-shadow:none;/, 'the help trigger should suppress native button chrome that can create a square');
