@@ -26,13 +26,16 @@ assert.match(engine, /this\.markReady\(\)/, 'the first completed scene render sh
 assert.match(main, /await engine\.whenReady\(\)/, 'the loading screen should wait for the actual WebGL frame');
 assert.match(main, /requestAnimationFrame\(\(\)=>requestAnimationFrame\(resolve\)\)/, 'the loading screen should allow the first starfield frame to reach the compositor before fading');
 assert.match(main, /hideLoadingScreen\(\)/, 'the loading screen should be removed after readiness or renderer failure');
-assert.match(renderer, /float textClearance=/, 'the cloud shader should create a deliberate text-safe opening');
-assert.match(renderer, /textCenterX=aspect>1\.4\?-.28\*aspect/, 'the cloud opening should sit behind the left-aligned text, leaving more clouds on the right');
-assert.match(renderer, /rightCloudBoost=smoothstep/, 'cloud density should be stronger to the right of the text');
+assert.match(renderer, /float centerRadius=length\(p\/vec2/, 'the cloud shader should reserve a centered opening for the about text');
+assert.match(renderer, /edgeCloud=smoothstep\(\.30,\.88,centerRadius\)/, 'cloud banks should strengthen toward the edges and fade toward the center');
 assert.match(renderer, /q\*2\.22/, 'the cloud field should have more visible spatial movement without a large speed increase');
 assert.match(renderer, /time\*\.0189/, 'the cloud field movement speed should increase by approximately five percent');
-assert.match(renderer, /base=mix\(vec3\(\.025,\.075,\.29\),base,\.84\)/, 'the marble contrast should be slightly reduced while remaining beneath the cloud shell');
-assert.match(renderer, /density\*=cloudMask/, 'cloud density should move away from the text rather than sit behind it');
+assert.match(renderer, /base=mix\(vec3\(\.025,\.075,\.29\),base,\.28\)/, 'the marble surface should remain present at a consistently subtle opacity');
+assert.match(renderer, /float marbleVein=smoothstep/, 'a faint marble nebula should remain in the background independently of the fog layer');
+assert.match(renderer, /uniform vec2 uPointer/, 'the atmosphere shader should respond to pointer position');
+assert.match(renderer, /pointerFlow=vec2\(-pointerDelta\.y,pointerDelta\.x\)/, 'pointer movement should locally swirl the atmospheric cloud field');
+assert.match(renderer, /density\*=edgeCloud/, 'cloud density should fade toward the clear central text area');
+assert.match(renderer, /uniform2f\(this\.locations\.bg\.pointer,pointerX,pointerY\)/, 'pointer position should reach the atmosphere shader');
 
 assert.match(html, /class="interaction-hint"[^>]*>Klicka för att interagera</, 'a small Swedish interaction hint should be shown in the corner');
 assert.doesNotMatch(html, /explore-label|Utforska planeten|explore-leader/);
@@ -142,7 +145,7 @@ assert.match(scene, /planetVisibility,atmosphereProgress/, 'the existing planet 
 assert.match(renderer, /uniform float uAtmosphere/, 'the shared fullscreen shader should provide the moving fog field');
 assert.match(renderer, /drawAtmosphereFog\(elapsed,atmosphereProgress\)/, 'the fog should be composited by the existing renderer');
 assert.match(renderer, /cameraDistance\+\(1\.075-this\.cameraDistance\)\*zoom/, 'the camera should move toward the planet atmosphere during entry');
-assert.match(renderer, /float alpha=uAtmosphere\*\(\.12\*cloudMask\+density\*\.82\)/, 'the volumetric fog should leave a clear negative-space area behind the about text');
+assert.match(renderer, /float alpha=uAtmosphere\*\(\.055\*edgeCloud\+density\*\.82\)/, 'the volumetric fog should fade toward the centered text while remaining visible at the edges');
 assert.match(html, /class="info-panel__close"[^>]*aria-label="Stäng och återvänd till planeten"/, 'the about overlay should expose an accessible X close control');
 assert.match(html, /role="dialog" aria-modal="true"/, 'the atmospheric about experience should be announced as a modal dialog');
 assert.match(panel, /event\.key==='Tab'/, 'keyboard focus should remain on the X close control while the modal is open');
