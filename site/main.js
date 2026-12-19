@@ -1,7 +1,7 @@
 import { Engine } from './src/core/Engine.js';
 import { PlanetScene } from './src/scenes/PlanetScene.js';
 import { InformationPanel } from './src/ui/InformationPanel.js';
-import { ScrollController } from './src/core/ScrollController.js';
+import { ScrollController } from './src/core/ScrollController.js';\nimport { LanguageSwitcher } from './src/ui/LanguageSwitcher.js';
 
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 window.scrollTo(0, 0);
@@ -21,7 +21,7 @@ const clamp=(value,min=0,max=1)=>Math.max(min,Math.min(max,value));
 const smoothstep=(a,b,value)=>{const t=clamp((value-a)/(b-a));return t*t*(3-2*t);};
 function hideLoadingScreen(){if(!loadingScreen||loadingScreen.classList.contains('is-hidden'))return;loadingScreen.classList.add('is-hidden');loadingScreen.setAttribute('aria-hidden','true');if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){loadingScreen.hidden=true;return;}loadingScreen.addEventListener('transitionend',event=>{if(event.target===loadingScreen&&event.propertyName==='opacity')loadingScreen.hidden=true;},{once:true});}
 async function revealAfterFirstFrame(){await engine.whenReady();if(document.fonts?.ready)await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));hideLoadingScreen();}
-let engine,informationPanel,scrollFrame=0;
+let engine,informationPanel,languageSwitcher,scrollFrame=0;
 const ATMOSPHERE_PULSE_COOLDOWN_MS=1250;
 let lastAtmospherePulseAt=-Infinity;
 
