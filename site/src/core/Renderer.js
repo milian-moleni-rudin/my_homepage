@@ -202,6 +202,11 @@ void main(){
  float wisps=smoothstep(.46,.79,fine*.38+broad*.62);
  float density=clamp(billow*.68+cloudEdge*.23+wisps*.09,0.0,1.0);
  float lightCloud=smoothstep(.48,.78,broad*.56+middle*.44+fine*.08);
+ float aspect=uResolution.x/uResolution.y;
+ float textClearance=length((p-vec2(-.02*aspect,0.0))/vec2(max(.01,aspect*.44),.36));
+ float cloudMask=smoothstep(.72,1.18,textClearance);
+ density*=cloudMask;
+ lightCloud*=cloudMask;
  vec3 deep=vec3(.012,.035,.092);
  vec3 ocean=vec3(.035,.13,.30);
  vec3 blue=vec3(.12,.34,.61);
@@ -213,7 +218,7 @@ void main(){
  fog=mix(fog,mist,smoothstep(.68,.91,broad*.55+middle*.45)*.34);
  float verticalGlow=exp(-pow((uv.y-.57)*2.1,2.0));
  fog+=vec3(.025,.055,.10)*verticalGlow*(.22+density*.22);
- float alpha=uAtmosphere*(.78+density*.19);
+ float alpha=uAtmosphere*(.12*cloudMask+density*.82);
  outColor=vec4(fog,alpha);
 }
 `;
