@@ -55,3 +55,6 @@ assert.ok(calls.uploaded.every(size => size > 0));
 renderer.dispose();
 assert.ok(calls.deleted >= 10, 'GPU resources should be released');
 console.log('renderer-smoke: PASS');
+assert.match(source,/if\(atmosphereProgress<\.72\)/);
+assert.match(source,/uClickAge/);
+assert.match(source,/float vapor=wisps/);
