@@ -122,9 +122,9 @@ assert.doesNotMatch(styles, /backdrop-filter|info-panel__content::before/, 'the 
 assert.match(styles, /transition-delay:620ms/, 'about text should appear after the atmospheric entry has begun');
 assert.match(styles, /\.info-panel__close/, 'the atmospheric view should use a minimal X close control');
 assert.match(styles, /prefers-reduced-motion:reduce/, 'atmospheric entry must respect reduced motion');
-assert.doesNotMatch(styles, /glass-self-reflection|border-radius:clamp\(34px,5\.2vw,72px\)|info-panel__close/, 'the liquid-glass panel design must be fully removed');
+assert.doesNotMatch(styles, /glass-self-reflection|border-radius:clamp\(34px,5\.2vw,72px\)|backdrop-filter|info-panel__content::before/, 'the liquid-glass panel design and text blur must be fully removed');
 assert.match(panel, /this\.onOpen\?\.\(\)/, 'opening the about experience should start the atmospheric camera transition');
-assert.match(panel, /this\.onClose\?\.\(\)/, 'returning should reverse the atmospheric transition');
+assert.match(panel, /this\.onClose\?\.\(\)/, 'closing should reverse the atmospheric transition');
 assert.match(panel, /\.info-panel__close/, 'the panel should bind the minimal X close control');
 assert.match(panel, /Escape/, 'the atmospheric experience should close with Escape');
 assert.match(panel, /event\.propertyName==='opacity'/, 'the panel should be hidden only after its fade-out completes');
@@ -140,7 +140,7 @@ assert.match(renderer, /cameraDistance\+\(1\.075-this\.cameraDistance\)\*zoom/, 
 assert.match(renderer, /float alpha=uAtmosphere\*\(\.12\*cloudMask\+density\*\.82\)/, 'the volumetric fog should leave a clear negative-space area behind the about text');
 assert.match(html, /class="info-panel__close"[^>]*aria-label="Stäng och återvänd till planeten"/, 'the about overlay should expose an accessible X close control');
 assert.match(html, /role="dialog" aria-modal="true"/, 'the atmospheric about experience should be announced as a modal dialog');
-assert.match(panel, /event\.key==='Tab'/, 'keyboard focus should remain on the return control while the modal is open');
+assert.match(panel, /event\.key==='Tab'/, 'keyboard focus should remain on the X close control while the modal is open');
 assert.match(panel, /classList\.add\('is-about-open'\)/, 'opening the about experience should lock background scrolling');
 assert.match(scrollController, /classList\.contains\('is-about-open'\)/, 'wheel input should not scroll the page behind the atmospheric overlay');
 assert.doesNotMatch(html, /info-panel__return|Återvänd/, 'the old text return control should not remain in the markup');
@@ -183,7 +183,7 @@ assert.ok(renderer.includes('this.localLight=new Float32Array(3)') && renderer.i
 assert.ok(main.includes('informationPanel.onOpen=()=>engine.setAtmosphereOpen(true)'), 'the shared renderer should animate into the atmosphere without pausing');
 assert.ok(main.includes('titleTravel=engine.input.reducedMotion?(progress>0?1:0):smoothstep(.055,.48,progress)'), 'the title transition should respect reduced motion');
 assert.ok(main.includes('titleOffset=-titleTravel*window.innerHeight*1.22') && styles.includes('calc(-50% + var(--title-y,0px))'), 'the title should start centered and then travel above the viewport');
-assert.ok(scene.includes('(introProgress-.50)/.36'), 'the planet should be revealed continuously after the title leaves');
+assert.ok(scene.includes('(introProgress-.45)/.29'), 'the planet marble texture should appear earlier and settle faster after the title starts to leave');
 assert.doesNotMatch(html, /intro-nebula/,'the title-only nebula layer must be removed');
 assert.doesNotMatch(styles, /\.intro-nebula|--nebula-opacity/,'the title-only nebula styles and animation must be removed');
 assert.doesNotMatch(main, /introNebula|nebulaOpacity|--nebula-opacity/,'the title-only nebula must not be updated by scroll code');
