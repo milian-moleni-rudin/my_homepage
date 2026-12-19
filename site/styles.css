@@ -142,7 +142,7 @@ body { min-width: 320px; min-height:100svh; background: #030914; }
 .error-panel p:last-child { margin-bottom: 0; }
 
 @media (max-width: 620px) {
-  .interaction-hint { font-size:10px; }
+  .explore-label { font-size:11px; }
   .warp-field { inset:-24%; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -201,7 +201,7 @@ body { min-width: 320px; min-height:100svh; background: #030914; }
   letter-spacing:-.012em;
   text-shadow:0 2px 22px rgba(0,5,20,.96),0 0 42px rgba(0,7,24,.76);
 }
-.universe.is-panel-open .interaction-hint { opacity:0; }
+
 @media (max-width:820px) {
   .info-panel__content { left:50%; width:86%; }
   .info-panel__close { top:20px; right:24px; }
