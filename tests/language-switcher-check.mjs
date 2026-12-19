@@ -7,6 +7,7 @@ const html=await readFile(join(root,'site/index.html'),'utf8');
 const styles=await readFile(join(root,'site/styles.css'),'utf8');
 const main=await readFile(join(root,'site/main.js'),'utf8');
 const language=await readFile(join(root,'site/src/ui/LanguageSwitcher.js'),'utf8');
+const engine=await readFile(join(root,'site/src/core/Engine.js'),'utf8');
 
 assert.match(html,/id="language-switcher"/,'the language picker should be part of the opening intro');
 assert.match(html,/data-current-flag="sv"/,'Swedish should be the initial flag');
@@ -28,4 +29,6 @@ assert.ok(language.includes("['sv','en','de']"), 'German should be a valid saved
 assert.match(styles,/width:238px; max-width:238px/,'the expanded menu should fit all three language choices');
 assert.match(language,/event\.key==='Escape'/,'the expanded picker should close with Escape');
 assert.match(language,/data-i18n-aria/,'accessible labels should be translated too');
+assert.ok(engine.includes("german?'3D-Darstellung wurde unterbrochen'"), 'graphics recovery should be translated into German');
+assert.ok(engine.includes("german?'GRAFIKKONTEXT VERLOREN'"), 'the graphics status should be translated into German');
 console.log('language-switcher-check: PASS');
