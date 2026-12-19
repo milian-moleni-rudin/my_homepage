@@ -10,12 +10,14 @@ const language=await readFile(join(root,'site/src/ui/LanguageSwitcher.js'),'utf8
 const engine=await readFile(join(root,'site/src/core/Engine.js'),'utf8');
 
 assert.match(html,/id="language-switcher"/,'the language picker should be part of the opening intro');
-assert.match(html,/data-current-flag="sv"/,'Swedish should be the initial flag');
-assert.match(html,/data-current-flag="en"/,'the UK flag should be available for English');
-assert.match(html,/data-current-flag="de"/,'the German flag should be available for German');
+assert.match(html,/data-current-flag="sv" src="\.\/assets\/flags\/sv\.svg"/,'Swedish should use its circular flag artwork');
+assert.match(html,/data-current-flag="en" src="\.\/assets\/flags\/en\.svg"/,'English should use its circular UK flag artwork');
+assert.match(html,/data-current-flag="de" src="\.\/assets\/flags\/de\.svg"/,'German should use its circular flag artwork');
 assert.match(html,/data-language="sv"/,'the menu should offer Swedish');
 assert.match(html,/data-language="en"/,'the menu should offer English');
 assert.match(html,/data-language="de"/,'the menu should offer German');
+assert.match(html,/data-i18n-aria="selectSwedish"/,'the flag-only options should remain accessible');
+assert.match(html,/src="\.\/assets\/flags\/de\.svg"/,'the supplied German artwork should be referenced');
 assert.match(html,/aria-controls="language-options"/,'the trigger should identify its expandable options');
 assert.match(html,/data-i18n="aboutCopy"/,'the about copy should have a translation key');
 assert.match(styles,/\.language-switcher[\s\S]*?opacity:var\(--title-opacity,1\)/,'the picker should fade with the intro wordmark');
@@ -26,8 +28,11 @@ assert.match(language,/localStorage\.setItem\('portfolio-language',language\)/,'
 assert.ok(language.includes("document.documentElement.lang=this.language==='en'?'en-GB':this.language==='de'?'de':'sv'"), 'the document language should follow the selected language');
 assert.ok(language.includes("german: 'Deutsch'"), 'German labels should be translated');
 assert.ok(language.includes("['sv','en','de']"), 'German should be a valid saved and selectable language');
-assert.match(styles,/width:238px; max-width:238px/,'the expanded menu should fit all three language choices');
+assert.match(styles,/width:87px; max-width:87px/,'the expanded picker should reveal only the two alternate flags');
+assert.match(styles,/border:0; border-radius:50%; background:transparent; box-shadow:none/,'the active flag should have no enclosing border or liquid-glass background');
+assert.match(styles,/translate3d\(-9px,0,0\) scale\(\.72\)/,'alternate flags should pop out from the active flag');
 assert.match(language,/event\.key==='Escape'/,'the expanded picker should close with Escape');
+assert.match(language,/button\.hidden=button\.dataset\.language===this\.language/,'the currently selected language should not appear among the alternatives');
 assert.match(language,/data-i18n-aria/,'accessible labels should be translated too');
 assert.ok(engine.includes("german?'3D-Darstellung wurde unterbrochen'"), 'graphics recovery should be translated into German');
 assert.ok(engine.includes("german?'GRAFIKKONTEXT VERLOREN'"), 'the graphics status should be translated into German');

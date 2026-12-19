@@ -1,7 +1,7 @@
 const COPY = {
   sv: {
     pageLabel: 'Portfolio i rymden', loadingAria: 'Laddar stjärnhimlen', loadingLabel: 'Förbereder universum',
-    canvasLabel: 'Interagera med planeten', languageToggle: 'Byt språk', languageOptions: 'Välj språk',
+    canvasLabel: 'Interagera med planeten', languageToggle: 'Byt språk', languageOptions: 'Välj språk', selectSwedish: 'Välj svenska', selectEnglish: 'Välj engelska', selectGerman: 'Välj tyska',
     swedish: 'Svenska', english: 'English', german: 'Tyska', scrollPrompt: 'Skrolla nedåt för att upptäcka',
     interactionHint: 'Klicka för att interagera', aboutLabel: 'Om mig', closeAbout: 'Stäng och återvänd till planeten',
     aboutHeading: 'Om mig', aboutCopy: 'Hej! Jag heter Milian och är intresserad av vetenskap, teknik, kreativitet och hur världen fungerar.',
@@ -14,7 +14,7 @@ const COPY = {
   },
   en: {
     pageLabel: 'Portfolio in space', loadingAria: 'Loading the starfield', loadingLabel: 'Preparing the universe',
-    canvasLabel: 'Interact with the planet', languageToggle: 'Change language', languageOptions: 'Choose a language',
+    canvasLabel: 'Interact with the planet', languageToggle: 'Change language', languageOptions: 'Choose a language', selectSwedish: 'Select Swedish', selectEnglish: 'Select English', selectGerman: 'Select German',
     swedish: 'Svenska', english: 'English', german: 'German', scrollPrompt: 'Scroll down to explore',
     interactionHint: 'Click to interact', aboutLabel: 'About me', closeAbout: 'Close and return to the planet',
     aboutHeading: 'About me', aboutCopy: 'Hi! I’m Milian. I’m interested in science, technology, creativity and how the world works.',
@@ -27,7 +27,7 @@ const COPY = {
   },
   de: {
     pageLabel: 'Portfolio im Weltraum', loadingAria: 'Sternenhimmel wird geladen', loadingLabel: 'Universum wird vorbereitet',
-    canvasLabel: 'Mit dem Planeten interagieren', languageToggle: 'Sprache ändern', languageOptions: 'Sprache auswählen',
+    canvasLabel: 'Mit dem Planeten interagieren', languageToggle: 'Sprache ändern', languageOptions: 'Sprache auswählen', selectSwedish: 'Schwedisch auswählen', selectEnglish: 'Englisch auswählen', selectGerman: 'Deutsch auswählen',
     swedish: 'Schwedisch', english: 'Englisch', german: 'Deutsch', scrollPrompt: 'Scrolle nach unten, um mehr zu entdecken',
     interactionHint: 'Zum Interagieren klicken', aboutLabel: 'Über mich', closeAbout: 'Schließen und zum Planeten zurückkehren',
     aboutHeading: 'Über mich', aboutCopy: 'Hallo! Ich heiße Milian und interessiere mich für Wissenschaft, Technik, Kreativität und dafür, wie die Welt funktioniert.',
@@ -81,7 +81,9 @@ export class LanguageSwitcher {
       flag.hidden=flag.dataset.currentFlag!==this.language;
     });
     this.buttons.forEach(button=>{
+      button.hidden=button.dataset.language===this.language;
       button.setAttribute('aria-pressed',String(button.dataset.language===this.language));
+      button.setAttribute('aria-label',this.t(button.dataset.i18nAria));
     });
   }
 
