@@ -30,7 +30,7 @@ assert.match(help,/this\.trigger\.inert=!visible/);
 assert.match(help,/event\.key==='Escape'/);
 assert.match(help,/event\.key==='Tab'/);
 assert.match(help,/previousFocus\?\.focus/);
-assert.match(language,/triggerTapCount>=3/);
+assert.match(language,/triggerTapCount>=6/);
 assert.match(css,/\.help-trigger \{[\s\S]*?border:0; border-radius:0/);
 assert.match(css,/background:#fff; border:0; border-radius:16px/);
 assert.match(css,/font:600 clamp\(28px,4\.6vw,38px\)\/1\.08 Inter/);
