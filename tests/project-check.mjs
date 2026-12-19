@@ -33,6 +33,7 @@ assert.match(renderer, /edgeCloud=smoothstep\(\.24,\.74,centerRadius\)/, 'cloud 
 assert.match(renderer, /q\*1\.75/, 'the cloud field should have more lower-cost cloud warping');
 assert.match(renderer, /time\*\.0189/, 'the cloud field movement speed should increase by approximately five percent');
 assert.match(renderer, /uniform float uMarbleAmount/, 'the reveal-only marble material should have an explicit fade control');
+assert.match(renderer, /if\\(uMarbleAmount>\\.001\\)/, 'the expensive marble shader path should be skipped after the reveal');
 assert.match(renderer, /marbleAmount:uniform\(gl,this\.planetProgram,'uMarbleAmount'\)/, 'the renderer should bind the marble fade uniform');
 assert.match(renderer, /marbleAmount,1\.0-reveal/, 'the marble should fade out as the planet reveal completes');
 assert.doesNotMatch(renderer, /marbleVein|marbleBase|marbled nebula/, 'the separate background marble layer must be removed completely');
@@ -40,6 +41,7 @@ assert.match(renderer, /float broad=fbm\(warped/, 'the fog should use a compact 
 assert.match(renderer, /float detail=fbm\(warped\*1\.9/, 'the fog should use one short detail field rather than many stacked FBM layers');
 assert.match(renderer, /density=clamp\(smoothstep\(\.34,\.66,cloudSignal\)\*1\.18/, 'cloud coverage should be increased without filling the center');
 assert.doesNotMatch(renderer.slice(renderer.indexOf('const BACKGROUND_FS'),renderer.indexOf('function compile')), /float r=vec2|float middle=fbm|float fine=fbm|marbleVein/, 'the fog shader should avoid the former expensive stacked noise and background marble');
+assert.equal((renderer.slice(renderer.indexOf('const BACKGROUND_FS'),renderer.indexOf('function compile')).match(/fbm\\(/g)||[]).length,3, 'the full-screen fog should use only two short FBM samples');
 assert.match(renderer, /uniform vec2 uPointer/, 'the atmosphere shader should respond to pointer position');
 assert.match(renderer, /float aspect=uResolution\.x\/uResolution\.y;[\s\S]*?uPointer\.x\*aspect/, 'the atmosphere shader must define its aspect ratio before using pointer and centered-cloud coordinates');
 assert.match(renderer, /pointerFlow=vec2\(-pointerDelta\.y,pointerDelta\.x\)/, 'pointer movement should locally swirl the atmospheric cloud field');
@@ -156,7 +158,7 @@ assert.match(scene, /planetVisibility,atmosphereProgress/, 'the existing planet 
 assert.match(renderer, /uniform float uAtmosphere/, 'the shared fullscreen shader should provide the moving fog field');
 assert.match(renderer, /drawAtmosphereFog\(elapsed,atmosphereProgress,sceneState\.pointerX,sceneState\.pointerY\)/, 'the fog should be composited by the existing renderer');
 assert.match(renderer, /cameraDistance\+\(1\.075-this\.cameraDistance\)\*zoom/, 'the camera should move toward the planet atmosphere during entry');
-assert.match(renderer, /float alpha=uAtmosphere\*\(\.055\*edgeCloud\+density\*\.82\)/, 'the volumetric fog should fade toward the centered text while remaining visible at the edges');
+assert.match(renderer, /float alpha=uAtmosphere\*\(\.025\*edgeCloud\+density\*\.88\)/, 'the lighter fog composite should keep the text center readable');
 assert.match(html, /class="info-panel__close"[^>]*aria-label="Stäng och återvänd till planeten"/, 'the about overlay should expose an accessible X close control');
 assert.match(html, /role="dialog" aria-modal="true"/, 'the atmospheric about experience should be announced as a modal dialog');
 assert.match(panel, /event\.key==='Tab'/, 'keyboard focus should remain on the X close control while the modal is open');
