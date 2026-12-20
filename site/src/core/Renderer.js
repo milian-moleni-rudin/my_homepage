@@ -203,22 +203,112 @@ void main(){
  outColor=vec4(color,alpha);
 }
 `;
-function shipData(){const v=[],idx=[];const tri=(a,b,c)=>{const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],w=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];let n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];const z=Math.hypot(...n)||1;n=n.map(x=>x/z);for(const p of [a,b,c]){v.push(...p,...n,0,0);idx.push(idx.length);}};const q=(a,b,c,d)=>{tri(a,b,c);tri(a,c,d);};const nose=[0,.12,1.72],sl=[-.48,.16,.42],sr=[.48,.16,.42],tl=[-.34,.08,-1.35],tr=[.34,.08,-1.35],bn=[0,-.12,1.55],bl=[-.36,-.14,.36],br=[.36,-.14,.36],btl=[-.25,-.08,-1.28],btr=[.25,-.08,-1.28];q(nose,sl,tl,tr);tri(nose,tr,sr);q(bn,btl,btr,br);tri(bn,br,bl);tri(bn,bl,btl);q(sl,sr,tr,tl);q(sl,nose,bn,bl);q(nose,sr,br,bn);q(tl,btl,btr,tr);const wing=side=>{const i=[side*.36,.08,-.15],root=[side*.50,.10,.55],tip=[side*2.05,.035,-.78],rear=[side*1.52,.045,-1.25],lo=p=>[p[0],p[1]-.085,p[2]];q(root,tip,rear,i);q(lo(root),lo(i),lo(rear),lo(tip));q(root,lo(root),lo(tip),tip);q(tip,lo(tip),lo(rear),rear);q(rear,lo(rear),lo(i),i);q(i,lo(i),lo(root),root);};wing(-1);wing(1);const cyl=(x,y,z,rad,len)=>{for(let k=0;k<16;k++){const a=k/16*Math.PI*2,b=(k+1)/16*Math.PI*2,p1=[x+Math.cos(a)*rad,y+Math.sin(a)*rad,z+len/2],p2=[x+Math.cos(b)*rad,y+Math.sin(b)*rad,z+len/2],p3=[x+Math.cos(b)*rad,y+Math.sin(b)*rad,z-len/2],p4=[x+Math.cos(a)*rad,y+Math.sin(a)*rad,z-len/2];q(p1,p2,p3,p4);tri([x,y,z-len/2],p3,p4);}};cyl(-.82,-.015,-1.02,.245,.88);cyl(.82,-.015,-1.02,.245,.88);q([-.66,.20,-.72],[-.98,.16,-.82],[-1.02,.10,-1.42],[-.72,.13,-1.36]);q([.66,.20,-.72],[.98,.16,-.82],[1.02,.10,-1.42],[.72,.13,-1.36]);q([-.25,.12,-.92],[-.18,.52,-1.34],[.18,.52,-1.34],[.25,.12,-.92]);
- // Twin tapered plasma exhausts, built into the ship mesh so they share its fixed pose.
+function shipData(){
+ const v=[],idx=[];
+ const tri=(a,b,c)=>{
+  const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],w=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];
+  let n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];
+  const z=Math.hypot(...n)||1;n=n.map(x=>x/z);
+  for(const p of [a,b,c]){v.push(...p,...n,0,0);idx.push(idx.length);}
+ };
+ const q=(a,b,c,d)=>{tri(a,b,c);tri(a,c,d);};
+ const prism=(points,topY,bottomY)=>{
+  const top=points.map(p=>[p[0],typeof topY==="function"?topY(p):topY,p[1]]);
+  const bottom=points.map(p=>[p[0],typeof bottomY==="function"?bottomY(p):bottomY,p[1]]);
+  let cx=0,cz=0;for(const p of points){cx+=p[0];cz+=p[1];}
+  const center=[cx/points.length,(typeof topY==="function"?topY([cx/points.length,cz/points.length]):topY)+.008,cz/points.length];
+  for(let i=0;i<points.length;i++){
+   const j=(i+1)%points.length;
+   q(center,top[i],top[j]);
+   q(bottom[j],bottom[i],[bottom[i][0],bottom[i][1]-.001,bottom[i][2]],[bottom[j][0],bottom[j][1]-.001,bottom[j][2]]);
+   q(top[i],bottom[i],bottom[j],top[j]);
+  }
+ };
+ // Deep, faceted central fuselage: a narrow spear nose, raised shoulders,
+ // a broad armored mid-body and a substantial tapered engine section.
+ const sections=[
+  {z:1.92,w:.035,top:.16,bottom:-.13},
+  {z:1.30,w:.34,top:.43,bottom:-.34},
+  {z:.48,w:.62,top:.59,bottom:-.52},
+  {z:-.48,w:.58,top:.53,bottom:-.56},
+  {z:-1.18,w:.43,top:.39,bottom:-.48},
+  {z:-1.62,w:.30,top:.25,bottom:-.34}
+ ];
+ for(let i=0;i<sections.length-1;i++){
+  const a=sections[i],b=sections[i+1];
+  const al=[-a.w,a.top,a.z],ac=[0,a.top+.12,a.z],ar=[a.w,a.top,a.z];
+  const bl=[-b.w,b.top,b.z],bc=[0,b.top+.12,b.z],br=[b.w,b.top,b.z];
+  const abl=[-a.w,a.bottom,a.z],abr=[a.w,a.bottom,a.z],bbl=[-b.w,b.bottom,b.z],bbr=[b.w,b.bottom,b.z];
+  q(al,ac,bc,bl);q(ac,ar,br,bc);
+  q(al,abl,bbl,bl);q(ar,br,bbr,abr);
+  q(abl,abr,bbr,bbl);
+ }
+ // Raised dorsal spine and layered armored deck, giving the top silhouette
+ // a clear central ridge rather than a single flat polygon.
+ prism([[-.30,1.30],[.30,1.30],[.48,.46],[.39,-.92],[-.39,-.92],[-.48,.46]],p=>.61+Math.max(0,1.0-Math.abs(p[1])*.35)*.045,-.02);
+ prism([[-.20,1.52],[.20,1.52],[.30,.62],[-.30,.62]],p=>.66,-.005);
+ // Dark, raised cockpit glazing on the upper forward deck.
+ prism([[-.20,1.18],[.20,1.18],[.16,.78],[-.16,.78]],.715,.665);
+ // Thick swept delta wings with visibly beveled edges and a real underside.
  for(const side of [-1,1]){
-  const cx=side*.82,cy=-.015;
-  const rings=[[-1.38,.17],[-1.82,.235],[-2.55,.19],[-3.35,.105],[-4.12,.012]];
+  const wing=[
+   [side*.43,.56],[side*1.18,.34],[side*2.34,-.58],
+   [side*2.12,-1.30],[side*1.38,-1.58],[side*.48,-1.05]
+  ];
+  prism(wing,p=>.24+Math.max(0,1-Math.abs(p[0])*.20)*.055,-.035);
+  // Raised shoulder fairing merges the wing into the fuselage.
+  prism([[side*.43,.46],[side*.92,.28],[side*1.34,-.66],[side*.88,-1.12],[side*.48,-.78]],.38,-.16);
+  // Two stepped top armour plates on each wing.
+  prism([[side*.96,.05],[side*1.22,-.04],[side*1.86,-.72],[side*1.62,-.91]],.315,.235);
+  prism([[side*1.20,-.94],[side*1.42,-1.02],[side*1.78,-1.30],[side*1.52,-1.36]],.205,.11);
+  // Vertical rear stabilizer fins, silhouetted above the wing plane.
+  const finA=[side*.48,.30,-.72],finB=[side*.82,.30,-.82],finC=[side*1.02,.92,-1.47],finD=[side*.78,.84,-1.18];
+  q(finA,finB,finC,finD);
+  q([finA[0],-.08,finA[2]],[finD[0],-.08,finD[2]],[finC[0],-.08,finC[2]],[finB[0],-.08,finB[2]]);
+  q(finA,[finA[0],-.08,finA[2]],[finB[0],-.08,finB[2]],finB);
+  q(finB,[finB[0],-.08,finB[2]],[finC[0],-.08,finC[2]],finC);
+  q(finC,[finC[0],-.08,finC[2]],[finD[0],-.08,finD[2]],finD);
+  q(finD,[finD[0],-.08,finD[2]],[finA[0],-.08,finA[2]],finA);
+ }
+ // Cylindrical engine nacelles, mounted beneath the wing shoulders.
+ const cylinder=(x,y,z,rad,len)=>{
+  for(let k=0;k<20;k++){
+   const a=k/20*Math.PI*2,b=(k+1)/20*Math.PI*2;
+   const p1=[x+Math.cos(a)*rad,y+Math.sin(a)*rad,z+len/2],p2=[x+Math.cos(b)*rad,y+Math.sin(b)*rad,z+len/2];
+   const p3=[x+Math.cos(b)*rad,y+Math.sin(b)*rad,z-len/2],p4=[x+Math.cos(a)*rad,y+Math.sin(a)*rad,z-len/2];
+   q(p1,p2,p3,p4);tri([x,y,z-len/2],p3,p4);tri([x,y,z+len/2],p1,p2);
+  }
+ };
+ for(const side of [-1,1]){
+  cylinder(side*.91,-.12,-1.03,.31,1.02);
+  cylinder(side*.91,-.12,-1.58,.335,.16);
+  cylinder(side*.91,-.12,-.49,.29,.15);
+  // Outer side pods add width and mechanical depth to the silhouette.
+  prism([[side*1.48,.12],[side*1.76,-.10],[side*1.82,-.90],[side*1.56,-1.12]],.16,-.30);
+  // Small upper surface vents and orange service markings.
+  prism([[side*1.08,.12],[side*1.22,.02],[side*1.54,-.38],[side*1.39,-.47]],.335,.29);
+  prism([[side*1.60,-.55],[side*1.72,-.62],[side*1.86,-.82],[side*1.73,-.89]],.245,.205);
+ }
+ // Rear spine housing, dorsal armour blocks and forward sensor ridges.
+ prism([[-.42,-.96],[.42,-.96],[.36,-1.50],[-.36,-1.50]],.49,-.40);
+ prism([[-.24,-1.36],[.24,-1.36],[.19,-1.67],[-.19,-1.67]],.54,-.34);
+ prism([[-.34,1.30],[.34,1.30],[.23,1.63],[-.23,1.63]],.49,.22);
+ // Recessed nozzle collars and twin tapered plasma exhausts.
+ for(const side of [-1,1]){
+  const cx=side*.91,cy=-.12;
+  const rings=[[-1.60,.245],[-1.92,.285],[-2.62,.235],[-3.40,.13],[-4.18,.012]];
   for(let r=0;r<rings.length-1;r++){
    const [z0,rad0]=rings[r],[z1,rad1]=rings[r+1];
-   for(let k=0;k<12;k++){
-    const a=k/12*Math.PI*2,b=(k+1)/12*Math.PI*2;
+   for(let k=0;k<16;k++){
+    const a=k/16*Math.PI*2,b=(k+1)/16*Math.PI*2;
     const p0=[cx+Math.cos(a)*rad0,cy+Math.sin(a)*rad0,z0],p1=[cx+Math.cos(b)*rad0,cy+Math.sin(b)*rad0,z0];
     const p2=[cx+Math.cos(b)*rad1,cy+Math.sin(b)*rad1,z1],p3=[cx+Math.cos(a)*rad1,cy+Math.sin(a)*rad1,z1];
     q(p0,p1,p2,p3);
    }
   }
  }
- return {vertices:new Float32Array(v),indices:new Uint16Array(idx)};}
+ return {vertices:new Float32Array(v),indices:new Uint16Array(idx)};
+}
 
 const BACKGROUND_VS = `#version 300 es
 precision highp float; const vec2 P[3]=vec2[3](vec2(-1.,-1.),vec2(3.,-1.),vec2(-1.,3.)); out vec2 vUv; void main(){vec2 p=P[gl_VertexID];vUv=p*.5+.5;gl_Position=vec4(p,0.,1.);}
@@ -414,7 +504,7 @@ export class Renderer {
   render(elapsed,sceneState){const gl=this.gl;gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,this.canvas.width,this.canvas.height);gl.clearColor(.003,.008,.02,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     gl.disable(gl.DEPTH_TEST);gl.useProgram(this.backgroundProgram);gl.bindVertexArray(this.backgroundVao);gl.uniform2f(this.locations.bg.resolution,this.canvas.width,this.canvas.height);gl.uniform1f(this.locations.bg.time,elapsed);gl.uniform1f(this.locations.bg.atmosphere,0);gl.uniform1f(this.locations.bg.clickAge,10);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);
     const shipProgress=Math.max(0,Math.min(1,sceneState.shipProgress??0));
-    const shipDistance=(2.18*1.34)/(Math.tan(Math.PI/4.2*.5)*Math.max(.35,Math.min(1,this.width/this.height)));
+    const shipDistance=(2.18*1.22)/(Math.tan(Math.PI/4.2*.5)*Math.max(.35,Math.min(1,this.width/this.height)));
     // Three distinct beats: pull away from the planet, hold in open space,
     // then make a long, deliberate approach to the spacecraft.
     const pullAwayT=Math.max(0,Math.min(1,shipProgress/.22));
