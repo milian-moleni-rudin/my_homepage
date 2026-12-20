@@ -38,10 +38,10 @@ assert.match(renderer, /if\(atmosphereProgress<\.32\)/, 'the expensive cloud she
 assert.ok(renderer.includes('if(atmosphereProgress<.72)'), 'rings should remain visible until the camera reaches the atmosphere');
 assert.match(renderer, /if\(atmosphereProgress<\.52\)/, 'the atmosphere mesh should stop rendering as the full-screen fog takes over');
 assert.ok(renderer.includes('time*.010'), 'the atmosphere should advect slowly');
-assert.match(renderer, /uniform float uMarbleAmount/, 'the reveal-only marble material should have an explicit fade control');
-assert.match(renderer, /if\(uMarbleAmount>\.001\)/, 'the expensive marble shader path should be skipped after the reveal');
+assert.match(renderer, /uniform float uMarbleAmount/, 'the persistent marble surface should have an explicit transition fade control');
+assert.match(renderer, /if\(uMarbleAmount>\.001\)/, 'the expensive marble shader path should be skipped after the About transition');
 assert.match(renderer, /marbleAmount:uniform\(gl,this\.planetProgram,'uMarbleAmount'\)/, 'the renderer should bind the marble fade uniform');
-assert.match(renderer, /marbleAmount,1\.0-reveal/, 'the marble should fade out as the planet reveal completes');
+assert.match(renderer, /marbleAmount,1\.0-marbleFadeEase/, 'the marble should stay visible after planet reveal and fade only during the About transition');
 assert.doesNotMatch(renderer, /marbleVein|marbleBase|marbled nebula/, 'the separate background marble layer must be removed completely');
 assert.ok(renderer.includes('float mass=fbm(flow'), 'the fog should use a broad advected smoke mass');
 assert.ok(renderer.includes('float billow=fbm(flow*1.92'), 'the fog should use a second billowing layer');
