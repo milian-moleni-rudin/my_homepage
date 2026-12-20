@@ -3,11 +3,11 @@ export class PlanetScene {
   enter(){this.rotation=0;}
   resetPose(){this.rotation=0;this.dragRotationX=0;this.dragRotationY=0;}
   setAtmospherePulse(x,y,age){this.atmospherePulseX=x;this.atmospherePulseY=y;this.atmospherePulseAge=age;}
-  update(delta,elapsed,input,introProgress=1){
+  update(delta,elapsed,input,introProgress=1,introDirection=0){
     this.elapsed=elapsed;this.reducedMotion=input.reducedMotion;
-    // Freeze the planet's orientation once it has scrolled out of view.
-    // It resumes from the exact same angle when the user returns to it.
-    if(introProgress>=.45&&!input.reducedMotion&&!input.dragging)this.rotation+=delta*this.rotationSpeed;
+    // Freeze at the start of reverse scrolling, before the planet begins to shrink.
+    // Keep that exact orientation through the entire zoom-out; never reset on re-entry.
+    if(introDirection>=0&&!input.reducedMotion&&!input.dragging)this.rotation+=delta*this.rotationSpeed;
     this.pointerX=input.pointerX;this.pointerY=input.pointerY;
     this.dragRotationX=input.dragRotationX;this.dragRotationY=input.dragRotationY;
   }
