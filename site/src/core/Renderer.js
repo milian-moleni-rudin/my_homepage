@@ -188,10 +188,10 @@ void main(){
  alloy*=.94+panelSeam*.045-scratches*.045;
  float glass=step(.62,vLocal.z)*step(vLocal.z,1.18)*step(abs(vLocal.x),.30)*step(.12,vLocal.y);
  alloy=mix(alloy,vec3(.008,.018,.032),glass*.98);
- float orangeMark=smoothstep(.035,.075,n.y)*smoothstep(.035,.008,abs(abs(vLocal.x)-1.48))*step(-.76,vLocal.z)*step(vLocal.z,-.48);
+ float orangeMark=smoothstep(.035,.075,n.y)*(1.0-smoothstep(.008,.035,abs(abs(vLocal.x)-1.48)))*step(-.76,vLocal.z)*step(vLocal.z,-.48);
  alloy=mix(alloy,vec3(.92,.285,.055),orangeMark*.88);
  float radial=length(vec2(abs(vLocal.x)-.82,vLocal.y+.015));
- float trailMask=(1.0-smoothstep(-1.48,-1.68,vLocal.z))*(1.0-smoothstep(.205,.31,radial));
+ float trailMask=(1.0-smoothstep(-1.68,-1.48,vLocal.z))*(1.0-smoothstep(.205,.31,radial));
  float trailFade=smoothstep(-4.15,-1.55,vLocal.z);
  float core=1.0-smoothstep(.015,.095,radial);
  vec3 flame=mix(vec3(1.0,.19,.025),vec3(1.0,.78,.42),core);
