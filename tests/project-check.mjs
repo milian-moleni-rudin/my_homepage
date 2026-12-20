@@ -55,7 +55,7 @@ assert.match(renderer, /density\*=edgeCloud/, 'cloud density should fade toward 
 assert.match(renderer, /uniform2f\(this\.locations\.bg\.pointer,pointerX,pointerY\)/, 'pointer position should reach the atmosphere shader');
 
 assert.match(html, /class="interaction-hint"[^>]*>Klicka för att interagera</, 'restore the original simple corner interaction hint');
-assert.match(main, /const planetReady=progress>=\.74/, 'the planet must be fully revealed before pointer or keyboard activation');
+assert.match(main, /const planetReady=progress>=\.78/, 'the planet must be fully revealed before pointer or keyboard activation');
 assert.match(main, /new Engine\(canvas,status,errorPanel,hint\)/, 'the engine should own the original hint visibility lifecycle');
 assert.doesNotMatch(html+styles+main, /explore-leader|explore-label|ExploreCallout/, 'do not add a new planet icon, dot or leader line');
 assert.match(styles, /\.universe\.is-planet-ready \.interaction-hint/, 'the original hint should appear only when the planet is ready');
@@ -180,9 +180,10 @@ assert.match(main, /camera-motion-blur/, 'the camera movement should use a restr
 assert.match(html, /class="intro-scroll-prompt"[^>]*>Skrolla nedåt för att upptäcka<\/p>/, 'the intro should show a simple scroll instruction');
 assert.doesNotMatch(html, /letter-smoke|feTurbulence|feDisplacementMap/, 'the about text should not include a smoke distortion filter');
 assert.equal((html.match(/id="universe-canvas"/g)||[]).length,1,'the experience must keep one shared WebGL canvas');
-assert.ok(styles.includes('height:700svh'), 'the scroll runway should be 40% longer before the planet reveal');
+assert.ok(styles.includes('height:800svh'), 'the extended scroll runway should leave room for the slower planet and ship chapters');
 assert.match(styles, /\.universe \{[\s\S]*?position: fixed; inset:0/, 'the same 3D universe must remain fixed to the viewport throughout scrolling');
-assert.match(main, /viewportScroll\/2\.8/, 'the intro should use a deliberately paced 2.8-viewport scroll runway before the ship chapter');
+assert.match(main, /viewportScroll\/3\.8/, 'the planet reveal should use a longer 3.8-viewport scroll runway');
+assert.match(main, /viewportScroll-3\.8\)\/2\.8/, 'the ship chapter should begin after the extended planet chapter');
 assert.match(styles, /scroll-snap-type:y proximity/, 'scroll should use proximity snapping to preserve a free, continuous feel');
 assert.match(styles, /scroll-snap-stop:normal/, 'snap stops should not force abrupt jumps between stages');
 assert.ok(styles.includes('width:min(68vw,980px); max-width:calc(100vw - 32px)'), 'the wordmark should be slightly smaller and fit wide viewports');
@@ -206,11 +207,13 @@ assert.ok(renderer.includes('this.localLight=new Float32Array(3)') && renderer.i
 assert.match(main,/informationPanel\.onOpen=\(\)=>\{engine\.setAtmosphereOpen\(true\);universe\.classList\.add\('is-panel-open'\);/, 'the shared renderer should animate into the atmosphere without pausing');
 assert.ok(main.includes('titleTravel=engine.input.reducedMotion?(progress>0?1:0):smoothstep(.055,.48,progress)'), 'the title transition should respect reduced motion');
 assert.ok(main.includes('titleOffset=-titleTravel*window.innerHeight*1.22') && styles.includes('calc(-50% + var(--title-y,0px))'), 'the title should start centered and then travel above the viewport');
-assert.ok(scene.includes('(introProgress-.45)/.29'), 'the planet marble texture should appear earlier and settle faster after the title starts to leave');
+assert.ok(scene.includes('(introProgress-.45)/.33'), 'the planet should reveal more gradually across the longer intro');
+assert.ok(renderer.includes('fullFrameStars(uv,aspect,uTime)'), 'the starfield should cover the full viewport independently of the 3D star cluster');
 assert.doesNotMatch(html, /intro-nebula/,'the title-only nebula layer must be removed');
 assert.doesNotMatch(styles, /\.intro-nebula|--nebula-opacity/,'the title-only nebula styles and animation must be removed');
 assert.doesNotMatch(main, /introNebula|nebulaOpacity|--nebula-opacity/,'the title-only nebula must not be updated by scroll code');
-assert.match(styles, /\.scroll-stop--planet \{ top:280svh; \}/,'the planet stage should begin after the extended 2.8 viewport runway');
+assert.match(styles, /\.scroll-stop--planet \{ top:380svh; \}/,'the planet snap stage should follow the longer reveal');
+assert.match(styles, /\.scroll-stop--ship \{ top:660svh; \}/,'the ship snap stage should move with the extended planet chapter');
 assert.match(scrollController, /Math\.abs\(event\.deltaY\)<\.05/,'small precision wheel inputs should not be discarded');
 assert.match(scrollController, /deltaY\*scale\*\.82/,'wheel input should have enough overall sensitivity to start scrolling easily');
 assert.ok(scrollController.includes('reversing?.78:.52'), 'wheel direction reversals should get a stronger immediate response');
@@ -291,5 +294,5 @@ assert.match(styles, /\.universe\.is-panel-open \.background-star \{[\s\S]*?opac
 assert.match(main,/engine\.setShipProgress\(shipProgress\)/,'scroll should drive ship reveal');
 assert.match(renderer,/const SHIP_VS/,'renderer should include a dedicated ship shader');
 assert.match(renderer,/this\.ship=this\.createIndexedMesh\(shipData\(\),8\)/,'ship should use a reusable indexed mesh');
-assert.match(styles,/height:700svh/,'experience should provide ship discovery runway');
+assert.match(styles,/height:800svh/,'experience should provide the extended planet and ship discovery runway');
 console.log('ship-discovery-check: PASS');

@@ -54,8 +54,8 @@ function updateScrollExperience(){
   updateHud();
   if(!engine)return;
   const viewportScroll=window.scrollY/Math.max(1,window.innerHeight);
-  const progress=clamp(viewportScroll/2.8);
-  const shipProgress=clamp((viewportScroll-2.8)/2.8);
+  const progress=clamp(viewportScroll/3.8);
+  const shipProgress=clamp((viewportScroll-3.8)/2.8);
   engine.setIntroProgress(progress);
   engine.setShipProgress(shipProgress);
   const titleTravel=engine.input.reducedMotion?(progress>0?1:0):smoothstep(.055,.48,progress);
@@ -83,7 +83,7 @@ function updateScrollExperience(){
   const approachBlur=shipProgress>=.38?Math.sin(Math.PI*approachPhase)*.62:0;
   const cameraBlur=engine.input.reducedMotion?0:Math.max(pullAwayBlur,approachBlur);
   canvas.style.setProperty('--camera-motion-blur',`${cameraBlur.toFixed(2)}px`);
-  const planetReady=progress>=.74&&shipProgress<.025;
+  const planetReady=progress>=.78&&shipProgress<.025;
   if(planetReady!==lastPlanetReady){
     universe.classList.toggle('is-planet-ready',planetReady);
     canvas.tabIndex=planetReady?0:-1;
@@ -147,7 +147,7 @@ try{
     if(!universe.classList.contains('is-planet-ready')||informationPanel.isOpen||!engine.renderer.isPlanetHit(event.clientX,event.clientY))return;
     // At this point the planet is already visually almost complete. Quietly finish
     // the final few percent of the scroll while the atmosphere transition begins.
-    const revealEnd=window.innerHeight*2.8*.74;
+    const revealEnd=window.innerHeight*3.8*.78;
     if(window.scrollY<revealEnd-1)window.scrollTo({top:revealEnd,behavior:engine.input.reducedMotion?'auto':'smooth'});
     engine.triggerAtmospherePulse(event.clientX,event.clientY);
     lastAtmospherePulseAt=performance.now();
