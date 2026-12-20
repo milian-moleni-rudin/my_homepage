@@ -46,7 +46,7 @@ assert.match(help,/previousFocus\?\.focus/);
 assert.match(language,/triggerTapCount>=6/);
 assert.match(css,/\.help-trigger \{[\s\S]*?border:0; border-radius:0/);
 assert.match(css,/background:rgba\(3,10,24,\.84\);[\s\S]*?border-radius:0;/);
-assert.match(css,/\.help-card h2 \{[\s\S]*?font:700 clamp\(29px,4\.6vw,38px\)\/1/);\nassert.match(css,/\.help-overlay__scrim \{[\s\S]*?backdrop-filter:blur\(3px\)/);\nassert.match(css,/\.help-overlay\.is-open \.help-card \{[\s\S]*?transform:translate3d\(0,0,0\)/);
+assert.match(css,/\.help-card h2 \{[\s\S]*?font:700 clamp\(29px,4\.6vw,38px\)\/1/);\nassert.match(css,/\.help-overlay__scrim \{[\s\S]*?background:rgba\(1,5,13,\.58\)/);\nassert.doesNotMatch(css,/backdrop-filter/);\nassert.match(css,/\.help-overlay\.is-open \.help-card \{[\s\S]*?transform:translate3d\(0,0,0\)/);
 assert.match(css,/\.universe\.is-planet-ready:not\(\.is-panel-open\) \.experience-hud/);
 assert.match(css,/bottom:clamp\(22px,4vh,42px\)/);
 assert.match(css,/color:#fff/);
