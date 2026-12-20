@@ -231,13 +231,12 @@ assert.match(scrollController, /is-wheel-smoothing/,'scroll snap should be suspe
 assert.match(main, /new ScrollController\(\)/,'the experience should install the damped scroll controller');
 assert.match(main, /scrollController\.dispose\(\)/,'scroll controller listeners and animation should be cleaned up');
 assert.match(input, /resetOrientation\(\)/,'input should expose a complete planet-orientation reset');
-assert.match(engine, /enteringPlanet=this\.introProgress<\.45&&next>=\.45/,'only entering the planet chapter should reset its authored opening orientation');
-assert.doesNotMatch(engine, /this\.introProgress>=\.45&&next<\.45/,'zooming out must not reset the current planet orientation');
-assert.match(engine, /this\.scenes\.update\(delta,this\.elapsed,this\.input,this\.introProgress\)/,'the active scene should receive intro progress for visibility-aware updates');
-assert.match(manager, /update\(delta, elapsed, input, introProgress=1\)/,'the scene manager should pass intro progress to the active scene');
-assert.match(scene, /update\(delta,elapsed,input,introProgress=1\)/,'the planet scene should know when it is outside the visible chapter');
-assert.match(scene, /if\(introProgress>=\.45&&!input\.reducedMotion&&!input\.dragging\)/,'planet idle rotation should pause while zoomed out so its angle is preserved');
-assert.match(engine, /this\.input\.resetOrientation\(\);this\.scenes\.activeScene\?\.resetPose\?\.\(\)/,'entering the planet chapter should restore its authored starting pose');
+assert.match(engine, /this\.introDirection=next<this\.introProgress\?-1:1/,'the engine should track reverse scroll direction for the planet zoom-out');
+assert.doesNotMatch(engine, /resetPose\(\)/,'scrolling across the planet boundary must never reset its current orientation');
+assert.match(engine, /this\.scenes\.update\(delta,this\.elapsed,this\.input,this\.introProgress,this\.introDirection\)/,'the engine should pass scroll direction through the scene update');
+assert.match(manager, /update\(delta, elapsed, input, introProgress=1, introDirection=0\)/,'the scene manager should pass scroll direction to the active scene');
+assert.match(scene, /update\(delta,elapsed,input,introProgress=1,introDirection=0\)/,'the planet scene should receive scroll direction');
+assert.match(scene, /if\(introProgress>=\.45&&introDirection>=0&&!input\.reducedMotion&&!input\.dragging\)/,'planet idle rotation should freeze as soon as reverse scrolling starts, before the planet shrinks');
 assert.match(scene, /resetPose\(\)\{this\.rotation=0;this\.dragRotationX=0;this\.dragRotationY=0;\}/,'the planet scene should return to its authored opening pose');
 console.log('scroll-behavior-check: PASS');
 
