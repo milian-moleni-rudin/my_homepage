@@ -182,7 +182,7 @@ assert.doesNotMatch(html, /letter-smoke|feTurbulence|feDisplacementMap/, 'the ab
 assert.equal((html.match(/id="universe-canvas"/g)||[]).length,1,'the experience must keep one shared WebGL canvas');
 assert.ok(styles.includes('height:700svh'), 'the scroll runway should be 40% longer before the planet reveal');
 assert.match(styles, /\.universe \{[\s\S]*?position: fixed; inset:0/, 'the same 3D universe must remain fixed to the viewport throughout scrolling');
-assert.match(main, /viewportScroll\\/2\\.8/, 'the intro should use a deliberately paced 2.8-viewport scroll runway before the ship chapter');
+assert.match(main, /viewportScroll\/2\.8/, 'the intro should use a deliberately paced 2.8-viewport scroll runway before the ship chapter');
 assert.match(styles, /scroll-snap-type:y proximity/, 'scroll should use proximity snapping to preserve a free, continuous feel');
 assert.match(styles, /scroll-snap-stop:normal/, 'snap stops should not force abrupt jumps between stages');
 assert.match(html, /scroll-stop--warp/, 'the intro should provide a dedicated warp-stage snap point');
