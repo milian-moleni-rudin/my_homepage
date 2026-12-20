@@ -50,7 +50,9 @@ assert.match(css,/\.help-card h2 \{[\s\S]*?font:700 clamp\(29px,4\.6vw,38px\)\/1
 assert.match(css,/\.help-step \{[\s\S]*?border:0;/,'help steps should not have divider lines');
 assert.match(css,/\.help-step p \{[\s\S]*?color:#17181d;[\s\S]*?font-size:14px/,'help descriptions should be larger and black');
 assert.match(css,/\.help-step__number \{[\s\S]*?color:#4b49b8/,'help step numbers should use the indigo accent');
-assert.match(css,/\.help-card__lead \{[\s\S]*?color:#17181d;[\s\S]*?font-size:15px/,'help lead should be larger and black');
+assert.match(css,/\.help-card__lead \{[\s\S]*?color:#4b49b8/,'the small introductory copy should use the indigo accent');
+assert.match(css,/\.help-step__number \{[\s\S]*?color:#111318/,'step numbers should be black');
+assert.match(css,/\.help-card__close \{[\s\S]*?color:#111318/,'the close X should be black');
 assert.match(css,/\.help-overlay__scrim \{[\s\S]*?background:rgba\(1,5,13,\.68\)/);
 assert.doesNotMatch(css,/backdrop-filter/);
 assert.match(css,/\.help-overlay\.is-open \.help-card \{[\s\S]*?transform:translate3d\(0,0,0\)/);
