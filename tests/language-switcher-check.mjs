@@ -28,7 +28,7 @@ assert.ok(main.includes('languageVisible=progress<.46') && main.includes('langua
 assert.ok(main.includes("languageSwitcher.root.style.setProperty('--title-opacity',String(titleOpacity))"), 'the picker opacity should follow the title opacity');
 assert.match(language,/this\.language='sv'/,'every fresh page load should begin in Swedish');
 assert.doesNotMatch(language,/localStorage\.getItem\('portfolio-language'\)/,'a previously selected language must not override the Swedish start language');
-assert.ok(language.includes("document.documentElement.lang=this.language==='en'?'en-GB':this.language==='de'?'de':'sv'"), 'the document language should follow the selected language');
+assert.ok(language.includes("document.documentElement.lang=this.galacticMode?'en-GB':this.language==='en'?'en-GB':this.language==='de'?'de':'sv'"), 'the document language should follow the selected language or English SGA source');
 assert.ok(language.includes("german: 'Deutsch'"), 'German labels should be translated');
 assert.ok(language.includes("['sv','en','de']"), 'German should be a valid saved and selectable language');
 assert.match(styles,/width:87px; max-width:87px/,'the expanded picker should reveal only the two alternate flags');
