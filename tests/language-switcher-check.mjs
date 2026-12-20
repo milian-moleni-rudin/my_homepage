@@ -53,3 +53,5 @@ assert.match(language,/const source=this\.galacticMode\?COPY\.en:/,'galactic mod
 assert.match(language,/const value=this\.t\(element\.dataset\.i18nAria\)/,'accessible labels must use the same galactic translation as visible text');
 assert.match(language,/document\.documentElement\.lang=this\.galacticMode\?'en-GB'/,'galactic mode should declare English as its source language');
 assert.equal(toGalactic('ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'ᔑʖᓵ↸ᒷ⎓⊣⍑╎⋮ꖌꖎᒲリ𝙹!ᑑ∷ᓭℸ⚍⍊∴̇/||⨅','the full Latin alphabet must map to Standard Galactic Alphabet glyphs');
+
+assert.match(language,/button\.setAttribute\('aria-label',this\.t\(button\.dataset\.i18nAria\)\)/,'language option labels must also use the English SGA source in galactic mode');
