@@ -54,8 +54,11 @@ function updateScrollExperience(){
   scrollFrame=0;
   updateHud();
   if(!engine)return;
-  const progress=clamp(window.scrollY/Math.max(1,window.innerHeight*2.8));
+  const viewportScroll=window.scrollY/Math.max(1,window.innerHeight);
+  const progress=clamp(viewportScroll/2.8);
+  const shipProgress=clamp((viewportScroll-2.8)/2.8);
   engine.setIntroProgress(progress);
+  engine.setShipProgress(shipProgress);
   const titleTravel=engine.input.reducedMotion?(progress>0?1:0):smoothstep(.055,.48,progress);
   const titleOffset=-titleTravel*window.innerHeight*1.22;
   const titleOpacity=engine.input.reducedMotion?(progress>0?0:1):1-smoothstep(.10,.46,progress);
@@ -77,17 +80,20 @@ function updateScrollExperience(){
   if(warpField){
     const warpIn=smoothstep(.10,.36,progress);
     const warpOut=1-smoothstep(.50,.937,progress);
-    const warpStrength=engine.input.reducedMotion||informationPanel?.isOpen?0:warpIn*warpOut;
+    const shipWarp=smoothstep(.035,.22,shipProgress)*(1-smoothstep(.78,.99,shipProgress));
+    const warpStrength=engine.input.reducedMotion||informationPanel?.isOpen?0:Math.max(warpIn*warpOut,shipWarp*.92);
     warpField.style.opacity=String(warpStrength);
     warpField.style.transform=`scale(${1+progress*1.85})`;
   }
-  const planetReady=progress>=.74;
+  const planetReady=progress>=.74&&shipProgress<.025;
   if(planetReady!==lastPlanetReady){
     universe.classList.toggle('is-planet-ready',planetReady);
     canvas.tabIndex=planetReady?0:-1;
     if(!planetReady){canvas.classList.remove('is-planet-hover');universe.classList.remove('is-planet-hover');}
     lastPlanetReady=planetReady;
   }
+  const shipReady=shipProgress>.025;
+  universe.classList.toggle('is-ship-ready',shipReady);
   const introHidden=progress>=.50;
   if(introHidden!==lastIntroHidden){if(introLayer)introLayer.setAttribute('aria-hidden',String(introHidden));lastIntroHidden=introHidden;}
 }
@@ -99,7 +105,7 @@ try{
   setHudDate();
   const touchCenterY=touches=>{let total=0;for(let i=0;i<touches.length;i++)total+=touches[i].clientY;return total/touches.length;};
   const onMultiTouchStart=event=>{
-    if(!mobileViewport.matches||!universe.classList.contains('is-planet-ready')||informationPanel?.isOpen||event.touches.length<2)return;
+    if(!mobileViewport.matches||(!universe.classList.contains('is-planet-ready')&&!universe.classList.contains('is-ship-ready'))||informationPanel?.isOpen||event.touches.length<2)return;
     mobileTwoFingerScroll=true;
     lastTwoFingerCenterY=touchCenterY(event.touches);
     if(engine?.input){
