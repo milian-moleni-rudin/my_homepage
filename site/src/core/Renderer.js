@@ -521,11 +521,15 @@ export class Renderer {
     const atmosphereProgress=Math.max(0,Math.min(1,sceneState.atmosphereProgress??0));
     const zoomT=Math.max(0,Math.min(1,atmosphereProgress/.82));const zoom=zoomT*zoomT*(3-2*zoomT);
     const baseCameraDistance=this.cameraDistance+(1.075-this.cameraDistance)*zoom*(1-shipProgress);
-    this.setCamera(0,0,baseCameraDistance,shipTargetX);
+    // Planet keeps its own level camera; ship framing is applied only inside the ship pass.
+     this.setCamera(0,0,baseCameraDistance,0);
     if(shipProgress>0.001&&atmosphereProgress<.001){const reveal=Math.max(0,Math.min(1,(shipProgress-.40)/.56));const scale=.018+.982*reveal*reveal*(3-2*reveal);mat4RotationX(this.rotationX,-.24);mat4RotationY(this.rotationY,-.68);mat4RotationZ(this.rotationZ,-.14);mat4Translation(this.translation,-2.65,0,0);mat4Multiply(this.model,this.translation,this.rotationZ);mat4Multiply(this.model,this.model,this.rotationY);mat4Multiply(this.model,this.model,this.rotationX);mat4Scale(this.sceneScale,scale*1.06,scale*1.06,scale*1.06);mat4Multiply(this.model,this.model,this.sceneScale);// Raise the ship camera above the hull so the broad top surfaces, cockpit and wing geometry read clearly.
     const shipCameraY=shipCameraDistance*.88;
     this.setCamera(0,0,shipCameraDistance,shipTargetX,shipCameraY);mat4Multiply(this.mvp,this.viewProjection,this.model);gl.useProgram(this.shipProgram);gl.bindVertexArray(this.ship.vao);gl.uniformMatrix4fv(this.locations.ship.mvp,false,this.mvp);gl.uniformMatrix4fv(this.locations.ship.model,false,this.model);gl.uniform1f(this.locations.ship.time,elapsed);gl.uniform3f(this.locations.ship.light,-.62,.76,.48);gl.drawElements(gl.TRIANGLES,this.ship.count,this.ship.indexType,0);}
-    if(atmosphereProgress<.58){gl.useProgram(this.starProgram);gl.bindVertexArray(this.stars.vao);gl.uniformMatrix4fv(this.locations.star.vp,false,this.viewProjection);gl.uniform1f(this.locations.star.time,elapsed);gl.drawArrays(gl.POINTS,0,this.stars.count);}
+    // Restore the planet's original camera after drawing the elevated ship.
+     // Never let the ship's top-down viewpoint leak into the planet/ring render.
+     this.setCamera(0,0,baseCameraDistance,0);
+     if(atmosphereProgress<.58){gl.useProgram(this.starProgram);gl.bindVertexArray(this.stars.vao);gl.uniformMatrix4fv(this.locations.star.vp,false,this.viewProjection);gl.uniform1f(this.locations.star.time,elapsed);gl.drawArrays(gl.POINTS,0,this.stars.count);}
     const planetFadeT=Math.max(0,Math.min(1,(shipProgress-.12)/.24));const planetFade=planetFadeT*planetFadeT*(3-2*planetFadeT);const planetVisibility=Math.max(0,Math.min(1,sceneState.planetVisibility??1))*(1-planetFade);
     if(planetVisibility<=0||atmosphereProgress>=.985){this.drawAtmosphereFog(elapsed,atmosphereProgress,sceneState.pointerX,sceneState.pointerY,sceneState.atmospherePulseX,sceneState.atmospherePulseY,sceneState.atmospherePulseAge);gl.bindVertexArray(null);this.frame++;return;}
     const reveal=planetVisibility*planetVisibility*(3-2*planetVisibility);
