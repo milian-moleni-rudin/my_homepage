@@ -7,6 +7,7 @@ const html=await readFile(join(root,'site/index.html'),'utf8');
 const styles=await readFile(join(root,'site/styles.css'),'utf8');
 const main=await readFile(join(root,'site/main.js'),'utf8');
 const language=await readFile(join(root,'site/src/ui/LanguageSwitcher.js'),'utf8');
+const {toGalactic}=await import('../site/src/ui/LanguageSwitcher.js');
 const engine=await readFile(join(root,'site/src/core/Engine.js'),'utf8');
 const flagFiles=await Promise.all(['sv.png','en.png','de.png'].map(name=>readFile(join(root,'site/assets/flags',name))));
 
@@ -27,7 +28,7 @@ assert.ok(main.includes('languageVisible=progress<.46') && main.includes('langua
 assert.ok(main.includes("languageSwitcher.root.style.setProperty('--title-opacity',String(titleOpacity))"), 'the picker opacity should follow the title opacity');
 assert.match(language,/this\.language='sv'/,'every fresh page load should begin in Swedish');
 assert.doesNotMatch(language,/localStorage\.getItem\('portfolio-language'\)/,'a previously selected language must not override the Swedish start language');
-assert.ok(language.includes("document.documentElement.lang=this.language==='en'?'en-GB':this.language==='de'?'de':'sv'"), 'the document language should follow the selected language');
+assert.ok(language.includes("document.documentElement.lang=this.galacticMode?'en-GB':this.language==='en'?'en-GB':this.language==='de'?'de':'sv'"), 'the document language should follow the selected language or English SGA source');
 assert.ok(language.includes("german: 'Deutsch'"), 'German labels should be translated');
 assert.ok(language.includes("['sv','en','de']"), 'German should be a valid saved and selectable language');
 assert.match(styles,/width:87px; max-width:87px/,'the expanded picker should reveal only the two alternate flags');
@@ -47,3 +48,11 @@ for(const [index,flag] of flagFiles.entries()) {
   assert.equal(flag.readUInt32BE(20),96,`flag ${index} must be 96 pixels tall`);
 }
 console.log('language-switcher-check: PASS');
+
+
+assert.match(language,/const source=this\.galacticMode\?COPY\.en:/,'galactic mode must always use English as its source language');
+assert.match(language,/const value=this\.t\(element\.dataset\.i18nAria\)/,'accessible labels must use the same galactic translation as visible text');
+assert.match(language,/document\.documentElement\.lang=this\.galacticMode\?'en-GB'/,'galactic mode should declare English as its source language');
+assert.equal(toGalactic('ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'ᔑʖᓵ↸ᒷ⎓⊣⍑╎⋮ꖌꖎᒲリ𝙹!ᑑ∷ᓭℸ⚍⍊∴̇/||⨅','the full Latin alphabet must map to Standard Galactic Alphabet glyphs');
+
+assert.match(language,/button\.setAttribute\('aria-label',this\.t\(button\.dataset\.i18nAria\)\)/,'language option labels must also use the English SGA source in galactic mode');
