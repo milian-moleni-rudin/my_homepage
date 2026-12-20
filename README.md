@@ -29,7 +29,8 @@ Then open `http://localhost:8080/`.
 - `site/styles.css` — responsive presentation layer.
 - `site/main.js` — application composition.
 - `site/src/core/` — engine, input, scene lifecycle, math and WebGL renderer.
-- `site/src/scenes/PlanetScene.js` — the first and only scene.
+- `site/src/scenes/PlanetScene.js` — the planet chapter and scroll-driven handoff to the spacecraft.
+- The spacecraft chapter uses a reusable procedural low-poly mesh and a continuous camera approach in the same WebGL2 scene.
 
 The project intentionally uses native WebGL2 rather than adding a framework or a build pipeline. The renderer is isolated behind a small API so a later renderer change does not leak into scene code. Per-frame transform matrices are reused; the animation loop avoids allocating temporary matrix buffers. The ring mesh uses a dense radial/angular grid and a procedural shader to create distinct inner and outer ring families, tightly packed narrow ringlets, several dark divisions and subtle angular variation. Rings render after the planet against its depth buffer so the far side is occluded naturally.
 

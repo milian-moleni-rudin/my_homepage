@@ -54,7 +54,10 @@ renderer.render(1.55, { rotation: 0.1, pointerX: 0, pointerY: 0, dragRotationX: 
 assert.equal(calls.arrays, 10, 'the atmospheric interior should use the existing fullscreen triangle twice, without a new canvas');
 assert.equal(calls.elements, 10, 'the fully entered fog view should skip all planet meshes');
 
-assert.equal(calls.uploaded.length, 9, 'expected four indexed meshes and one star buffer');
+renderer.render(1.6, { rotation: 0, pointerX: 0, pointerY: 0, dragRotationX: 0, planetVisibility: 0, shipProgress: 1 });
+assert.equal(calls.elements, 11, 'the ship chapter should render the spacecraft mesh without the planet meshes');
+assert.equal(calls.arrays, 12, 'the ship chapter should preserve the shared background and starfield draw calls');
+assert.equal(calls.uploaded.length, 11, 'expected five indexed meshes and one star buffer');
 assert.ok(calls.uploaded.every(size => size > 0));
 renderer.dispose();
 assert.ok(calls.deleted >= 10, 'GPU resources should be released');

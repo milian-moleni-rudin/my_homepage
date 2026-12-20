@@ -180,9 +180,9 @@ assert.match(main, /warpOut=1-smoothstep\(\.50,\.937,progress\)/, 'the warp fade
 assert.match(html, /class="intro-scroll-prompt"[^>]*>Skrolla nedåt för att upptäcka<\/p>/, 'the intro should show a simple scroll instruction');
 assert.doesNotMatch(html, /letter-smoke|feTurbulence|feDisplacementMap/, 'the about text should not include a smoke distortion filter');
 assert.equal((html.match(/id="universe-canvas"/g)||[]).length,1,'the experience must keep one shared WebGL canvas');
-assert.ok(styles.includes('height:420svh'), 'the scroll runway should be 40% longer before the planet reveal');
+assert.ok(styles.includes('height:700svh'), 'the scroll runway should be 40% longer before the planet reveal');
 assert.match(styles, /\.universe \{[\s\S]*?position: fixed; inset:0/, 'the same 3D universe must remain fixed to the viewport throughout scrolling');
-assert.match(main, /window\.scrollY\/Math\.max\(1,window\.innerHeight\*2\.8\)/, 'the intro should use a deliberately paced 2.8-viewport scroll runway');
+assert.match(main, /viewportScroll\/2\.8/, 'the intro should use a deliberately paced 2.8-viewport scroll runway before the ship chapter');
 assert.match(styles, /scroll-snap-type:y proximity/, 'scroll should use proximity snapping to preserve a free, continuous feel');
 assert.match(styles, /scroll-snap-stop:normal/, 'snap stops should not force abrupt jumps between stages');
 assert.match(html, /scroll-stop--warp/, 'the intro should provide a dedicated warp-stage snap point');
@@ -193,7 +193,7 @@ assert.match(main, /smoothstep\(\.10,\.46,progress\)/, 'the title should fade no
 assert.match(styles, /prefers-reduced-motion: reduce/, 'the intro must retain reduced-motion support');
 assert.doesNotMatch(main+styles, /--title-blur|filter:blur\(var\(--title-blur/, 'the title should stay on compositor-friendly opacity and transform animation without scroll-driven blur');
 assert.match(styles, /mix-blend-mode:screen/, 'the hyperspace rays should blend as luminous light');
-assert.match(engine, /this\.scenes\.render\(this\.renderer,this\.elapsed,this\.introProgress,this\.atmosphereProgress\)/, 'the engine should pass both scroll and atmospheric progress through its single frame loop');
+assert.match(engine, /this\.scenes\.render\(this\.renderer,this\.elapsed,this\.introProgress,this\.atmosphereProgress,this\.shipProgress\)/, 'the engine should pass scroll, ship and atmospheric progress through its single frame loop');
 assert.match(renderer, /sceneState\.planetVisibility\?\?1/, 'the renderer should support hiding the planet while preserving the background');
 assert.match(renderer, /if\(planetVisibility<=0\|\|atmosphereProgress>=\.985\)/, 'the renderer must skip hidden planet meshes during the title-only opening and fully entered atmosphere');
 assert.equal((renderer.match(/this\.stars=this\.createStars\(starData\(\)\)/g)||[]).length,1,'the intro and planet must share the exact same starfield instance');
@@ -274,7 +274,7 @@ assert.ok(styles.includes('font:400 clamp(18px,1.5vw,21px)'), 'the about paragra
 assert.ok(styles.includes('font:500 clamp(48px,6.2vw,82px)'), 'the about heading should retain its larger size');
 assert.match(styles, /user-select:none/, 'the atmospheric information copy should not be selectable');
 assert.match(styles, /-webkit-touch-callout:none/, 'the information copy should not trigger mobile text callouts');
-assert.match(main,/informationPanel\?\.isOpen\?0:warpIn\*warpOut/,'the hyperspace layer must be suppressed as soon as the About atmosphere opens');
+assert.match(main,/engine\.input\.reducedMotion\|\|informationPanel\?\.isOpen\?0:Math\.max\(warpIn\*warpOut,shipWarp\*\.92\)/,'the hyperspace layer must be suppressed for reduced motion and whenever the About atmosphere opens');
 assert.match(main,/planetReady!==lastPlanetReady/,'scroll-driven interaction state should only write when its threshold changes');
 assert.match(main,/introHidden!==lastIntroHidden/,'intro accessibility state should be updated only when its threshold changes');
 assert.match(styles,/\.intro-scroll-prompt[\s\S]*?font:500 11px\/1\.4 "Varela Round"/,'the scroll prompt should reuse the interaction hint type style');
@@ -290,3 +290,9 @@ assert.match(styles, /\.help-trigger:hover,[\s\S]*?\.help-trigger:focus-visible 
 assert.match(styles, /\.background-star \{[\s\S]*?opacity:0;[\s\S]*?visibility:hidden;[\s\S]*?pointer-events:none;/, 'the star easter egg should be hidden outside the planet scene by default');
 assert.match(styles, /\.universe\.is-planet-ready:not\(\.is-panel-open\) \.background-star \{[\s\S]*?opacity:1;[\s\S]*?visibility:visible;[\s\S]*?pointer-events:auto;/, 'the star easter egg should appear only while the revealed planet scene is active');
 assert.match(styles, /\.universe\.is-panel-open \.background-star \{[\s\S]*?opacity:0;[\s\S]*?visibility:hidden;[\s\S]*?pointer-events:none;/, 'the star easter egg must disappear from the About atmosphere screen');
+
+assert.match(main,/engine\.setShipProgress\(shipProgress\)/,'scroll should drive ship reveal');
+assert.match(renderer,/const SHIP_VS/,'renderer should include a dedicated ship shader');
+assert.match(renderer,/this\.ship=this\.createIndexedMesh\(shipData\(\),8\)/,'ship should use a reusable indexed mesh');
+assert.match(styles,/height:700svh/,'experience should provide ship discovery runway');
+console.log('ship-discovery-check: PASS');
