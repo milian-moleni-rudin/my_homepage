@@ -11,7 +11,7 @@ export class SceneManager {
     this.activeScene?.resize?.(this.renderer.width, this.renderer.height);
   }
 
-  update(delta, elapsed, input) { this.activeScene?.update?.(delta, elapsed, input); }
+  update(delta, elapsed, input, introProgress=1) { this.activeScene?.update?.(delta, elapsed, input, introProgress); }
   render(renderer, elapsed, introProgress=1, atmosphereProgress=0, shipProgress=0) { this.activeScene?.render?.(renderer, elapsed, introProgress, atmosphereProgress, shipProgress); }
   resize(width, height) { this.activeScene?.resize?.(width, height); }
   dispose() { this.activeScene?.exit?.(this.renderer); this.activeScene = null; }
