@@ -231,8 +231,13 @@ assert.match(scrollController, /is-wheel-smoothing/,'scroll snap should be suspe
 assert.match(main, /new ScrollController\(\)/,'the experience should install the damped scroll controller');
 assert.match(main, /scrollController\.dispose\(\)/,'scroll controller listeners and animation should be cleaned up');
 assert.match(input, /resetOrientation\(\)/,'input should expose a complete planet-orientation reset');
-assert.match(engine, /crossedPlanetBoundary/,'the engine should detect both directions across the planet reveal boundary');
-assert.match(engine, /this\.input\.resetOrientation\(\);this\.scenes\.activeScene\?\.resetPose\?\.\(\)/,'crossing between intro and planet should reset both drag and idle orientation');
+assert.match(engine, /enteringPlanet=this\.introProgress<\.45&&next>=\.45/,'only entering the planet chapter should reset its authored opening orientation');
+assert.doesNotMatch(engine, /this\.introProgress>=\.45&&next<\.45/,'zooming out must not reset the current planet orientation');
+assert.match(engine, /this\.scenes\.update\(delta,this\.elapsed,this\.input,this\.introProgress\)/,'the active scene should receive intro progress for visibility-aware updates');
+assert.match(manager, /update\(delta, elapsed, input, introProgress=1\)/,'the scene manager should pass intro progress to the active scene');
+assert.match(scene, /update\(delta,elapsed,input,introProgress=1\)/,'the planet scene should know when it is outside the visible chapter');
+assert.match(scene, /if\(introProgress>=\.45&&!input\.reducedMotion&&!input\.dragging\)/,'planet idle rotation should pause while zoomed out so its angle is preserved');
+assert.match(engine, /this\.input\.resetOrientation\(\);this\.scenes\.activeScene\?\.resetPose\?\.\(\)/,'entering the planet chapter should restore its authored starting pose');
 assert.match(scene, /resetPose\(\)\{this\.rotation=0;this\.dragRotationX=0;this\.dragRotationY=0;\}/,'the planet scene should return to its authored opening pose');
 console.log('scroll-behavior-check: PASS');
 
