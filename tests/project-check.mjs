@@ -180,7 +180,7 @@ assert.match(main, /warpOut=1-smoothstep\(\.50,\.937,progress\)/, 'the warp fade
 assert.match(html, /class="intro-scroll-prompt"[^>]*>Skrolla nedåt för att upptäcka<\/p>/, 'the intro should show a simple scroll instruction');
 assert.doesNotMatch(html, /letter-smoke|feTurbulence|feDisplacementMap/, 'the about text should not include a smoke distortion filter');
 assert.equal((html.match(/id="universe-canvas"/g)||[]).length,1,'the experience must keep one shared WebGL canvas');
-assert.ok(styles.includes('height:420svh'), 'the scroll runway should be 40% longer before the planet reveal');
+assert.ok(styles.includes('height:700svh'), 'the scroll runway should be 40% longer before the planet reveal');
 assert.match(styles, /\.universe \{[\s\S]*?position: fixed; inset:0/, 'the same 3D universe must remain fixed to the viewport throughout scrolling');
 assert.match(main, /window\.scrollY\/Math\.max\(1,window\.innerHeight\*2\.8\)/, 'the intro should use a deliberately paced 2.8-viewport scroll runway');
 assert.match(styles, /scroll-snap-type:y proximity/, 'scroll should use proximity snapping to preserve a free, continuous feel');
@@ -290,3 +290,9 @@ assert.match(styles, /\.help-trigger:hover,[\s\S]*?\.help-trigger:focus-visible 
 assert.match(styles, /\.background-star \{[\s\S]*?opacity:0;[\s\S]*?visibility:hidden;[\s\S]*?pointer-events:none;/, 'the star easter egg should be hidden outside the planet scene by default');
 assert.match(styles, /\.universe\.is-planet-ready:not\(\.is-panel-open\) \.background-star \{[\s\S]*?opacity:1;[\s\S]*?visibility:visible;[\s\S]*?pointer-events:auto;/, 'the star easter egg should appear only while the revealed planet scene is active');
 assert.match(styles, /\.universe\.is-panel-open \.background-star \{[\s\S]*?opacity:0;[\s\S]*?visibility:hidden;[\s\S]*?pointer-events:none;/, 'the star easter egg must disappear from the About atmosphere screen');
+
+assert.match(main,/engine\.setShipProgress\(shipProgress\)/,'scroll should drive ship reveal');
+assert.match(renderer,/const SHIP_VS/,'renderer should include a dedicated ship shader');
+assert.match(renderer,/this\.ship=this\.createIndexedMesh\(shipData\(\),8\)/,'ship should use a reusable indexed mesh');
+assert.match(styles,/height:700svh/,'experience should provide ship discovery runway');
+console.log('ship-discovery-check: PASS');
