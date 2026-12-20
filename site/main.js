@@ -18,7 +18,6 @@ const introTitle=document.querySelector('#intro-title');
 const introScrollPrompt=document.querySelector('#intro-scroll-prompt');
 let lastPlanetReady=null,lastIntroHidden=null;
 const introLayer=document.querySelector('#intro-layer');
-const warpField=document.querySelector('#warp-field');
 const progressValue=document.querySelector('#progress-value');
 const progressFill=document.querySelector('#progress-fill');
 const progressTrack=document.querySelector('#progress-track');
@@ -77,14 +76,13 @@ function updateScrollExperience(){
   const languageVisible=progress<.46;
   if(languageVisible!==lastLanguageVisible){languageSwitcher?.setIntroVisible(languageVisible);helpOverlay?.setTriggerVisible(languageVisible);lastLanguageVisible=languageVisible;}
   if(introScrollPrompt)introScrollPrompt.style.setProperty('--scroll-prompt-opacity',String(1-smoothstep(.025,.22,progress)));
-  if(warpField){
-    const warpIn=smoothstep(.10,.36,progress);
-    const warpOut=1-smoothstep(.50,.937,progress);
-    const shipWarp=smoothstep(.035,.22,shipProgress)*(1-smoothstep(.78,.99,shipProgress));
-    const warpStrength=engine.input.reducedMotion||informationPanel?.isOpen?0:Math.max(warpIn*warpOut,shipWarp*.92);
-    warpField.style.opacity=String(warpStrength);
-    warpField.style.transform=`scale(${1+progress*1.85})`;
-  }
+  // A restrained optical softness follows the two camera movements; it is
+  // separate from the removed hyperspace overlay and never affects reduced motion.
+  const pullAwayBlur=shipProgress>0&&shipProgress<.22?Math.sin(Math.PI*shipProgress/.22)*.55:0;
+  const approachPhase=clamp((shipProgress-.38)/.62);
+  const approachBlur=shipProgress>=.38?Math.sin(Math.PI*approachPhase)*.62:0;
+  const cameraBlur=engine.input.reducedMotion?0:Math.max(pullAwayBlur,approachBlur);
+  canvas.style.setProperty('--camera-motion-blur',`${cameraBlur.toFixed(2)}px`);
   const planetReady=progress>=.74&&shipProgress<.025;
   if(planetReady!==lastPlanetReady){
     universe.classList.toggle('is-planet-ready',planetReady);
@@ -143,7 +141,7 @@ try{
   const scrollController=new ScrollController();
   engine=new Engine(canvas,status,errorPanel,hint);
   informationPanel=new InformationPanel(canvas.parentElement,canvas);
-  informationPanel.onOpen=()=>{engine.setAtmosphereOpen(true);universe.classList.add('is-panel-open');if(warpField)warpField.style.opacity='0';};
+  informationPanel.onOpen=()=>{engine.setAtmosphereOpen(true);universe.classList.add('is-panel-open');};
   informationPanel.onClose=()=>{engine.setAtmosphereOpen(false);universe.classList.remove('is-panel-open');requestScrollUpdate();};
   engine.input.onTap=(event)=>{
     if(!universe.classList.contains('is-planet-ready')||informationPanel.isOpen||!engine.renderer.isPlanetHit(event.clientX,event.clientY))return;

@@ -161,7 +161,7 @@ assert.match(manager, /atmosphereProgress=0/, 'the scene manager should pass atm
 assert.match(scene, /planetVisibility,atmosphereProgress/, 'the existing planet scene should pass the transition to the renderer');
 assert.match(renderer, /uniform float uAtmosphere/, 'the shared fullscreen shader should provide the moving fog field');
 assert.ok(renderer.includes('drawAtmosphereFog(elapsed,atmosphereProgress,sceneState.pointerX,sceneState.pointerY,sceneState.atmospherePulseX'), 'the fog should receive click-pulse data in the existing renderer');
-assert.match(renderer, /cameraDistance\+\(1\.075-this\.cameraDistance\)\*zoom/, 'the camera should move toward the planet atmosphere during entry');
+assert.match(renderer, /baseCameraDistance=this\.cameraDistance\+\(1\.075-this\.cameraDistance\)\*zoom/, 'the camera should move toward the planet atmosphere during entry');
 assert.ok(renderer.includes('density*.91'), 'the smoke composite should preserve a readable text center');
 assert.match(html, /class="info-panel__close"[^>]*aria-label="Stäng och återvänd till planeten"/, 'the about overlay should expose an accessible X close control');
 assert.match(html, /role="dialog" aria-modal="true"/, 'the atmospheric about experience should be announced as a modal dialog');
@@ -172,11 +172,11 @@ assert.doesNotMatch(html, /info-panel__return|Återvänd/, 'the old text return 
 assert.match(styles, /#universe-canvas:focus-visible \{ outline: none; \}/, 'keyboard focus on the full-screen canvas must not draw a viewport-sized outline');
 
 assert.match(html, /class="experience"/, 'the page should provide a scrollable experience');
-assert.match(html, /id="warp-field"/, 'the cinematic warp should share the existing universe rather than create another canvas');
-assert.ok(styles.includes('.warp-field::before'), 'the warp should include stronger light streaks');
-assert.match(styles, /repeating-conic-gradient/, 'the warp field should use lightweight radial streaks');
-assert.match(main, /warpIn=smoothstep\(\.10,\.36,progress\)/, 'the opening transition should begin earlier');
-assert.match(main, /warpOut=1-smoothstep\(\.50,\.937,progress\)/, 'the warp fade-out should last 35% longer');
+assert.doesNotMatch(html+styles+main, /warp-field|warpIn|warpOut|shipWarp/, 'the repeated hyperspace overlay must be removed completely');
+assert.match(renderer, /farCameraDistance=this\.cameraDistance\*3\.15/, 'the camera should pull well away from the planet before approaching the ship');
+assert.match(renderer, /shipProgress-\.38\)\/\.62/, 'the spacecraft approach should occupy the longer final part of the scroll sequence');
+assert.match(renderer, /shipProgress-\.40\)\/\.56/, 'the ship should reveal gradually during the approach, not at the start');
+assert.match(main, /camera-motion-blur/, 'the camera movement should use a restrained separate motion-softness treatment');
 assert.match(html, /class="intro-scroll-prompt"[^>]*>Skrolla nedåt för att upptäcka<\/p>/, 'the intro should show a simple scroll instruction');
 assert.doesNotMatch(html, /letter-smoke|feTurbulence|feDisplacementMap/, 'the about text should not include a smoke distortion filter');
 assert.equal((html.match(/id="universe-canvas"/g)||[]).length,1,'the experience must keep one shared WebGL canvas');
@@ -185,14 +185,12 @@ assert.match(styles, /\.universe \{[\s\S]*?position: fixed; inset:0/, 'the same 
 assert.match(main, /viewportScroll\/2\.8/, 'the intro should use a deliberately paced 2.8-viewport scroll runway before the ship chapter');
 assert.match(styles, /scroll-snap-type:y proximity/, 'scroll should use proximity snapping to preserve a free, continuous feel');
 assert.match(styles, /scroll-snap-stop:normal/, 'snap stops should not force abrupt jumps between stages');
-assert.match(html, /scroll-stop--warp/, 'the intro should provide a dedicated warp-stage snap point');
 assert.ok(styles.includes('width:min(68vw,980px); max-width:calc(100vw - 32px)'), 'the wordmark should be slightly smaller and fit wide viewports');
 assert.ok(styles.includes('width:min(74vw, calc(100vh * 1.5))'), 'the wordmark must fit short viewports');
 assert.match(styles, /top:46%/, 'the name should sit slightly above the viewport center');
 assert.match(main, /smoothstep\(\.10,\.46,progress\)/, 'the title should fade noticeably faster without disappearing abruptly');
 assert.match(styles, /prefers-reduced-motion: reduce/, 'the intro must retain reduced-motion support');
 assert.doesNotMatch(main+styles, /--title-blur|filter:blur\(var\(--title-blur/, 'the title should stay on compositor-friendly opacity and transform animation without scroll-driven blur');
-assert.match(styles, /mix-blend-mode:screen/, 'the hyperspace rays should blend as luminous light');
 assert.match(engine, /this\.scenes\.render\(this\.renderer,this\.elapsed,this\.introProgress,this\.atmosphereProgress,this\.shipProgress\)/, 'the engine should pass scroll, ship and atmospheric progress through its single frame loop');
 assert.match(renderer, /sceneState\.planetVisibility\?\?1/, 'the renderer should support hiding the planet while preserving the background');
 assert.match(renderer, /if\(planetVisibility<=0\|\|atmosphereProgress>=\.985\)/, 'the renderer must skip hidden planet meshes during the title-only opening and fully entered atmosphere');
@@ -212,7 +210,6 @@ assert.ok(scene.includes('(introProgress-.45)/.29'), 'the planet marble texture 
 assert.doesNotMatch(html, /intro-nebula/,'the title-only nebula layer must be removed');
 assert.doesNotMatch(styles, /\.intro-nebula|--nebula-opacity/,'the title-only nebula styles and animation must be removed');
 assert.doesNotMatch(main, /introNebula|nebulaOpacity|--nebula-opacity/,'the title-only nebula must not be updated by scroll code');
-assert.match(styles, /\.scroll-stop--warp \{ top:140svh; \}/,'the warp stage should move 40% farther into the scroll runway');
 assert.match(styles, /\.scroll-stop--planet \{ top:280svh; \}/,'the planet stage should begin after the extended 2.8 viewport runway');
 assert.match(scrollController, /Math\.abs\(event\.deltaY\)<\.05/,'small precision wheel inputs should not be discarded');
 assert.match(scrollController, /deltaY\*scale\*\.82/,'wheel input should have enough overall sensitivity to start scrolling easily');
@@ -274,7 +271,7 @@ assert.ok(styles.includes('font:400 clamp(18px,1.5vw,21px)'), 'the about paragra
 assert.ok(styles.includes('font:500 clamp(48px,6.2vw,82px)'), 'the about heading should retain its larger size');
 assert.match(styles, /user-select:none/, 'the atmospheric information copy should not be selectable');
 assert.match(styles, /-webkit-touch-callout:none/, 'the information copy should not trigger mobile text callouts');
-assert.match(main,/engine\.input\.reducedMotion\|\|informationPanel\?\.isOpen\?0:Math\.max\(warpIn\*warpOut,shipWarp\*\.92\)/,'the hyperspace layer must be suppressed for reduced motion and whenever the About atmosphere opens');
+assert.match(main,/engine\.input\.reducedMotion\?0:Math\.max\(pullAwayBlur,approachBlur\)/,'the camera softness must be disabled for reduced motion');
 assert.match(main,/planetReady!==lastPlanetReady/,'scroll-driven interaction state should only write when its threshold changes');
 assert.match(main,/introHidden!==lastIntroHidden/,'intro accessibility state should be updated only when its threshold changes');
 assert.match(styles,/\.intro-scroll-prompt[\s\S]*?font:500 11px\/1\.4 "Varela Round"/,'the scroll prompt should reuse the interaction hint type style');
