@@ -17,11 +17,11 @@ html.is-about-open { overflow-y:hidden; }
 html { background:#030914; scroll-snap-type:y proximity; scroll-padding:0; overscroll-behavior-y:contain; }
 html.is-wheel-smoothing { scroll-snap-type:none; }
 body { min-width: 320px; min-height:100svh; background: #030914; }
-.experience { position:relative; width:100%; height:700svh; scroll-snap-align:start; }
+.experience { position:relative; width:100%; height:800svh; scroll-snap-align:start; }
 .scroll-stop { position:absolute; left:0; width:1px; height:1px; pointer-events:none; scroll-snap-align:start; scroll-snap-stop:normal; }
 .scroll-stop--start { top:0; }
-.scroll-stop--planet { top:280svh; }
-.scroll-stop--ship { top:560svh; }
+.scroll-stop--planet { top:380svh; }
+.scroll-stop--ship { top:660svh; }
 /* One persistent WebGL world stays fixed while the document scrolls over it. */
 .universe {
   position: fixed; inset:0; z-index:0;
