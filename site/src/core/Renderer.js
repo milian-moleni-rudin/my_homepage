@@ -216,11 +216,13 @@ function shipData(){
   const top=points.map(p=>[p[0],typeof topY==="function"?topY(p):topY,p[1]]);
   const bottom=points.map(p=>[p[0],typeof bottomY==="function"?bottomY(p):bottomY,p[1]]);
   let cx=0,cz=0;for(const p of points){cx+=p[0];cz+=p[1];}
-  const center=[cx/points.length,(typeof topY==="function"?topY([cx/points.length,cz/points.length]):topY)+.008,cz/points.length];
+  const centerX=cx/points.length,centerZ=cz/points.length;
+  const center=[centerX,(typeof topY==="function"?topY([centerX,centerZ]):topY)+.008,centerZ];
+  const bottomCenter=[centerX,(typeof bottomY==="function"?bottomY([centerX,centerZ]):bottomY)-.008,centerZ];
   for(let i=0;i<points.length;i++){
    const j=(i+1)%points.length;
    q(center,top[i],top[j]);
-   q(bottom[j],bottom[i],[bottom[i][0],bottom[i][1]-.001,bottom[i][2]],[bottom[j][0],bottom[j][1]-.001,bottom[j][2]]);
+   q(bottomCenter,bottom[j],bottom[i]);
    q(top[i],bottom[i],bottom[j],top[j]);
   }
  };
