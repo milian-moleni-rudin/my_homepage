@@ -21,8 +21,8 @@ float fbm4(vec3 p){ float v=0.0,a=.53; for(int i=0;i<4;i++){v+=noise(p)*a;p*=2.0
 float fbm2(vec3 p){ float v=0.0,a=.56; for(int i=0;i<2;i++){v+=noise(p)*a;p*=2.03;a*=.48;} return v; }
 void main(){
  vec3 n=normalize(vNormal); vec3 viewDir=normalize(uCamera-vWorld); vec3 lightDir=normalize(uLight); vec3 localLight=normalize(uLocalLight);
- // Keep the original subtle marble texture on the planet as its permanent surface.
- // It fades away only as the camera enters the atmosphere for the About experience.
+ // Spherical, latitude-driven gas-giant bands and the original subtle marble texture
+ // remain on the planet throughout exploration, fading only as the About atmosphere begins.
  vec3 base=vec3(.025,.075,.29);
  if(uMarbleAmount>.001){
   vec3 p=normalize(vLocal);
