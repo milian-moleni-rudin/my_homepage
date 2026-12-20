@@ -6,7 +6,7 @@ const root=new URL('../',import.meta.url).pathname;
 const html=await readFile(join(root,'site/index.html'),'utf8');
 const styles=await readFile(join(root,'site/styles.css'),'utf8');
 const main=await readFile(join(root,'site/main.js'),'utf8');
-const language=await readFile(join(root,'site/src/ui/LanguageSwitcher.js'),'utf8');
+const language=await readFile(join(root,'site/src/ui/LanguageSwitcher.js'),'utf8');\nconst {toGalactic}=await import('../site/src/ui/LanguageSwitcher.js');
 const engine=await readFile(join(root,'site/src/core/Engine.js'),'utf8');
 const flagFiles=await Promise.all(['sv.png','en.png','de.png'].map(name=>readFile(join(root,'site/assets/flags',name))));
 
@@ -47,3 +47,9 @@ for(const [index,flag] of flagFiles.entries()) {
   assert.equal(flag.readUInt32BE(20),96,`flag ${index} must be 96 pixels tall`);
 }
 console.log('language-switcher-check: PASS');
+
+
+assert.match(language,/const source=this\.galacticMode\?COPY\.en:/,'galactic mode must always use English as its source language');
+assert.match(language,/const value=this\.t\(element\.dataset\.i18nAria\)/,'accessible labels must use the same galactic translation as visible text');
+assert.match(language,/document\.documentElement\.lang=this\.galacticMode\?'en-GB'/,'galactic mode should declare English as its source language');
+assert.equal(toGalactic('ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'ᔑʖᓵ↸ᒷ⎓⊣⍑╎⋮ꖌꖎᒲリ𝙹!ᑑ∷ᓭℸ⚍⍊∴̇/||⨅','the full Latin alphabet must map to Standard Galactic Alphabet glyphs');
