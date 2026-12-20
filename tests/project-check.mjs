@@ -208,7 +208,10 @@ assert.match(main,/informationPanel\.onOpen=\(\)=>\{engine\.setAtmosphereOpen\(t
 assert.ok(main.includes('titleTravel=engine.input.reducedMotion?(progress>0?1:0):smoothstep(.055,.48,progress)'), 'the title transition should respect reduced motion');
 assert.ok(main.includes('titleOffset=-titleTravel*window.innerHeight*1.22') && styles.includes('calc(-50% + var(--title-y,0px))'), 'the title should start centered and then travel above the viewport');
 assert.ok(scene.includes('(introProgress-.45)/.33'), 'the planet should reveal more gradually across the longer intro');
-assert.ok(renderer.includes('fullFrameStars(uv,aspect,uTime)'), 'the starfield should cover the full viewport independently of the 3D star cluster');
+assert.doesNotMatch(renderer,/fullFrameStars|spaceColor\+=vec3\(\.48,\.66,\.98\)\*stars/,'the background must not render a second screen-space star layer');
+assert.match(renderer,/function starData\(count=3200\)/,'the experience should use one dense, world-space spherical star shell');
+assert.match(renderer,/const radius=76\+rand\(\)\*34/,'the star shell should extend well beyond the camera path so zooming out reveals the surrounding sky');
+assert.match(renderer,/mat4Perspective\(this\.projection,Math\.PI\/4\.2,w\/h,\.1,240\)/,'the camera far plane should include the distant star shell');
 assert.doesNotMatch(html, /intro-nebula/,'the title-only nebula layer must be removed');
 assert.doesNotMatch(styles, /\.intro-nebula|--nebula-opacity/,'the title-only nebula styles and animation must be removed');
 assert.doesNotMatch(main, /introNebula|nebulaOpacity|--nebula-opacity/,'the title-only nebula must not be updated by scroll code');

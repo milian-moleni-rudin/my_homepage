@@ -187,27 +187,6 @@ precision highp float; in vec2 vUv; uniform vec2 uResolution; uniform float uTim
 float hash21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float valueNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash21(i),hash21(i+vec2(1,0)),f.x),mix(hash21(i+vec2(0,1)),hash21(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float value=0.0,amplitude=.54;for(int i=0;i<4;i++){value+=valueNoise(p)*amplitude;p=p*2.02+vec2(17.1,9.2);amplitude*=.47;}return value;}
-float fullFrameStars(vec2 uv,float aspect,float time){
- vec2 grid=uv*vec2(96.0*aspect,54.0);
- vec2 base=floor(grid);
- float brightness=0.0;
- for(int y=-1;y<=1;y++){
-  for(int x=-1;x<=1;x++){
-   vec2 cell=base+vec2(float(x),float(y));
-   float seed=hash21(cell+vec2(17.2,9.1));
-   if(seed>.92){
-    vec2 jitter=vec2(hash21(cell+vec2(3.1,7.7)),hash21(cell+vec2(8.3,2.4)));
-    vec2 delta=grid-(cell+.18+jitter*.64);
-    float radius=mix(.032,.078,hash21(cell+vec2(4.4,1.2)));
-    float core=1.0-smoothstep(radius*.18,radius,length(delta));
-    float halo=1.0-smoothstep(radius,radius*3.2,length(delta));
-    float twinkle=.82+.18*sin(time*.45+seed*6.283);
-    brightness+=(core*.88+halo*.18)*twinkle;
-   }
-  }
- }
- return brightness;
-}
 void main(){
  vec2 uv=vUv;float aspect=uResolution.x/uResolution.y;
  vec2 p=(uv-.5)*vec2(aspect,1.0);
@@ -217,7 +196,7 @@ void main(){
  float haze=exp(-dot(hazePoint*vec2(1.0,2.0),hazePoint*vec2(1.0,2.0))*8.0);
  vec3 spaceColor=vec3(.006,.014,.032)+neb*vec3(.018,.045,.10)+haze*vec3(.035,.018,.065);
  float vignette=smoothstep(1.1,.12,length(p));spaceColor*=.55+.45*vignette;
- if(uAtmosphere<.001){float stars=fullFrameStars(uv,aspect,uTime);spaceColor+=vec3(.48,.66,.98)*stars;outColor=vec4(spaceColor,1.0);return;}
+ if(uAtmosphere<.001){outColor=vec4(spaceColor,1.0);return;}
  float time=uTime;
  vec2 pointerPos=vec2(uPointer.x*aspect*.5,-uPointer.y*.5);
  vec2 pointerDelta=p-pointerPos;
@@ -309,7 +288,7 @@ function ringData(angularSegments=384, radialSegments=160){
   }
   return {vertices:new Float32Array(vertices),indices:new Uint16Array(indices)};
 }
-function starData(count=760){const data=new Float32Array(count*5);let seed=98431;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};for(let i=0;i<count;i++){const depth=12+rand()*28;data[i*5]=(rand()-.5)*depth*1.6;data[i*5+1]=(rand()-.5)*depth*.9;data[i*5+2]=-depth;data[i*5+3]=.8+rand()*1.7;data[i*5+4]=rand()*Math.PI*2;}return data;}
+function starData(count=3200){const data=new Float32Array(count*5);let seed=98431;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};for(let i=0;i<count;i++){const z=rand()*2-1;const angle=rand()*Math.PI*2;const planar=Math.sqrt(1-z*z);const radius=76+rand()*34;data[i*5]=Math.cos(angle)*planar*radius;data[i*5+1]=z*radius;data[i*5+2]=Math.sin(angle)*planar*radius;data[i*5+3]=.8+rand()*1.7;data[i*5+4]=rand()*Math.PI*2;}return data;}
 
 export class Renderer {
   constructor(canvas){
@@ -352,7 +331,7 @@ export class Renderer {
   }
   createIndexedMesh(data,components){const gl=this.gl,vao=this.track(gl.createVertexArray(),'vao'),vbo=this.track(gl.createBuffer(),'buffer'),ibo=this.track(gl.createBuffer(),'buffer');const stride=components*4;gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,data.vertices,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,data.indices,gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,stride,0);if(components===8){gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,stride,12);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,2,gl.FLOAT,false,stride,24);}else{gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,1,gl.FLOAT,false,stride,12);}gl.bindVertexArray(null);return {vao,count:data.indices.length,indexType:gl.UNSIGNED_SHORT};}
   createStars(data){const gl=this.gl,vao=this.track(gl.createVertexArray(),'vao'),vbo=this.track(gl.createBuffer(),'buffer');gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,20,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,1,gl.FLOAT,false,20,12);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,1,gl.FLOAT,false,20,16);gl.bindVertexArray(null);return {vao,count:data.length/5};}
-  resize(width,height){this.width=Math.max(1,width);this.height=Math.max(1,height);this.pixelRatio=Math.min(window.devicePixelRatio||1,this.width<700?1.25:1.6);const w=Math.round(this.width*this.pixelRatio),h=Math.round(this.height*this.pixelRatio);if(this.canvas.width!==w||this.canvas.height!==h){this.canvas.width=w;this.canvas.height=h;}this.gl.viewport(0,0,w,h);mat4Perspective(this.projection,Math.PI/4.2,w/h,.1,100);this.updateCameraDistance();}
+  resize(width,height){this.width=Math.max(1,width);this.height=Math.max(1,height);this.pixelRatio=Math.min(window.devicePixelRatio||1,this.width<700?1.25:1.6);const w=Math.round(this.width*this.pixelRatio),h=Math.round(this.height*this.pixelRatio);if(this.canvas.width!==w||this.canvas.height!==h){this.canvas.width=w;this.canvas.height=h;}this.gl.viewport(0,0,w,h);mat4Perspective(this.projection,Math.PI/4.2,w/h,.1,240);this.updateCameraDistance();}
   updateCameraDistance(){
     const aspect=this.width/this.height;
     const halfFov=Math.PI/4.2*.5;
