@@ -303,6 +303,8 @@ assert.match(main,/engine\.setShipProgress\(shipProgress\)/,'scroll should drive
 assert.match(renderer,/const SHIP_VS/,'renderer should include a dedicated ship shader');
 assert.match(renderer,/this\.ship=this\.createIndexedMesh\(shipData\(\),8\)/,'ship should use a reusable indexed mesh');
 assert.ok(renderer.includes('mat4RotationY(this.rotationY,-.48)'), 'the spacecraft should keep a fixed authored three-quarter yaw');
+assert.match(renderer,/setCamera\(pointerX=0,pointerY=0,distance=this\.cameraDistance,targetX=0,cameraY=0\)/,'the camera should support a dedicated elevated ship viewpoint');
+assert.ok(renderer.includes('const shipCameraY=shipCameraDistance*.58') && renderer.includes('shipTargetX,shipCameraY'), 'the ship chapter should look down onto the upper hull rather than from below');
 assert.ok(renderer.includes('mat4RotationX(this.rotationX,-.24)') && renderer.includes('mat4RotationZ(this.rotationZ,-.105)'), 'the spacecraft should keep a fixed cinematic pitch and roll');
 assert.doesNotMatch(renderer, /mat4RotationY\(this\.rotationY,sceneState\.reducedMotion\?0:elapsed/, 'the spacecraft must not idle-spin');
 assert.ok(renderer.includes('const rings=[[-1.38,.17],[-1.82,.235],[-2.55,.19],[-3.35,.105],[-4.12,.012]]'), 'the spacecraft should have tapered twin exhaust trails');
