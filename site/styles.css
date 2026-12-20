@@ -717,3 +717,70 @@ html.is-help-open { overflow-y:hidden; }
 @media (prefers-reduced-motion:reduce) {
   .help-overlay,.help-card { transition-duration:.01ms !important; }
 }
+
+/* Help overlay: cleaner typography, no divider rules, and indigo accents. */
+.help-card {
+  border:0;
+  box-shadow:0 24px 80px rgba(0,0,0,.28);
+}
+.help-card__topline,
+.help-card__footer {
+  border:0;
+}
+.help-card__topline { padding:0; }
+.help-card__footer { padding-top:0; }
+.help-card h2 {
+  color:#101114;
+  font-weight:750;
+}
+.help-card__lead {
+  max-width:440px;
+  margin-bottom:28px;
+  color:#17181d;
+  font-size:15px;
+  line-height:1.6;
+}
+.help-card__steps { gap:22px; }
+.help-step {
+  grid-template-columns:30px minmax(0,1fr);
+  gap:12px;
+  padding:0;
+  border:0;
+}
+.help-step__number {
+  padding-top:3px;
+  color:#4b49b8;
+  font-size:12px;
+  font-weight:750;
+  letter-spacing:.02em;
+}
+.help-step h3 {
+  margin:0 0 6px;
+  color:#111318;
+  font-size:15px;
+  font-weight:700;
+  line-height:1.4;
+}
+.help-step p {
+  color:#17181d;
+  font-size:14px;
+  line-height:1.6;
+}
+.help-card__close {
+  color:#4b49b8;
+  transition:color 140ms ease,background 140ms ease;
+}
+.help-card__close:hover {
+  color:#34328f;
+  background:rgba(75,73,184,.09);
+}
+.help-card__close:focus-visible {
+  outline-color:#4b49b8;
+}
+@media (max-width:620px) {
+  .help-card__lead { font-size:14px; }
+  .help-card__steps { gap:20px; }
+  .help-step { grid-template-columns:27px minmax(0,1fr); gap:9px; }
+  .help-step h3 { font-size:14px; }
+  .help-step p { font-size:14px; }
+}
