@@ -236,7 +236,7 @@ assert.doesNotMatch(engine, /resetPose\(\)/,'scrolling across the planet boundar
 assert.match(engine, /this\.scenes\.update\(delta,this\.elapsed,this\.input,this\.introProgress,this\.introDirection\)/,'the engine should pass scroll direction through the scene update');
 assert.match(manager, /update\(delta, elapsed, input, introProgress=1, introDirection=0\)/,'the scene manager should pass scroll direction to the active scene');
 assert.match(scene, /update\(delta,elapsed,input,introProgress=1,introDirection=0\)/,'the planet scene should receive scroll direction');
-assert.match(scene, /if\(introDirection>=0&&!input\.reducedMotion&&!input\.dragging\)/,'planet idle rotation should freeze as soon as reverse scrolling starts, before the planet shrinks');
+assert.match(scene, /if\(introProgress>=\.45&&introDirection>=0&&!input\.reducedMotion&&!input\.dragging\)/,'planet idle rotation should freeze as soon as reverse scrolling starts, before the planet shrinks');
 assert.match(scene, /resetPose\(\)\{this\.rotation=0;this\.dragRotationX=0;this\.dragRotationY=0;\}/,'the planet scene should return to its authored opening pose');
 console.log('scroll-behavior-check: PASS');
 
