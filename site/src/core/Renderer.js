@@ -175,9 +175,50 @@ void main(){vLocal=aPosition;vNormal=normalize(mat3(uModel)*aNormal);vec4 w=uMod
 `;
 const SHIP_FS = `#version 300 es
 precision highp float;in vec3 vLocal;in vec3 vNormal;in vec3 vWorld;uniform float uTime;uniform vec3 uLight;out vec4 outColor;
-void main(){vec3 n=normalize(vNormal);vec3 l=normalize(uLight);vec3 v=normalize(vec3(0.,0.,1.)-vWorld);float d=max(dot(n,l),0.);float rim=pow(1.-max(dot(n,v),0.),2.6);float seam=1.-smoothstep(.012,.035,abs(fract((vLocal.x+vLocal.z*.21)*5.)-.5));vec3 metal=mix(vec3(.24,.29,.37),vec3(.72,.77,.84),.5+.5*d)*(.94+seam*.045);float glass=step(.62,vLocal.z)*step(vLocal.z,1.18)*step(abs(vLocal.x),.30)*step(.12,vLocal.y);metal=mix(metal,vec3(.012,.026,.052),glass*.98);float red=step(1.15,abs(vLocal.x))*step(-.88,vLocal.z)*step(vLocal.z,-.18);metal=mix(metal,vec3(.43,.075,.085),red*.82);float engine=step(1.34,-vLocal.z)*step(.62,abs(vLocal.x))*step(abs(vLocal.x),1.08);vec3 color=metal*(.22+d*.92)+vec3(.19,.28,.42)*rim*.30+vec3(.20,.52,.95)*engine*(.30+.12*sin(uTime*2.));outColor=vec4(color,1.);}
+float hash31(vec3 p){p=fract(p*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
+void main(){
+ vec3 n=normalize(vNormal),l=normalize(uLight),v=normalize(vec3(0.,0.,8.)-vWorld);
+ float ndl=max(dot(n,l),0.0),ndv=max(dot(n,v),0.0);
+ vec3 h=normalize(l+v);float roughNoise=hash31(floor(vLocal*92.0));
+ float scratches=1.0-smoothstep(.02,.13,abs(fract((vLocal.x*31.0+vLocal.z*17.0)+roughNoise*.08)-.5));
+ float panelSeam=1.0-smoothstep(.008,.025,abs(fract((vLocal.x+vLocal.z*.21)*5.0)-.5));
+ vec3 alloy=mix(vec3(.17,.20,.25),vec3(.62,.67,.73),.52+.42*ndl);
+ alloy+=vec3(.11,.14,.18)*pow(max(dot(n,h),0.0),54.0)*(.72+roughNoise*.5);
+ alloy+=vec3(.18,.22,.27)*pow(1.0-ndv,3.0)*.24;
+ alloy*=.94+panelSeam*.045-scratches*.045;
+ float glass=step(.62,vLocal.z)*step(vLocal.z,1.18)*step(abs(vLocal.x),.30)*step(.12,vLocal.y);
+ alloy=mix(alloy,vec3(.008,.018,.032),glass*.98);
+ float orangeMark=smoothstep(.035,.075,n.y)*(1.0-smoothstep(.008,.035,abs(abs(vLocal.x)-1.48)))*step(-.76,vLocal.z)*step(vLocal.z,-.48);
+ alloy=mix(alloy,vec3(.92,.285,.055),orangeMark*.88);
+ float radial=length(vec2(abs(vLocal.x)-.82,vLocal.y+.015));
+ float trailMask=(1.0-smoothstep(-1.68,-1.48,vLocal.z))*(1.0-smoothstep(.205,.31,radial));
+ float trailFade=smoothstep(-4.15,-1.55,vLocal.z);
+ float core=1.0-smoothstep(.015,.095,radial);
+ vec3 flame=mix(vec3(1.0,.19,.025),vec3(1.0,.78,.42),core);
+ flame*=1.08+.12*sin(vLocal.z*8.0-uTime*5.0);
+ vec3 body=alloy*(.20+ndl*.94);
+ body+=vec3(1.0,.49,.20)*pow(max(dot(n,h),0.0),38.0)*.045;
+ vec3 color=mix(body,flame,trailMask);
+ float alpha=mix(1.0,trailFade*.92,trailMask);
+ outColor=vec4(color,alpha);
+}
 `;
-function shipData(){const v=[],idx=[];const tri=(a,b,c)=>{const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],w=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];let n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];const z=Math.hypot(...n)||1;n=n.map(x=>x/z);for(const p of [a,b,c]){v.push(...p,...n,0,0);idx.push(idx.length);}};const q=(a,b,c,d)=>{tri(a,b,c);tri(a,c,d);};const nose=[0,.12,1.72],sl=[-.48,.16,.42],sr=[.48,.16,.42],tl=[-.34,.08,-1.35],tr=[.34,.08,-1.35],bn=[0,-.12,1.55],bl=[-.36,-.14,.36],br=[.36,-.14,.36],btl=[-.25,-.08,-1.28],btr=[.25,-.08,-1.28];q(nose,sl,tl,tr);tri(nose,tr,sr);q(bn,btl,btr,br);tri(bn,br,bl);tri(bn,bl,btl);q(sl,sr,tr,tl);q(sl,nose,bn,bl);q(nose,sr,br,bn);q(tl,btl,btr,tr);const wing=side=>{const i=[side*.36,.08,-.15],root=[side*.50,.10,.55],tip=[side*2.05,.035,-.78],rear=[side*1.52,.045,-1.25],lo=p=>[p[0],p[1]-.085,p[2]];q(root,tip,rear,i);q(lo(root),lo(i),lo(rear),lo(tip));q(root,lo(root),lo(tip),tip);q(tip,lo(tip),lo(rear),rear);q(rear,lo(rear),lo(i),i);q(i,lo(i),lo(root),root);};wing(-1);wing(1);const cyl=(x,y,z,rad,len)=>{for(let k=0;k<16;k++){const a=k/16*Math.PI*2,b=(k+1)/16*Math.PI*2,p1=[x+Math.cos(a)*rad,y+Math.sin(a)*rad,z+len/2],p2=[x+Math.cos(b)*rad,y+Math.sin(b)*rad,z+len/2],p3=[x+Math.cos(b)*rad,y+Math.sin(b)*rad,z-len/2],p4=[x+Math.cos(a)*rad,y+Math.sin(a)*rad,z-len/2];q(p1,p2,p3,p4);tri([x,y,z-len/2],p3,p4);}};cyl(-.82,-.015,-1.02,.245,.88);cyl(.82,-.015,-1.02,.245,.88);q([-.66,.20,-.72],[-.98,.16,-.82],[-1.02,.10,-1.42],[-.72,.13,-1.36]);q([.66,.20,-.72],[.98,.16,-.82],[1.02,.10,-1.42],[.72,.13,-1.36]);q([-.25,.12,-.92],[-.18,.52,-1.34],[.18,.52,-1.34],[.25,.12,-.92]);return {vertices:new Float32Array(v),indices:new Uint16Array(idx)};}
+function shipData(){const v=[],idx=[];const tri=(a,b,c)=>{const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],w=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];let n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];const z=Math.hypot(...n)||1;n=n.map(x=>x/z);for(const p of [a,b,c]){v.push(...p,...n,0,0);idx.push(idx.length);}};const q=(a,b,c,d)=>{tri(a,b,c);tri(a,c,d);};const nose=[0,.12,1.72],sl=[-.48,.16,.42],sr=[.48,.16,.42],tl=[-.34,.08,-1.35],tr=[.34,.08,-1.35],bn=[0,-.12,1.55],bl=[-.36,-.14,.36],br=[.36,-.14,.36],btl=[-.25,-.08,-1.28],btr=[.25,-.08,-1.28];q(nose,sl,tl,tr);tri(nose,tr,sr);q(bn,btl,btr,br);tri(bn,br,bl);tri(bn,bl,btl);q(sl,sr,tr,tl);q(sl,nose,bn,bl);q(nose,sr,br,bn);q(tl,btl,btr,tr);const wing=side=>{const i=[side*.36,.08,-.15],root=[side*.50,.10,.55],tip=[side*2.05,.035,-.78],rear=[side*1.52,.045,-1.25],lo=p=>[p[0],p[1]-.085,p[2]];q(root,tip,rear,i);q(lo(root),lo(i),lo(rear),lo(tip));q(root,lo(root),lo(tip),tip);q(tip,lo(tip),lo(rear),rear);q(rear,lo(rear),lo(i),i);q(i,lo(i),lo(root),root);};wing(-1);wing(1);const cyl=(x,y,z,rad,len)=>{for(let k=0;k<16;k++){const a=k/16*Math.PI*2,b=(k+1)/16*Math.PI*2,p1=[x+Math.cos(a)*rad,y+Math.sin(a)*rad,z+len/2],p2=[x+Math.cos(b)*rad,y+Math.sin(b)*rad,z+len/2],p3=[x+Math.cos(b)*rad,y+Math.sin(b)*rad,z-len/2],p4=[x+Math.cos(a)*rad,y+Math.sin(a)*rad,z-len/2];q(p1,p2,p3,p4);tri([x,y,z-len/2],p3,p4);}};cyl(-.82,-.015,-1.02,.245,.88);cyl(.82,-.015,-1.02,.245,.88);q([-.66,.20,-.72],[-.98,.16,-.82],[-1.02,.10,-1.42],[-.72,.13,-1.36]);q([.66,.20,-.72],[.98,.16,-.82],[1.02,.10,-1.42],[.72,.13,-1.36]);q([-.25,.12,-.92],[-.18,.52,-1.34],[.18,.52,-1.34],[.25,.12,-.92]);
+ // Twin tapered plasma exhausts, built into the ship mesh so they share its fixed pose.
+ for(const side of [-1,1]){
+  const cx=side*.82,cy=-.015;
+  const rings=[[-1.38,.17],[-1.82,.235],[-2.55,.19],[-3.35,.105],[-4.12,.012]];
+  for(let r=0;r<rings.length-1;r++){
+   const [z0,rad0]=rings[r],[z1,rad1]=rings[r+1];
+   for(let k=0;k<12;k++){
+    const a=k/12*Math.PI*2,b=(k+1)/12*Math.PI*2;
+    const p0=[cx+Math.cos(a)*rad0,cy+Math.sin(a)*rad0,z0],p1=[cx+Math.cos(b)*rad0,cy+Math.sin(b)*rad0,z0];
+    const p2=[cx+Math.cos(b)*rad1,cy+Math.sin(b)*rad1,z1],p3=[cx+Math.cos(a)*rad1,cy+Math.sin(a)*rad1,z1];
+    q(p0,p1,p2,p3);
+   }
+  }
+ }
+ return {vertices:new Float32Array(v),indices:new Uint16Array(idx)};}
 
 const BACKGROUND_VS = `#version 300 es
 precision highp float; const vec2 P[3]=vec2[3](vec2(-1.,-1.),vec2(3.,-1.),vec2(-1.,3.)); out vec2 vUv; void main(){vec2 p=P[gl_VertexID];vUv=p*.5+.5;gl_Position=vec4(p,0.,1.);}
@@ -388,7 +429,7 @@ export class Renderer {
     const zoomT=Math.max(0,Math.min(1,atmosphereProgress/.82));const zoom=zoomT*zoomT*(3-2*zoomT);
     const baseCameraDistance=this.cameraDistance+(1.075-this.cameraDistance)*zoom*(1-shipProgress);
     this.setCamera(0,0,baseCameraDistance,shipTargetX);
-    if(shipProgress>0.001&&atmosphereProgress<.001){const reveal=Math.max(0,Math.min(1,(shipProgress-.40)/.56));const scale=.018+.982*reveal*reveal*(3-2*reveal);mat4RotationX(this.rotationX,-.12);mat4RotationY(this.rotationY,sceneState.reducedMotion?0:elapsed*.055);mat4RotationZ(this.rotationZ,-.045);mat4Translation(this.translation,-2.65,0,0);mat4Multiply(this.model,this.translation,this.rotationZ);mat4Multiply(this.model,this.model,this.rotationY);mat4Multiply(this.model,this.model,this.rotationX);mat4Scale(this.sceneScale,scale,scale,scale);mat4Multiply(this.model,this.model,this.sceneScale);this.setCamera(0,0,shipCameraDistance,shipTargetX);mat4Multiply(this.mvp,this.viewProjection,this.model);gl.useProgram(this.shipProgram);gl.bindVertexArray(this.ship.vao);gl.uniformMatrix4fv(this.locations.ship.mvp,false,this.mvp);gl.uniformMatrix4fv(this.locations.ship.model,false,this.model);gl.uniform1f(this.locations.ship.time,elapsed);gl.uniform3f(this.locations.ship.light,-.62,.76,.48);gl.drawElements(gl.TRIANGLES,this.ship.count,this.ship.indexType,0);}
+    if(shipProgress>0.001&&atmosphereProgress<.001){const reveal=Math.max(0,Math.min(1,(shipProgress-.40)/.56));const scale=.018+.982*reveal*reveal*(3-2*reveal);mat4RotationX(this.rotationX,-.24);mat4RotationY(this.rotationY,-.48);mat4RotationZ(this.rotationZ,-.105);mat4Translation(this.translation,-2.65,0,0);mat4Multiply(this.model,this.translation,this.rotationZ);mat4Multiply(this.model,this.model,this.rotationY);mat4Multiply(this.model,this.model,this.rotationX);mat4Scale(this.sceneScale,scale,scale,scale);mat4Multiply(this.model,this.model,this.sceneScale);this.setCamera(0,0,shipCameraDistance,shipTargetX);mat4Multiply(this.mvp,this.viewProjection,this.model);gl.useProgram(this.shipProgram);gl.bindVertexArray(this.ship.vao);gl.uniformMatrix4fv(this.locations.ship.mvp,false,this.mvp);gl.uniformMatrix4fv(this.locations.ship.model,false,this.model);gl.uniform1f(this.locations.ship.time,elapsed);gl.uniform3f(this.locations.ship.light,-.62,.76,.48);gl.drawElements(gl.TRIANGLES,this.ship.count,this.ship.indexType,0);}
     if(atmosphereProgress<.58){gl.useProgram(this.starProgram);gl.bindVertexArray(this.stars.vao);gl.uniformMatrix4fv(this.locations.star.vp,false,this.viewProjection);gl.uniform1f(this.locations.star.time,elapsed);gl.drawArrays(gl.POINTS,0,this.stars.count);}
     const planetFadeT=Math.max(0,Math.min(1,(shipProgress-.12)/.24));const planetFade=planetFadeT*planetFadeT*(3-2*planetFadeT);const planetVisibility=Math.max(0,Math.min(1,sceneState.planetVisibility??1))*(1-planetFade);
     if(planetVisibility<=0||atmosphereProgress>=.985){this.drawAtmosphereFog(elapsed,atmosphereProgress,sceneState.pointerX,sceneState.pointerY,sceneState.atmospherePulseX,sceneState.atmospherePulseY,sceneState.atmospherePulseAge);gl.bindVertexArray(null);this.frame++;return;}
