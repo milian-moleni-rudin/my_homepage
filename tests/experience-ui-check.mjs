@@ -63,3 +63,8 @@ assert.match(workflow,/experience-ui-check\.mjs/);
 assert.equal((html.match(/id="universe-canvas"/g)||[]).length,1);
 assert.doesNotMatch(main,/setInterval\(/);
 console.log('experience-ui-check: PASS');
+
+assert.match(css,/\.help-card \{[\s\S]*?background:#fff;[\s\S]*?border-radius:14px;/,'help panel should retain its white, softly rounded card');
+assert.match(css,/\.help-overlay__scrim \{[\s\S]*?background:rgba\(1,5,13,\.68\)/,'scrim should remain restrained');
+assert.match(css,/\.help-overlay\.is-open \.help-card \{[\s\S]*?transform:translate3d\(0,0,0\)/,'help panel should use a subtle fade and rise');
+assert.doesNotMatch(css,/backdrop-filter/,'help panel should avoid expensive blur filters');
