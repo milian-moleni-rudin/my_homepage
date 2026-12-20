@@ -113,7 +113,7 @@ export class LanguageSwitcher {
     this.buttons.forEach(button=>{
       button.hidden=button.dataset.language===this.language;
       button.setAttribute('aria-pressed',String(button.dataset.language===this.language));
-      button.setAttribute('aria-label',COPY[this.language]?.[button.dataset.i18nAria]||COPY.sv[button.dataset.i18nAria]||button.dataset.i18nAria);
+      button.setAttribute('aria-label',this.t(button.dataset.i18nAria));
     });
   }
 
