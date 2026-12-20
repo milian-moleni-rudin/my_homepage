@@ -302,5 +302,12 @@ assert.match(styles, /\.universe\.is-panel-open \.background-star \{[\s\S]*?opac
 assert.match(main,/engine\.setShipProgress\(shipProgress\)/,'scroll should drive ship reveal');
 assert.match(renderer,/const SHIP_VS/,'renderer should include a dedicated ship shader');
 assert.match(renderer,/this\.ship=this\.createIndexedMesh\(shipData\(\),8\)/,'ship should use a reusable indexed mesh');
+assert.ok(renderer.includes('mat4RotationY(this.rotationY,-.48)'), 'the spacecraft should keep a fixed authored three-quarter yaw');
+assert.ok(renderer.includes('mat4RotationX(this.rotationX,-.24)') && renderer.includes('mat4RotationZ(this.rotationZ,-.105)'), 'the spacecraft should keep a fixed cinematic pitch and roll');
+assert.doesNotMatch(renderer, /mat4RotationY\(this\.rotationY,sceneState\.reducedMotion\?0:elapsed/, 'the spacecraft must not idle-spin');
+assert.ok(renderer.includes('const rings=[[-1.38,.17],[-1.82,.235],[-2.55,.19],[-3.35,.105],[-4.12,.012]]'), 'the spacecraft should have tapered twin exhaust trails');
+assert.ok(renderer.includes('vec3(1.0,.19,.025)') && renderer.includes('vec3(1.0,.78,.42)'), 'thrusters should use warm orange-to-hot-core colors');
+assert.ok(renderer.includes('vec3(.17,.20,.25)') && renderer.includes('scratches*.045'), 'the hull should use worn metallic grey shading');
+
 assert.match(styles,/height:800svh/,'experience should provide the extended planet and ship discovery runway');
 console.log('ship-discovery-check: PASS');
