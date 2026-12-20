@@ -178,6 +178,7 @@ assert.ok(main.includes('const warpIn=smoothstep(.10,.36,progress)'), 'the openi
 assert.ok(main.includes('const warpOut=1-smoothstep(.50,.937,progress)'), 'the opening warp should fade out before the planet is fully revealed');
 assert.ok(!main.includes('shipWarp'), 'the warp must not be re-used for the spacecraft chapter');
 assert.match(renderer, /farCameraDistance=this\.cameraDistance\*3\.15/, 'the camera should pull well away from the planet before approaching the ship');
+assert.match(styles, /\.universe\.is-ship-ready:not\(\.is-panel-open\) \.experience-hud/, 'the expedition HUD should stay visible throughout the spacecraft chapter');
 assert.match(renderer, /shipProgress-\.38\)\/\.62/, 'the spacecraft approach should occupy the longer final part of the scroll sequence');
 assert.match(renderer, /shipProgress-\.40\)\/\.56/, 'the ship should reveal gradually during the approach, not at the start');
 assert.match(main, /camera-motion-blur/, 'the camera movement should use a restrained separate motion-softness treatment');

@@ -483,7 +483,8 @@ html.is-help-open { overflow-y:hidden; }
   opacity:0; visibility:hidden; transform:translate3d(0,5px,0);
   transition:opacity 260ms ease,transform 320ms ease,visibility 0s linear 260ms;
 }
-.universe.is-planet-ready:not(.is-panel-open) .experience-hud {
+.universe.is-planet-ready:not(.is-panel-open) .experience-hud,
+.universe.is-ship-ready:not(.is-panel-open) .experience-hud {
   opacity:1; visibility:visible; transform:translate3d(0,0,0);
   transition:opacity 260ms ease,transform 320ms ease,visibility 0s;
 }
