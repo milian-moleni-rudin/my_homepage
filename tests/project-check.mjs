@@ -172,7 +172,11 @@ assert.doesNotMatch(html, /info-panel__return|Återvänd/, 'the old text return 
 assert.match(styles, /#universe-canvas:focus-visible \{ outline: none; \}/, 'keyboard focus on the full-screen canvas must not draw a viewport-sized outline');
 
 assert.match(html, /class="experience"/, 'the page should provide a scrollable experience');
-assert.doesNotMatch(html+styles+main, /warp-field|warpIn|warpOut|shipWarp/, 'the repeated hyperspace overlay must be removed completely');
+assert.ok(html.includes('id="warp-field"'), 'the original cinematic warp layer should remain in the opening intro');
+assert.ok(styles.includes('.warp-field::before'), 'the warp should retain its original luminous streak design');
+assert.ok(main.includes('const warpIn=smoothstep(.10,.36,progress)'), 'the opening warp should begin at its original scroll threshold');
+assert.ok(main.includes('const warpOut=1-smoothstep(.50,.937,progress)'), 'the opening warp should fade out before the planet is fully revealed');
+assert.ok(!main.includes('shipWarp'), 'the warp must not be re-used for the spacecraft chapter');
 assert.match(renderer, /farCameraDistance=this\.cameraDistance\*3\.15/, 'the camera should pull well away from the planet before approaching the ship');
 assert.match(renderer, /shipProgress-\.38\)\/\.62/, 'the spacecraft approach should occupy the longer final part of the scroll sequence');
 assert.match(renderer, /shipProgress-\.40\)\/\.56/, 'the ship should reveal gradually during the approach, not at the start');
