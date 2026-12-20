@@ -784,3 +784,21 @@ html.is-help-open { overflow-y:hidden; }
   .help-step h3 { font-size:14px; }
   .help-step p { font-size:14px; }
 }
+
+/* Final help-panel color balance: blue intro copy, black controls and numbers. */
+.help-card__lead {
+  color:#4b49b8;
+}
+.help-step__number {
+  color:#111318;
+}
+.help-card__close {
+  color:#111318;
+}
+.help-card__close:hover {
+  color:#111318;
+  background:rgba(17,19,24,.07);
+}
+.help-card__close:focus-visible {
+  outline-color:#111318;
+}
