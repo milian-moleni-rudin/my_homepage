@@ -302,17 +302,18 @@ assert.match(styles, /\.universe\.is-panel-open \.background-star \{[\s\S]*?opac
 assert.match(main,/engine\.setShipProgress\(shipProgress\)/,'scroll should drive ship reveal');
 assert.match(renderer,/const SHIP_VS/,'renderer should include a dedicated ship shader');
 assert.match(renderer,/this\.ship=this\.createIndexedMesh\(shipData\(\),8\)/,'ship should use a reusable indexed mesh');
-assert.ok(renderer.includes('mat4RotationY(this.rotationY,-.48)'), 'the spacecraft should keep a fixed authored three-quarter yaw');
+assert.ok(renderer.includes('mat4RotationY(this.rotationY,-.68)'), 'the spacecraft should use the stronger diagonal three-quarter angle from the reference');
 assert.match(renderer,/setCamera\(pointerX=0,pointerY=0,distance=this\.cameraDistance,targetX=0,cameraY=0\)/,'the camera should support a dedicated elevated ship viewpoint');
-assert.ok(renderer.includes('const shipCameraY=shipCameraDistance*.58') && renderer.includes('shipTargetX,shipCameraY'), 'the ship chapter should look down onto the upper hull rather than from below');
-assert.ok(renderer.includes('mat4RotationX(this.rotationX,-.24)') && renderer.includes('mat4RotationZ(this.rotationZ,-.105)'), 'the spacecraft should keep a fixed cinematic pitch and roll');
+assert.ok(renderer.includes('const shipCameraY=shipCameraDistance*.88') && renderer.includes('shipTargetX,shipCameraY'), 'the ship chapter should use a noticeably elevated view of the upper hull');
+assert.ok(renderer.includes('mat4RotationX(this.rotationX,-.24)') && renderer.includes('mat4RotationZ(this.rotationZ,-.14)'), 'the spacecraft should keep a stronger cinematic bank with its fixed pitch');
 assert.doesNotMatch(renderer, /mat4RotationY\(this\.rotationY,sceneState\.reducedMotion\?0:elapsed/, 'the spacecraft must not idle-spin');
 assert.ok(renderer.includes('const rings=[[-1.60,.245],[-1.92,.285],[-2.62,.235],[-3.40,.13],[-4.18,.012]]'), 'the spacecraft should have tapered twin exhaust trails');
 assert.ok(renderer.includes('z:1.92,w:.035,top:.16,bottom:-.13') && renderer.includes('z:-1.62,w:.30,top:.25,bottom:-.34'), 'the fuselage should have substantial upper and lower hull depth');
 assert.ok(renderer.includes('const wing=[') && renderer.includes('side*2.34,-.58') && renderer.includes('prism(wing,'), 'the swept wings should be thick closed 3D surfaces, not flat triangles');
 assert.ok(renderer.includes('const finA=') && renderer.includes('finC=[side*1.02,.92,-1.47]'), 'the silhouette should include raised vertical tail stabilizers');
 assert.ok(renderer.includes('cylinder(side*.91,-.12,-1.03,.31,1.02)'), 'the engines should have substantial cylindrical nacelles');
-assert.ok(renderer.includes('const shipDistance=(2.18*1.22)'), 'the final ship framing should bring the larger craft closer to the camera');
+assert.ok(renderer.includes('const shipDistance=(1.92*1.22)'), 'the final ship framing should bring the larger craft closer to the camera');
+assert.ok(renderer.includes('scale*1.06,scale*1.06,scale*1.06'), 'the spacecraft should receive a modest final size increase after its reveal');
 assert.ok(renderer.includes('vec3(1.0,.19,.025)') && renderer.includes('vec3(1.0,.78,.42)'), 'thrusters should use warm orange-to-hot-core colors');
 assert.ok(renderer.includes('vec3(.17,.20,.25)') && renderer.includes('scratches*.045'), 'the hull should use worn metallic grey shading');
 
