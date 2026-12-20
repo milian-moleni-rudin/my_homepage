@@ -221,6 +221,7 @@ function shipData(){
   const bottomCenter=[centerX,(typeof bottomY==="function"?bottomY([centerX,centerZ]):bottomY)-.008,centerZ];
   for(let i=0;i<points.length;i++){
    const j=(i+1)%points.length;
+   // Triangulate both caps explicitly; keep the side wall as a closed quad.
    tri(center,top[i],top[j]);
    tri(bottomCenter,bottom[j],bottom[i]);
    q(top[i],bottom[i],bottom[j],top[j]);
