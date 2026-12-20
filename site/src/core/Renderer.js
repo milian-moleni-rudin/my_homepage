@@ -221,8 +221,8 @@ function shipData(){
   const bottomCenter=[centerX,(typeof bottomY==="function"?bottomY([centerX,centerZ]):bottomY)-.008,centerZ];
   for(let i=0;i<points.length;i++){
    const j=(i+1)%points.length;
-   q(center,top[i],top[j]);
-   q(bottomCenter,bottom[j],bottom[i]);
+   tri(center,top[i],top[j]);
+   tri(bottomCenter,bottom[j],bottom[i]);
    q(top[i],bottom[i],bottom[j],top[j]);
   }
  };
