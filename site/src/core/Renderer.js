@@ -21,9 +21,8 @@ float fbm4(vec3 p){ float v=0.0,a=.53; for(int i=0;i<4;i++){v+=noise(p)*a;p*=2.0
 float fbm2(vec3 p){ float v=0.0,a=.56; for(int i=0;i<2;i++){v+=noise(p)*a;p*=2.03;a*=.48;} return v; }
 void main(){
  vec3 n=normalize(vNormal); vec3 viewDir=normalize(uCamera-vWorld); vec3 lightDir=normalize(uLight); vec3 localLight=normalize(uLocalLight);
- // Spherical, latitude-driven gas-giant bands appear only during the reveal.
- // The marbled storm pattern is a reveal-only material: skip its procedural
- // noise entirely once the planet has reached its final, clean blue surface.
+ // Spherical, latitude-driven gas-giant bands and the original subtle marble texture
+ // remain on the planet throughout exploration, fading only as the About atmosphere begins.
  vec3 base=vec3(.025,.075,.29);
  if(uMarbleAmount>.001){
   vec3 p=normalize(vLocal);
@@ -368,7 +367,7 @@ export class Renderer {
     const reveal=planetVisibility*planetVisibility*(3-2*planetVisibility);
     const planetScale=.02+.98*reveal;
     const spin=sceneState.rotation;mat4RotationX(this.rotationX,.32+(sceneState.dragRotationX||0));mat4RotationY(this.rotationY,spin);mat4RotationZ(this.rotationZ,-.22);mat4Translation(this.translation,0,.12,0);mat4Multiply(this.model,this.translation,this.rotationZ);mat4Multiply(this.model,this.model,this.rotationY);mat4Multiply(this.model,this.model,this.rotationX);mat4Scale(this.sceneScale,planetScale,planetScale,planetScale);mat4Multiply(this.model,this.model,this.sceneScale);mat4Multiply(this.mvp,this.viewProjection,this.model);
-    gl.useProgram(this.planetProgram);gl.bindVertexArray(this.planet.vao);gl.uniformMatrix4fv(this.locations.planet.mvp,false,this.mvp);gl.uniformMatrix4fv(this.locations.planet.model,false,this.model);gl.uniformMatrix4fv(this.locations.planet.normal,false,this.model);gl.uniform3f(this.locations.planet.camera,this.camera[0],this.camera[1],this.camera[2]);const worldLight=this.worldLight,localLight=this.localLight;localLight[0]=this.model[0]*worldLight[0]+this.model[1]*worldLight[1]+this.model[2]*worldLight[2];localLight[1]=this.model[4]*worldLight[0]+this.model[5]*worldLight[1]+this.model[6]*worldLight[2];localLight[2]=this.model[8]*worldLight[0]+this.model[9]*worldLight[1]+this.model[10]*worldLight[2];gl.uniform3f(this.locations.planet.light,worldLight[0],worldLight[1],worldLight[2]);gl.uniform3f(this.locations.planet.localLight,localLight[0],localLight[1],localLight[2]);gl.uniform1f(this.locations.planet.time,elapsed);gl.uniform1f(this.locations.planet.marbleAmount,1.0-reveal);gl.drawElements(gl.TRIANGLES,this.planet.count,this.planet.indexType,0);
+    gl.useProgram(this.planetProgram);gl.bindVertexArray(this.planet.vao);gl.uniformMatrix4fv(this.locations.planet.mvp,false,this.mvp);gl.uniformMatrix4fv(this.locations.planet.model,false,this.model);gl.uniformMatrix4fv(this.locations.planet.normal,false,this.model);gl.uniform3f(this.locations.planet.camera,this.camera[0],this.camera[1],this.camera[2]);const worldLight=this.worldLight,localLight=this.localLight;localLight[0]=this.model[0]*worldLight[0]+this.model[1]*worldLight[1]+this.model[2]*worldLight[2];localLight[1]=this.model[4]*worldLight[0]+this.model[5]*worldLight[1]+this.model[6]*worldLight[2];localLight[2]=this.model[8]*worldLight[0]+this.model[9]*worldLight[1]+this.model[10]*worldLight[2];gl.uniform3f(this.locations.planet.light,worldLight[0],worldLight[1],worldLight[2]);gl.uniform3f(this.locations.planet.localLight,localLight[0],localLight[1],localLight[2]);gl.uniform1f(this.locations.planet.time,elapsed);const marbleFade=Math.max(0,Math.min(1,(atmosphereProgress-.02)/.12));const marbleFadeEase=marbleFade*marbleFade*(3-2*marbleFade);gl.uniform1f(this.locations.planet.marbleAmount,1.0-marbleFadeEase);gl.drawElements(gl.TRIANGLES,this.planet.count,this.planet.indexType,0);
     // The full-screen fog takes over progressively. Retire the expensive
     // outer shells as the camera enters them instead of drawing them behind fog.
     if(atmosphereProgress<.52){

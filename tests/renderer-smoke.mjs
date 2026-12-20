@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { Renderer } from '../site/src/core/Renderer.js';
 
-const calls = { arrays: 0, elements: 0, deleted: 0, uploaded: [], shaders: [] };
+const calls = { arrays: 0, elements: 0, deleted: 0, uploaded: [], shaders: [], uniforms: [] };
 let nextId = 0;
 const gl = {
   ARRAY_BUFFER: 34962, ELEMENT_ARRAY_BUFFER: 34963, STATIC_DRAW: 35044, FLOAT: 5126,
@@ -16,7 +16,7 @@ const gl = {
   bindVertexArray() {}, bindBuffer() {}, bufferData(_target, data) { calls.uploaded.push(data.byteLength); },
   enableVertexAttribArray() {}, vertexAttribPointer() {}, enable() {}, disable() {}, depthFunc() {}, blendFunc() {},
   getUniformLocation: (_program, name) => ({ name }), viewport() {}, clearColor() {}, clear() {},
-  bindFramebuffer() {}, useProgram() {}, uniform2f() {}, uniform1f() {}, uniformMatrix4fv() {}, uniform3f() {},
+  bindFramebuffer() {}, useProgram() {}, uniform2f() {}, uniform1f(location, value) { calls.uniforms.push({ name: location?.name, value }); }, uniformMatrix4fv() {}, uniform3f() {},
   drawArrays() { calls.arrays++; }, drawElements() { calls.elements++; }, depthMask() {},
   deleteProgram() { calls.deleted++; }, deleteBuffer() { calls.deleted++; }, deleteVertexArray() { calls.deleted++; }
 };
@@ -41,9 +41,13 @@ renderer.render(1.35, { rotation: 0.1, pointerX: 0, pointerY: 0, dragRotationX: 
 assert.equal(calls.elements, 4, 'the planet, atmosphere, clouds and rings must not render during the title-only intro');
 assert.equal(calls.arrays, 4, 'the same background and starfield must continue rendering during the intro');
 renderer.render(1.45, { rotation: 0.1, pointerX: 0, pointerY: 0, dragRotationX: 0, planetVisibility: 1 });
+const normalPlanetMarble=calls.uniforms.filter(entry=>entry.name==='uMarbleAmount').at(-1);
+assert.equal(normalPlanetMarble?.value,1,'the planet marble texture should remain fully visible in its normal exploration state');
 assert.equal(calls.elements, 8, 'all four original planet meshes should return after the intro');
 
 renderer.render(1.50, { rotation: 0.1, pointerX: 0, pointerY: 0, dragRotationX: 0, planetVisibility: 1, atmosphereProgress: .6 });
+const enteringAboutMarble=calls.uniforms.filter(entry=>entry.name==='uMarbleAmount').at(-1);
+assert.equal(enteringAboutMarble?.value,0,'the marble texture should be fully hidden during the About atmosphere animation');
 assert.equal(calls.arrays, 8, 'the entering atmosphere should render its background and fog without drawing the distant starfield');
 assert.equal(calls.elements, 10, 'the planet and rings should remain visible until the camera reaches the atmosphere');
 renderer.render(1.55, { rotation: 0.1, pointerX: 0, pointerY: 0, dragRotationX: 0, planetVisibility: 1, atmosphereProgress: 1 });
