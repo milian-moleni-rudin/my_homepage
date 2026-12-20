@@ -6,7 +6,8 @@ const root=new URL('../',import.meta.url).pathname;
 const html=await readFile(join(root,'site/index.html'),'utf8');
 const styles=await readFile(join(root,'site/styles.css'),'utf8');
 const main=await readFile(join(root,'site/main.js'),'utf8');
-const language=await readFile(join(root,'site/src/ui/LanguageSwitcher.js'),'utf8');\nconst {toGalactic}=await import('../site/src/ui/LanguageSwitcher.js');
+const language=await readFile(join(root,'site/src/ui/LanguageSwitcher.js'),'utf8');
+const {toGalactic}=await import('../site/src/ui/LanguageSwitcher.js');
 const engine=await readFile(join(root,'site/src/core/Engine.js'),'utf8');
 const flagFiles=await Promise.all(['sv.png','en.png','de.png'].map(name=>readFile(join(root,'site/assets/flags',name))));
 
