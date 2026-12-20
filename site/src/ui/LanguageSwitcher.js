@@ -62,7 +62,7 @@ const COPY = {
 };
 
 const GALACTIC = {a:'ᔑ',b:'ʖ',c:'ᓵ',d:'↸',e:'ᒷ',f:'⎓',g:'⊣',h:'⍑',i:'╎',j:'⋮',k:'ꖌ',l:'ꖎ',m:'ᒲ',n:'リ',o:'𝙹',p:'!',q:'ᑑ',r:'∷',s:'ᓭ',t:'ℸ',u:'⚍',v:'⍊',w:'∴',x:'̇/',y:'||',z:'⨅'};
-const toGalactic = value => [...String(value)].map(character => GALACTIC[character.toLowerCase()] ?? character).join('');
+export const toGalactic = value => [...String(value)].map(character => GALACTIC[character.toLowerCase()] ?? character).join('');
 
 export class LanguageSwitcher {
   constructor() {
@@ -86,7 +86,7 @@ export class LanguageSwitcher {
 
   get isOpen() { return this.root?.classList.contains('is-open')||false; }
 
-  t(key) { const value=COPY[this.language]?.[key]||COPY.sv[key]||key;return this.galacticMode?toGalactic(value):value; }
+  t(key) { const source=this.galacticMode?COPY.en:(COPY[this.language]||COPY.sv);const value=source[key]||COPY.en[key]||key;return this.galacticMode?toGalactic(value):value; }
 
   handleTriggerClick() {
     if(this.galacticMode){this.toggle();return;}
@@ -98,13 +98,13 @@ export class LanguageSwitcher {
   }
 
   apply() {
-    document.documentElement.lang=this.language==='en'?'en-GB':this.language==='de'?'de':'sv';
+    document.documentElement.lang=this.galacticMode?'en-GB':this.language==='en'?'en-GB':this.language==='de'?'de':'sv';
     document.querySelectorAll('[data-i18n]').forEach(element=>{
       const value=this.t(element.dataset.i18n);
       if(value)element.textContent=value;
     });
     document.querySelectorAll('[data-i18n-aria]').forEach(element=>{
-      const value=COPY[this.language]?.[element.dataset.i18nAria]||COPY.sv[element.dataset.i18nAria]||element.dataset.i18nAria;
+      const value=this.t(element.dataset.i18nAria);
       if(value)element.setAttribute('aria-label',value);
     });
     this.root?.querySelectorAll('[data-current-flag]').forEach(flag=>{
