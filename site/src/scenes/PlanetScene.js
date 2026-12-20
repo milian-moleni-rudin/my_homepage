@@ -7,7 +7,7 @@ export class PlanetScene {
     this.elapsed=elapsed;this.reducedMotion=input.reducedMotion;
     // Freeze at the start of reverse scrolling, before the planet begins to shrink.
     // Keep that exact orientation through the entire zoom-out; never reset on re-entry.
-    if(introDirection>=0&&!input.reducedMotion&&!input.dragging)this.rotation+=delta*this.rotationSpeed;
+    if(introProgress>=.45&&introDirection>=0&&!input.reducedMotion&&!input.dragging)this.rotation+=delta*this.rotationSpeed;
     this.pointerX=input.pointerX;this.pointerY=input.pointerY;
     this.dragRotationX=input.dragRotationX;this.dragRotationY=input.dragRotationY;
   }
