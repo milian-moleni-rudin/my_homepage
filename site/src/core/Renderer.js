@@ -187,6 +187,27 @@ precision highp float; in vec2 vUv; uniform vec2 uResolution; uniform float uTim
 float hash21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float valueNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash21(i),hash21(i+vec2(1,0)),f.x),mix(hash21(i+vec2(0,1)),hash21(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float value=0.0,amplitude=.54;for(int i=0;i<4;i++){value+=valueNoise(p)*amplitude;p=p*2.02+vec2(17.1,9.2);amplitude*=.47;}return value;}
+float fullFrameStars(vec2 uv,float aspect,float time){
+ vec2 grid=uv*vec2(96.0*aspect,54.0);
+ vec2 base=floor(grid);
+ float brightness=0.0;
+ for(int y=-1;y<=1;y++){
+  for(int x=-1;x<=1;x++){
+   vec2 cell=base+vec2(float(x),float(y));
+   float seed=hash21(cell+vec2(17.2,9.1));
+   if(seed>.92){
+    vec2 jitter=vec2(hash21(cell+vec2(3.1,7.7)),hash21(cell+vec2(8.3,2.4)));
+    vec2 delta=grid-(cell+.18+jitter*.64);
+    float radius=mix(.032,.078,hash21(cell+vec2(4.4,1.2)));
+    float core=1.0-smoothstep(radius*.18,radius,length(delta));
+    float halo=1.0-smoothstep(radius,radius*3.2,length(delta));
+    float twinkle=.82+.18*sin(time*.45+seed*6.283);
+    brightness+=(core*.88+halo*.18)*twinkle;
+   }
+  }
+ }
+ return brightness;
+}
 void main(){
  vec2 uv=vUv;float aspect=uResolution.x/uResolution.y;
  vec2 p=(uv-.5)*vec2(aspect,1.0);
@@ -196,7 +217,7 @@ void main(){
  float haze=exp(-dot(hazePoint*vec2(1.0,2.0),hazePoint*vec2(1.0,2.0))*8.0);
  vec3 spaceColor=vec3(.006,.014,.032)+neb*vec3(.018,.045,.10)+haze*vec3(.035,.018,.065);
  float vignette=smoothstep(1.1,.12,length(p));spaceColor*=.55+.45*vignette;
- if(uAtmosphere<.001){outColor=vec4(spaceColor,1.0);return;}
+ if(uAtmosphere<.001){float stars=fullFrameStars(uv,aspect,uTime);spaceColor+=vec3(.48,.66,.98)*stars;outColor=vec4(spaceColor,1.0);return;}
  float time=uTime;
  vec2 pointerPos=vec2(uPointer.x*aspect*.5,-uPointer.y*.5);
  vec2 pointerDelta=p-pointerPos;
