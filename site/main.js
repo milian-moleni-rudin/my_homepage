@@ -18,6 +18,7 @@ const introTitle=document.querySelector('#intro-title');
 const introScrollPrompt=document.querySelector('#intro-scroll-prompt');
 let lastPlanetReady=null,lastIntroHidden=null;
 const introLayer=document.querySelector('#intro-layer');
+const warpField=document.querySelector('#warp-field');
 const progressValue=document.querySelector('#progress-value');
 const progressFill=document.querySelector('#progress-fill');
 const progressTrack=document.querySelector('#progress-track');
@@ -83,6 +84,13 @@ function updateScrollExperience(){
   const approachBlur=shipProgress>=.38?Math.sin(Math.PI*approachPhase)*.62:0;
   const cameraBlur=engine.input.reducedMotion?0:Math.max(pullAwayBlur,approachBlur);
   canvas.style.setProperty('--camera-motion-blur',`${cameraBlur.toFixed(2)}px`);
+  if(warpField){
+    const warpIn=smoothstep(.10,.36,progress);
+    const warpOut=1-smoothstep(.50,.937,progress);
+    const warpStrength=engine.input.reducedMotion||informationPanel?.isOpen?0:warpIn*warpOut;
+    warpField.style.opacity=String(warpStrength);
+    warpField.style.transform=`scale(${1+progress*1.85})`;
+  }
   const planetReady=progress>=.78&&shipProgress<.025;
   if(planetReady!==lastPlanetReady){
     universe.classList.toggle('is-planet-ready',planetReady);
