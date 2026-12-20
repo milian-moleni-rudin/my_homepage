@@ -193,7 +193,7 @@ assert.match(main, /smoothstep\(\.10,\.46,progress\)/, 'the title should fade no
 assert.match(styles, /prefers-reduced-motion: reduce/, 'the intro must retain reduced-motion support');
 assert.doesNotMatch(main+styles, /--title-blur|filter:blur\(var\(--title-blur/, 'the title should stay on compositor-friendly opacity and transform animation without scroll-driven blur');
 assert.match(styles, /mix-blend-mode:screen/, 'the hyperspace rays should blend as luminous light');
-assert.match(engine, /this\.scenes\.render\(this\.renderer,this\.elapsed,this\.introProgress,this\.atmosphereProgress\)/, 'the engine should pass both scroll and atmospheric progress through its single frame loop');
+assert.match(engine, /this\.scenes\.render\(this\.renderer,this\.elapsed,this\.introProgress,this\.atmosphereProgress,this\.shipProgress\)/, 'the engine should pass scroll, ship and atmospheric progress through its single frame loop');
 assert.match(renderer, /sceneState\.planetVisibility\?\?1/, 'the renderer should support hiding the planet while preserving the background');
 assert.match(renderer, /if\(planetVisibility<=0\|\|atmosphereProgress>=\.985\)/, 'the renderer must skip hidden planet meshes during the title-only opening and fully entered atmosphere');
 assert.equal((renderer.match(/this\.stars=this\.createStars\(starData\(\)\)/g)||[]).length,1,'the intro and planet must share the exact same starfield instance');
