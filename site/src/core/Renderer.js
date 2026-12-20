@@ -168,6 +168,17 @@ const STAR_FS = `#version 300 es
 precision highp float; in float vAlpha; out vec4 outColor;
 void main(){vec2 p=gl_PointCoord-.5;float d=length(p);float a=(1.0-smoothstep(.12,.5,d))*vAlpha;outColor=vec4(vec3(.68,.82,1.0),a);}
 `;
+
+const SHIP_VS = `#version 300 es
+precision highp float;layout(location=0) in vec3 aPosition;layout(location=1) in vec3 aNormal;layout(location=2) in vec2 aUv;uniform mat4 uMvp;uniform mat4 uModel;out vec3 vLocal;out vec3 vNormal;out vec3 vWorld;
+void main(){vLocal=aPosition;vNormal=normalize(mat3(uModel)*aNormal);vec4 w=uModel*vec4(aPosition,1.0);vWorld=w.xyz;gl_Position=uMvp*vec4(aPosition,1.0);}
+`;
+const SHIP_FS = `#version 300 es
+precision highp float;in vec3 vLocal;in vec3 vNormal;in vec3 vWorld;uniform float uTime;uniform vec3 uLight;out vec4 outColor;
+void main(){vec3 n=normalize(vNormal);vec3 l=normalize(uLight);vec3 v=normalize(vec3(0.,0.,1.)-vWorld);float d=max(dot(n,l),0.);float rim=pow(1.-max(dot(n,v),0.),2.6);float seam=1.-smoothstep(.012,.035,abs(fract((vLocal.x+vLocal.z*.21)*5.)-.5));vec3 metal=mix(vec3(.24,.29,.37),vec3(.72,.77,.84),.5+.5*d)*(.94+seam*.045);float glass=step(.62,vLocal.z)*step(vLocal.z,1.18)*step(abs(vLocal.x),.30)*step(.12,vLocal.y);metal=mix(metal,vec3(.012,.026,.052),glass*.98);float red=step(1.15,abs(vLocal.x))*step(-.88,vLocal.z)*step(vLocal.z,-.18);metal=mix(metal,vec3(.43,.075,.085),red*.82);float engine=step(1.34,-vLocal.z)*step(.62,abs(vLocal.x))*step(abs(vLocal.x),1.08);vec3 color=metal*(.22+d*.92)+vec3(.19,.28,.42)*rim*.30+vec3(.20,.52,.95)*engine*(.30+.12*sin(uTime*2.));outColor=vec4(color,1.);}
+`;
+function shipData(){const v=[],idx=[];const tri=(a,b,c)=>{const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],w=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];let n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];const z=Math.hypot(...n)||1;n=n.map(x=>x/z);for(const p of [a,b,c]){v.push(...p,...n,0,0);idx.push(idx.length);}};const q=(a,b,c,d)=>{tri(a,b,c);tri(a,c,d);};const nose=[0,.12,1.72],sl=[-.48,.16,.42],sr=[.48,.16,.42],tl=[-.34,.08,-1.35],tr=[.34,.08,-1.35],bn=[0,-.12,1.55],bl=[-.36,-.14,.36],br=[.36,-.14,.36],btl=[-.25,-.08,-1.28],btr=[.25,-.08,-1.28];q(nose,sl,tl,tr);tri(nose,tr,sr);q(bn,btl,btr,br);tri(bn,br,bl);tri(bn,bl,btl);q(sl,sr,tr,tl);q(sl,nose,bn,bl);q(nose,sr,br,bn);q(tl,btl,btr,tr);const wing=side=>{const i=[side*.36,.08,-.15],root=[side*.50,.10,.55],tip=[side*2.05,.035,-.78],rear=[side*1.52,.045,-1.25],lo=p=>[p[0],p[1]-.085,p[2]];q(root,tip,rear,i);q(lo(root),lo(i),lo(rear),lo(tip));q(root,lo(root),lo(tip),tip);q(tip,lo(tip),lo(rear),rear);q(rear,lo(rear),lo(i),i);q(i,lo(i),lo(root),root);};wing(-1);wing(1);const cyl=(x,y,z,rad,len)=>{for(let k=0;k<16;k++){const a=k/16*Math.PI*2,b=(k+1)/16*Math.PI*2,p1=[x+Math.cos(a)*rad,y+Math.sin(a)*rad,z+len/2],p2=[x+Math.cos(b)*rad,y+Math.sin(b)*rad,z+len/2],p3=[x+Math.cos(b)*rad,y+Math.sin(b)*rad,z-len/2],p4=[x+Math.cos(a)*rad,y+Math.sin(a)*rad,z-len/2];q(p1,p2,p3,p4);tri([x,y,z-len/2],p3,p4);}};cyl(-.82,-.015,-1.02,.245,.88);cyl(.82,-.015,-1.02,.245,.88);q([-.66,.20,-.72],[-.98,.16,-.82],[-1.02,.10,-1.42],[-.72,.13,-1.36]);q([.66,.20,-.72],[.98,.16,-.82],[1.02,.10,-1.42],[.72,.13,-1.36]);q([-.25,.12,-.92],[-.18,.52,-1.34],[.18,.52,-1.34],[.25,.12,-.92]);return {vertices:new Float32Array(v),indices:new Uint16Array(idx)};}
+
 const BACKGROUND_VS = `#version 300 es
 precision highp float; const vec2 P[3]=vec2[3](vec2(-1.,-1.),vec2(3.,-1.),vec2(-1.,3.)); out vec2 vUv; void main(){vec2 p=P[gl_VertexID];vUv=p*.5+.5;gl_Position=vec4(p,0.,1.);}
 `;
@@ -299,19 +310,22 @@ export class Renderer {
     this.ringProgram=this.track(program(gl,RING_VS,RING_FS),'program');
     this.cloudProgram=this.track(program(gl,CLOUD_VS,CLOUD_FS),'program');
     this.starProgram=this.track(program(gl,STAR_VS,STAR_FS),'program');
+    this.shipProgram=this.track(program(gl,SHIP_VS,SHIP_FS),'program');
     this.backgroundVao=this.track(gl.createVertexArray(),'vao');
     this.planet=this.createIndexedMesh(sphereData(),8);
     this.atmosphere=this.createIndexedMesh(sphereData(72,112),8);
     this.cloudShell=this.createIndexedMesh(sphereData(88,128),8);
     this.ring=this.createIndexedMesh(ringData(),4);
     this.stars=this.createStars(starData());
+    this.ship=this.createIndexedMesh(shipData(),8);
     this.locations={
       bg:{resolution:uniform(gl,this.backgroundProgram,'uResolution'),time:uniform(gl,this.backgroundProgram,'uTime'),atmosphere:uniform(gl,this.backgroundProgram,'uAtmosphere'),pointer:uniform(gl,this.backgroundProgram,'uPointer'),click:uniform(gl,this.backgroundProgram,'uClick'),clickAge:uniform(gl,this.backgroundProgram,'uClickAge')},
       planet:{mvp:uniform(gl,this.planetProgram,'uMvp'),model:uniform(gl,this.planetProgram,'uModel'),normal:uniform(gl,this.planetProgram,'uNormalMatrix'),camera:uniform(gl,this.planetProgram,'uCamera'),time:uniform(gl,this.planetProgram,'uTime'),light:uniform(gl,this.planetProgram,'uLight'),localLight:uniform(gl,this.planetProgram,'uLocalLight'),marbleAmount:uniform(gl,this.planetProgram,'uMarbleAmount')},
       atmosphere:{mvp:uniform(gl,this.atmosphereProgram,'uMvp'),modelView:uniform(gl,this.atmosphereProgram,'uModelView'),viewLight:uniform(gl,this.atmosphereProgram,'uViewLight')},
       ring:{mvp:uniform(gl,this.ringProgram,'uMvp'),time:uniform(gl,this.ringProgram,'uTime'),localLight:uniform(gl,this.ringProgram,'uLocalLight')},
       cloud:{mvp:uniform(gl,this.cloudProgram,'uMvp'),modelView:uniform(gl,this.cloudProgram,'uModelView'),time:uniform(gl,this.cloudProgram,'uTime'),localLight:uniform(gl,this.cloudProgram,'uLocalLight')},
-      star:{vp:uniform(gl,this.starProgram,'uViewProjection'),time:uniform(gl,this.starProgram,'uTime')}
+      star:{vp:uniform(gl,this.starProgram,'uViewProjection'),time:uniform(gl,this.starProgram,'uTime')},
+      ship:{mvp:uniform(gl,this.shipProgram,'uMvp'),model:uniform(gl,this.shipProgram,'uModel'),time:uniform(gl,this.shipProgram,'uTime'),light:uniform(gl,this.shipProgram,'uLight')}
     };
     gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
   }
@@ -325,7 +339,7 @@ export class Renderer {
     // Fit the complete outer ring radius with a calm margin on portrait and landscape screens.
     this.cameraDistance=(2.04*1.30)/(Math.tan(halfFov)*Math.max(.35,limitingAxis));
   }
-  setCamera(pointerX=0,pointerY=0,distance=this.cameraDistance){this.camera[0]=pointerX*.12;this.camera[1]=-pointerY*.08;this.camera[2]=distance;mat4LookAt(this.view,this.camera,this.target,this.up);mat4Multiply(this.viewProjection,this.projection,this.view);}
+  setCamera(pointerX=0,pointerY=0,distance=this.cameraDistance,targetX=0){this.target[0]=targetX;this.camera[0]=targetX+pointerX*.12;this.camera[1]=-pointerY*.08;this.camera[2]=distance;mat4LookAt(this.view,this.camera,this.target,this.up);mat4Multiply(this.viewProjection,this.projection,this.view);}
   isPlanetHit(clientX,clientY){
     const rect=this.canvas.getBoundingClientRect();
     const centerX=rect.left+rect.width*.5;
@@ -358,11 +372,17 @@ export class Renderer {
   }
   render(elapsed,sceneState){const gl=this.gl;gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,this.canvas.width,this.canvas.height);gl.clearColor(.003,.008,.02,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     gl.disable(gl.DEPTH_TEST);gl.useProgram(this.backgroundProgram);gl.bindVertexArray(this.backgroundVao);gl.uniform2f(this.locations.bg.resolution,this.canvas.width,this.canvas.height);gl.uniform1f(this.locations.bg.time,elapsed);gl.uniform1f(this.locations.bg.atmosphere,0);gl.uniform1f(this.locations.bg.clickAge,10);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);
+    const shipProgress=Math.max(0,Math.min(1,sceneState.shipProgress??0));
+    const shipEase=shipProgress*shipProgress*(3-2*shipProgress);
+    const shipDistance=(2.18*1.34)/(Math.tan(Math.PI/4.2*.5)*Math.max(.35,Math.min(1,this.width/this.height)));
+    const shipCameraDistance=this.cameraDistance*2.65+(shipDistance-this.cameraDistance*2.65)*shipEase;
+    const shipTargetX=-2.65*shipEase;
     const atmosphereProgress=Math.max(0,Math.min(1,sceneState.atmosphereProgress??0));
     const zoomT=Math.max(0,Math.min(1,atmosphereProgress/.82));const zoom=zoomT*zoomT*(3-2*zoomT);
-    this.setCamera(0,0,this.cameraDistance+(1.075-this.cameraDistance)*zoom);
+    this.setCamera(0,0,this.cameraDistance+(1.075-this.cameraDistance)*zoom*(1-shipProgress),shipTargetX);
+    if(shipProgress>0.001&&atmosphereProgress<.001){const reveal=Math.max(0,Math.min(1,(shipProgress-.08)/.72));const scale=.018+.982*reveal*reveal*(3-2*reveal);mat4RotationX(this.rotationX,-.12);mat4RotationY(this.rotationY,elapsed*.055);mat4RotationZ(this.rotationZ,-.045);mat4Translation(this.translation,-2.65,0,0);mat4Multiply(this.model,this.translation,this.rotationZ);mat4Multiply(this.model,this.model,this.rotationY);mat4Multiply(this.model,this.model,this.rotationX);mat4Scale(this.sceneScale,scale,scale,scale);mat4Multiply(this.model,this.model,this.sceneScale);this.setCamera(0,0,shipCameraDistance,shipTargetX);mat4Multiply(this.mvp,this.viewProjection,this.model);gl.useProgram(this.shipProgram);gl.bindVertexArray(this.ship.vao);gl.uniformMatrix4fv(this.locations.ship.mvp,false,this.mvp);gl.uniformMatrix4fv(this.locations.ship.model,false,this.model);gl.uniform1f(this.locations.ship.time,elapsed);gl.uniform3f(this.locations.ship.light,-.62,.76,.48);gl.drawElements(gl.TRIANGLES,this.ship.count,this.ship.indexType,0);}
     if(atmosphereProgress<.58){gl.useProgram(this.starProgram);gl.bindVertexArray(this.stars.vao);gl.uniformMatrix4fv(this.locations.star.vp,false,this.viewProjection);gl.uniform1f(this.locations.star.time,elapsed);gl.drawArrays(gl.POINTS,0,this.stars.count);}
-    const planetVisibility=Math.max(0,Math.min(1,sceneState.planetVisibility??1));
+    const planetVisibility=Math.max(0,Math.min(1,sceneState.planetVisibility??1))*(1-Math.max(0,Math.min(1,shipProgress/.24))**2*(3-2*Math.max(0,Math.min(1,shipProgress/.24))));
     if(planetVisibility<=0||atmosphereProgress>=.985){this.drawAtmosphereFog(elapsed,atmosphereProgress,sceneState.pointerX,sceneState.pointerY,sceneState.atmospherePulseX,sceneState.atmospherePulseY,sceneState.atmospherePulseAge);gl.bindVertexArray(null);this.frame++;return;}
     const reveal=planetVisibility*planetVisibility*(3-2*planetVisibility);
     const planetScale=.02+.98*reveal;
