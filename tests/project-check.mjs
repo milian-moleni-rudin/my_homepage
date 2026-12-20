@@ -309,6 +309,10 @@ assert.match(renderer,/this\.ship=this\.createIndexedMesh\(shipData\(\),8\)/,'sh
 assert.ok(renderer.includes('mat4RotationY(this.rotationY,-.68)'), 'the spacecraft should use the stronger diagonal three-quarter angle from the reference');
 assert.match(renderer,/setCamera\(pointerX=0,pointerY=0,distance=this\.cameraDistance,targetX=0,cameraY=0\)/,'the camera should support a dedicated elevated ship viewpoint');
 assert.ok(renderer.includes('const shipCameraY=shipCameraDistance*.88') && renderer.includes('shipTargetX,shipCameraY'), 'the ship chapter should use a noticeably elevated view of the upper hull');
+assert.ok(renderer.includes('this.setCamera(0,0,baseCameraDistance,0);'), 'the planet should keep a centered, level camera independent of ship framing');
+const shipCameraRestore=renderer.indexOf('this.setCamera(0,0,baseCameraDistance,0);',renderer.indexOf('const shipCameraY'));
+assert.ok(shipCameraRestore>renderer.indexOf('const shipCameraY') && shipCameraRestore<renderer.indexOf('if(atmosphereProgress<.58)',shipCameraRestore), 'the renderer must restore the planet camera immediately after the elevated ship pass and before drawing stars/planet');
+
 assert.ok(renderer.includes('mat4RotationX(this.rotationX,-.24)') && renderer.includes('mat4RotationZ(this.rotationZ,-.14)'), 'the spacecraft should keep a stronger cinematic bank with its fixed pitch');
 assert.doesNotMatch(renderer, /mat4RotationY\(this\.rotationY,sceneState\.reducedMotion\?0:elapsed/, 'the spacecraft must not idle-spin');
 assert.ok(renderer.includes('const rings=[[-1.60,.245],[-1.92,.285],[-2.62,.235],[-3.40,.13],[-4.18,.012]]'), 'the spacecraft should have tapered twin exhaust trails');
