@@ -507,7 +507,7 @@ export class Renderer {
   render(elapsed,sceneState){const gl=this.gl;gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,this.canvas.width,this.canvas.height);gl.clearColor(.003,.008,.02,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     gl.disable(gl.DEPTH_TEST);gl.useProgram(this.backgroundProgram);gl.bindVertexArray(this.backgroundVao);gl.uniform2f(this.locations.bg.resolution,this.canvas.width,this.canvas.height);gl.uniform1f(this.locations.bg.time,elapsed);gl.uniform1f(this.locations.bg.atmosphere,0);gl.uniform1f(this.locations.bg.clickAge,10);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);
     const shipProgress=Math.max(0,Math.min(1,sceneState.shipProgress??0));
-    const shipDistance=(2.18*1.22)/(Math.tan(Math.PI/4.2*.5)*Math.max(.35,Math.min(1,this.width/this.height)));
+    const shipDistance=(1.92*1.22)/(Math.tan(Math.PI/4.2*.5)*Math.max(.35,Math.min(1,this.width/this.height)));
     // Three distinct beats: pull away from the planet, hold in open space,
     // then make a long, deliberate approach to the spacecraft.
     const pullAwayT=Math.max(0,Math.min(1,shipProgress/.22));
@@ -522,8 +522,8 @@ export class Renderer {
     const zoomT=Math.max(0,Math.min(1,atmosphereProgress/.82));const zoom=zoomT*zoomT*(3-2*zoomT);
     const baseCameraDistance=this.cameraDistance+(1.075-this.cameraDistance)*zoom*(1-shipProgress);
     this.setCamera(0,0,baseCameraDistance,shipTargetX);
-    if(shipProgress>0.001&&atmosphereProgress<.001){const reveal=Math.max(0,Math.min(1,(shipProgress-.40)/.56));const scale=.018+.982*reveal*reveal*(3-2*reveal);mat4RotationX(this.rotationX,-.24);mat4RotationY(this.rotationY,-.48);mat4RotationZ(this.rotationZ,-.105);mat4Translation(this.translation,-2.65,0,0);mat4Multiply(this.model,this.translation,this.rotationZ);mat4Multiply(this.model,this.model,this.rotationY);mat4Multiply(this.model,this.model,this.rotationX);mat4Scale(this.sceneScale,scale,scale,scale);mat4Multiply(this.model,this.model,this.sceneScale);// Raise the ship camera above the hull so the broad top surfaces, cockpit and wing geometry read clearly.
-    const shipCameraY=shipCameraDistance*.58;
+    if(shipProgress>0.001&&atmosphereProgress<.001){const reveal=Math.max(0,Math.min(1,(shipProgress-.40)/.56));const scale=.018+.982*reveal*reveal*(3-2*reveal);mat4RotationX(this.rotationX,-.24);mat4RotationY(this.rotationY,-.68);mat4RotationZ(this.rotationZ,-.14);mat4Translation(this.translation,-2.65,0,0);mat4Multiply(this.model,this.translation,this.rotationZ);mat4Multiply(this.model,this.model,this.rotationY);mat4Multiply(this.model,this.model,this.rotationX);mat4Scale(this.sceneScale,scale*1.06,scale*1.06,scale*1.06);mat4Multiply(this.model,this.model,this.sceneScale);// Raise the ship camera above the hull so the broad top surfaces, cockpit and wing geometry read clearly.
+    const shipCameraY=shipCameraDistance*.88;
     this.setCamera(0,0,shipCameraDistance,shipTargetX,shipCameraY);mat4Multiply(this.mvp,this.viewProjection,this.model);gl.useProgram(this.shipProgram);gl.bindVertexArray(this.ship.vao);gl.uniformMatrix4fv(this.locations.ship.mvp,false,this.mvp);gl.uniformMatrix4fv(this.locations.ship.model,false,this.model);gl.uniform1f(this.locations.ship.time,elapsed);gl.uniform3f(this.locations.ship.light,-.62,.76,.48);gl.drawElements(gl.TRIANGLES,this.ship.count,this.ship.indexType,0);}
     if(atmosphereProgress<.58){gl.useProgram(this.starProgram);gl.bindVertexArray(this.stars.vao);gl.uniformMatrix4fv(this.locations.star.vp,false,this.viewProjection);gl.uniform1f(this.locations.star.time,elapsed);gl.drawArrays(gl.POINTS,0,this.stars.count);}
     const planetFadeT=Math.max(0,Math.min(1,(shipProgress-.12)/.24));const planetFade=planetFadeT*planetFadeT*(3-2*planetFadeT);const planetVisibility=Math.max(0,Math.min(1,sceneState.planetVisibility??1))*(1-planetFade);
