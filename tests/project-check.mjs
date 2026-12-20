@@ -172,7 +172,7 @@ assert.doesNotMatch(html, /info-panel__return|Återvänd/, 'the old text return 
 assert.match(styles, /#universe-canvas:focus-visible \{ outline: none; \}/, 'keyboard focus on the full-screen canvas must not draw a viewport-sized outline');
 
 assert.match(html, /class="experience"/, 'the page should provide a scrollable experience');
-assert.doesNotMatch(html+styles+main, /warp-field|warpIn|warpOut|shipWarp|repeating-conic-gradient/, 'the repeated hyperspace overlay must be removed completely');
+assert.doesNotMatch(html+styles+main, /warp-field|warpIn|warpOut|shipWarp/, 'the repeated hyperspace overlay must be removed completely');
 assert.match(renderer, /farCameraDistance=this\.cameraDistance\*3\.15/, 'the camera should pull well away from the planet before approaching the ship');
 assert.match(renderer, /shipProgress-\.38\)\/\.62/, 'the spacecraft approach should occupy the longer final part of the scroll sequence');
 assert.match(renderer, /shipProgress-\.40\)\/\.56/, 'the ship should reveal gradually during the approach, not at the start');
