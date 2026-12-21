@@ -254,51 +254,6 @@ void main(){
  outColor=vec4(color,base.a);
 }
 `;
-const THRUSTER_VS = `#version 300 es
-precision highp float;
-layout(location=0) in vec3 aPosition;
-layout(location=1) in float aIntensity;
-uniform mat4 uMvp;
-out float vIntensity;
-out vec3 vLocal;
-void main(){vIntensity=aIntensity;vLocal=aPosition;gl_Position=uMvp*vec4(aPosition,1.0);}
-`;
-const THRUSTER_FS = `#version 300 es
-precision highp float;
-in float vIntensity;
-in vec3 vLocal;
-uniform float uTime;
-out vec4 outColor;
-void main(){
- float pulse=.91+.09*sin(uTime*5.2+vLocal.z*2.1);
- float core=smoothstep(.10,.82,vIntensity);
- vec3 orange=mix(vec3(.95,.12,.012),vec3(1.0,.72,.34),core);
- float alpha=vIntensity*pulse*.76;
- outColor=vec4(orange*(1.1+core*.9)*pulse,alpha);
-}
-`;
-function thrusterData(){
- const vertices=[],indices=[];
- const rings=[[-5.28,.19,1.0],[-5.62,.25,.92],[-6.35,.22,.66],[-7.25,.13,.30],[-8.05,.018,0.0]];
- const segments=20;
- for(const x of [-.98,.98]){
-  const base=vertices.length/4;
-  for(const [z,radius,intensity] of rings){
-   for(let i=0;i<=segments;i++){
-    const a=i/segments*Math.PI*2;
-    vertices.push(x+Math.cos(a)*radius,1.62+Math.sin(a)*radius,z,intensity);
-   }
-  }
-  for(let row=0;row<rings.length-1;row++){
-   for(let i=0;i<segments;i++){
-    const a=base+row*(segments+1)+i,b=a+segments+1;
-    indices.push(a,b,a+1,a+1,b,b+1);
-   }
-  }
- }
- return {vertices:new Float32Array(vertices),indices:new Uint16Array(indices)};
-}
-
 function shipData(){
  const v=[],idx=[];
  const tri=(a,b,c)=>{
@@ -541,7 +496,6 @@ export class Renderer {
     this.cloudProgram=this.track(program(gl,CLOUD_VS,CLOUD_FS),'program');
     this.starProgram=this.track(program(gl,STAR_VS,STAR_FS),'program');
     this.shipProgram=this.track(program(gl,SHIP_VS,SHIP_FS),'program');
-    this.thrusterProgram=this.track(program(gl,THRUSTER_VS,THRUSTER_FS),'program');
     this.backgroundVao=this.track(gl.createVertexArray(),'vao');
     this.planet=this.createIndexedMesh(sphereData(),8);
     this.atmosphere=this.createIndexedMesh(sphereData(72,112),8);
@@ -549,7 +503,6 @@ export class Renderer {
     this.ring=this.createIndexedMesh(ringData(),4);
     this.stars=this.createStars(starData());
     this.ship=this.createIndexedMesh(shipData(),8);
-    this.shipThrusters=this.createIndexedMesh(thrusterData(),4);
     this.shipMaterial=null;
     this.shipCenter=mat4Identity();mat4Translation(this.shipCenter,0,-1.6877,0);
     this.locations={
@@ -559,7 +512,7 @@ export class Renderer {
       ring:{mvp:uniform(gl,this.ringProgram,'uMvp'),time:uniform(gl,this.ringProgram,'uTime'),localLight:uniform(gl,this.ringProgram,'uLocalLight')},
       cloud:{mvp:uniform(gl,this.cloudProgram,'uMvp'),modelView:uniform(gl,this.cloudProgram,'uModelView'),time:uniform(gl,this.cloudProgram,'uTime'),localLight:uniform(gl,this.cloudProgram,'uLocalLight')},
       star:{vp:uniform(gl,this.starProgram,'uViewProjection'),time:uniform(gl,this.starProgram,'uTime')},
-      ship:{mvp:uniform(gl,this.shipProgram,'uMvp'),model:uniform(gl,this.shipProgram,'uModel'),camera:uniform(gl,this.shipProgram,'uCamera'),light:uniform(gl,this.shipProgram,'uLight'),baseColorMap:uniform(gl,this.shipProgram,'uBaseColorMap'),normalMap:uniform(gl,this.shipProgram,'uNormalMap'),metalRoughMap:uniform(gl,this.shipProgram,'uMetalRoughMap'),baseColorFactor:uniform(gl,this.shipProgram,'uBaseColorFactor'),metallicFactor:uniform(gl,this.shipProgram,'uMetallicFactor'),roughnessFactor:uniform(gl,this.shipProgram,'uRoughnessFactor'),hasBaseColor:uniform(gl,this.shipProgram,'uHasBaseColor'),hasNormal:uniform(gl,this.shipProgram,'uHasNormal'),hasMetalRough:uniform(gl,this.shipProgram,'uHasMetalRough')},thruster:{mvp:uniform(gl,this.thrusterProgram,'uMvp'),time:uniform(gl,this.thrusterProgram,'uTime')}
+      ship:{mvp:uniform(gl,this.shipProgram,'uMvp'),model:uniform(gl,this.shipProgram,'uModel'),camera:uniform(gl,this.shipProgram,'uCamera'),light:uniform(gl,this.shipProgram,'uLight'),baseColorMap:uniform(gl,this.shipProgram,'uBaseColorMap'),normalMap:uniform(gl,this.shipProgram,'uNormalMap'),metalRoughMap:uniform(gl,this.shipProgram,'uMetalRoughMap'),baseColorFactor:uniform(gl,this.shipProgram,'uBaseColorFactor'),metallicFactor:uniform(gl,this.shipProgram,'uMetallicFactor'),roughnessFactor:uniform(gl,this.shipProgram,'uRoughnessFactor'),hasBaseColor:uniform(gl,this.shipProgram,'uHasBaseColor'),hasNormal:uniform(gl,this.shipProgram,'uHasNormal'),hasMetalRough:uniform(gl,this.shipProgram,'uHasMetalRough')}
     };
     gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
     if(this.canvas.ownerDocument&&typeof fetch==='function'&&typeof createImageBitmap==='function'){this.shipLoadPromise=this.loadShipModel();this.shipLoadPromise.catch(error=>console.warn('[Portfolio Engine] GLB ship load failed; keeping procedural fallback.',error));}
@@ -718,8 +671,8 @@ export class Renderer {
     const baseCameraDistance=this.cameraDistance+(1.075-this.cameraDistance)*zoom*(1-shipProgress);
     // Planet keeps its own level camera; ship framing is applied only inside the ship pass.
      this.setCamera(0,0,baseCameraDistance,0);
-    if(shipProgress>=planetExitComplete&&atmosphereProgress<.001){const reveal=Math.max(0,Math.min(1,(shipProgress-.40)/.56));const scale=.018+.982*reveal*reveal*(3-2*reveal);mat4RotationX(this.rotationX,-.24);mat4RotationY(this.rotationY,-.68);mat4RotationZ(this.rotationZ,-.14);mat4Translation(this.translation,-2.65,0,0);mat4Multiply(this.model,this.translation,this.rotationZ);mat4Multiply(this.model,this.model,this.rotationY);mat4Multiply(this.model,this.model,this.rotationX);mat4Scale(this.sceneScale,scale*.40,scale*.40,scale*.40);mat4Multiply(this.model,this.model,this.sceneScale);mat4Multiply(this.model,this.model,this.shipCenter);// Raise the ship camera above the hull so the broad top surfaces, cockpit and wing geometry read clearly.
-    const shipCameraY=shipCameraDistance*.88;
+    if(shipProgress>=planetExitComplete&&atmosphereProgress<.001){const reveal=Math.max(0,Math.min(1,(shipProgress-.40)/.56));const scale=.018+.982*reveal*reveal*(3-2*reveal);mat4RotationX(this.rotationX,.16);mat4RotationY(this.rotationY,-.82);mat4RotationZ(this.rotationZ,-.10);mat4Translation(this.translation,-2.65,0,0);mat4Multiply(this.model,this.translation,this.rotationZ);mat4Multiply(this.model,this.model,this.rotationY);mat4Multiply(this.model,this.model,this.rotationX);mat4Scale(this.sceneScale,scale*.40,scale*.40,scale*.40);mat4Multiply(this.model,this.model,this.sceneScale);mat4Multiply(this.model,this.model,this.shipCenter);// Raise the ship camera above the hull so the broad top surfaces, cockpit and wing geometry read clearly.
+    const shipCameraY=shipCameraDistance*.68;
     this.setCamera(0,0,shipCameraDistance,shipTargetX,shipCameraY);mat4Multiply(this.mvp,this.viewProjection,this.model);gl.useProgram(this.shipProgram);gl.bindVertexArray(this.ship.vao);gl.uniformMatrix4fv(this.locations.ship.mvp,false,this.mvp);gl.uniformMatrix4fv(this.locations.ship.model,false,this.model);gl.uniform3f(this.locations.ship.camera,this.camera[0],this.camera[1],this.camera[2]);gl.uniform3f(this.locations.ship.light,-.62,.76,.48);
     const shipMaterial=this.shipMaterial;
     gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,shipMaterial?.baseColorTexture||null);gl.uniform1i(this.locations.ship.baseColorMap,0);
@@ -729,7 +682,7 @@ export class Renderer {
     gl.uniform1f(this.locations.ship.metallicFactor,shipMaterial?.metallicFactor??.72);gl.uniform1f(this.locations.ship.roughnessFactor,shipMaterial?.roughnessFactor??.46);
     gl.uniform1f(this.locations.ship.hasBaseColor,shipMaterial?.baseColorTexture?1:0);gl.uniform1f(this.locations.ship.hasNormal,shipMaterial?.normalTexture?1:0);gl.uniform1f(this.locations.ship.hasMetalRough,shipMaterial?.metalRoughTexture?1:0);
     gl.drawElements(gl.TRIANGLES,this.ship.count,this.ship.indexType,0);
-    gl.depthMask(false);gl.useProgram(this.thrusterProgram);gl.bindVertexArray(this.shipThrusters.vao);gl.uniformMatrix4fv(this.locations.thruster.mvp,false,this.mvp);gl.uniform1f(this.locations.thruster.time,elapsed);gl.drawElements(gl.TRIANGLES,this.shipThrusters.count,this.shipThrusters.indexType,0);gl.depthMask(true);}
+}
     // Restore the planet's original camera after drawing the elevated ship.
      // Never let the ship's top-down viewpoint leak into the planet/ring render.
      this.setCamera(0,0,baseCameraDistance,0);
