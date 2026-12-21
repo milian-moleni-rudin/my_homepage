@@ -319,7 +319,7 @@ assert.ok(renderer.includes('gl.UNSIGNED_INT'),'the loader should support the mo
 assert.ok(renderer.includes('this.ship=this.createIndexedMesh(shipData(),8)')&&renderer.includes('this.ship=mesh'),'the real GLB should replace the fallback after loading');
 assert.ok(renderer.includes('mat4Translation(this.shipCenter,0,-1.6877,0)'),'the imported model should be centered using its measured vertical bounds');
 assert.ok(renderer.includes('scale*.40,scale*.40,scale*.40'),'the imported 14-metre hull should be normalized to the existing ship camera framing');
-assert.ok(renderer.includes('const shipCameraY=shipCameraDistance*.88') && renderer.includes('shipTargetX,shipCameraY'), 'the ship chapter should keep its elevated view of the upper hull');
+assert.ok(renderer.includes('const shipCameraY=shipCameraDistance*.68') && renderer.includes('shipTargetX,shipCameraY'), 'the ship chapter should keep its elevated view of the upper hull');
 assert.ok(renderer.includes('mat4RotationY(this.rotationY,-.82)')&&renderer.includes('mat4RotationX(this.rotationX,.16)')&&renderer.includes('mat4RotationZ(this.rotationZ,-.10)'),'the spacecraft should point diagonally forward-left with a slight nose-down pitch');
 assert.doesNotMatch(renderer,/mat4RotationY\(this\.rotationY,sceneState\.reducedMotion\?0:elapsed/,'the spacecraft must not idle-spin');
 assert.ok(!renderer.includes('function thrusterData()')&&!renderer.includes('const THRUSTER_VS'),'the detached legacy exhaust geometry and shader should be removed');
