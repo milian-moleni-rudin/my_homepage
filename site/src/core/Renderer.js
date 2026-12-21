@@ -568,6 +568,7 @@ export class Renderer {
     const response=await fetch(new URL('../../assets/spaceship.glb',import.meta.url));
     if(!response.ok)throw new Error(`Ship model request failed: ${response.status}`);
     const buffer=await response.arrayBuffer();
+    if(this.disposed)return;
     const header=new DataView(buffer);
     if(header.getUint32(0,true)!==0x46546c67||header.getUint32(4,true)!==2)throw new Error('Unsupported GLB file.');
     const jsonLength=header.getUint32(12,true),jsonType=header.getUint32(16,true);
@@ -632,11 +633,13 @@ export class Renderer {
     const view=gltf.bufferViews[image.bufferView];
     const bytes=binary.slice(view.byteOffset||0,(view.byteOffset||0)+view.byteLength);
     let bitmap=await createImageBitmap(new Blob([bytes],{type:image.mimeType||'image/jpeg'}));
+    if(this.disposed){bitmap.close();return null;}
     const maxSize=gl.getParameter(gl.MAX_TEXTURE_SIZE)||4096;
     if(bitmap.width>maxSize||bitmap.height>maxSize){
       const resized=await createImageBitmap(bitmap,{resizeWidth:Math.min(bitmap.width,maxSize),resizeHeight:Math.min(bitmap.height,maxSize),resizeQuality:'high'});
       bitmap.close();bitmap=resized;
     }
+    if(this.disposed){bitmap.close();return null;}
     const texture=this.track(gl.createTexture(),'texture');
     gl.bindTexture(gl.TEXTURE_2D,texture);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
