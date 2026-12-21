@@ -8,7 +8,7 @@ const gl = {
   VERTEX_SHADER: 35633, FRAGMENT_SHADER: 35632, COMPILE_STATUS: 35713, LINK_STATUS: 35714,
   DEPTH_TEST: 2929, LEQUAL: 515, BLEND: 3042, SRC_ALPHA: 770, ONE_MINUS_SRC_ALPHA: 771,
   FRAMEBUFFER: 36160, COLOR_BUFFER_BIT: 16384, DEPTH_BUFFER_BIT: 256, TRIANGLES: 4, POINTS: 0,
-  UNSIGNED_SHORT: 5123,
+  UNSIGNED_SHORT: 5123, UNSIGNED_INT: 5125, TEXTURE0:33984, TEXTURE1:33985, TEXTURE2:33986, TEXTURE_2D:3553,
   createShader: () => ({ id: ++nextId }), shaderSource(shader, source) { calls.shaders.push(source); }, compileShader() {}, getShaderParameter: () => true,
   getShaderInfoLog: () => '', createProgram: () => ({ id: ++nextId }), attachShader() {}, linkProgram() {},
   deleteShader() {}, getProgramParameter: () => true, getProgramInfoLog: () => '',
@@ -16,7 +16,7 @@ const gl = {
   bindVertexArray() {}, bindBuffer() {}, bufferData(_target, data) { calls.uploaded.push(data.byteLength); },
   enableVertexAttribArray() {}, vertexAttribPointer() {}, enable() {}, disable() {}, depthFunc() {}, blendFunc() {},
   getUniformLocation: (_program, name) => ({ name }), viewport() {}, clearColor() {}, clear() {},
-  bindFramebuffer() {}, useProgram() {}, uniform2f() {}, uniform1f(location, value) { calls.uniforms.push({ name: location?.name, value }); }, uniformMatrix4fv() {}, uniform3f() {},
+  bindFramebuffer() {}, useProgram() {}, uniform2f() {}, uniform1f(location, value) { calls.uniforms.push({ name: location?.name, value }); }, uniformMatrix4fv() {}, uniform3f() {}, uniform4fv() {}, uniform1i() {}, activeTexture() {}, bindTexture() {},
   drawArrays() { calls.arrays++; }, drawElements() { calls.elements++; }, depthMask() {},
   deleteProgram() { calls.deleted++; }, deleteBuffer() { calls.deleted++; }, deleteVertexArray() { calls.deleted++; }
 };
@@ -55,10 +55,14 @@ assert.equal(calls.arrays, 10, 'the atmospheric interior should use the existing
 assert.equal(calls.elements, 10, 'the fully entered fog view should skip all planet meshes');
 
 renderer.render(1.6, { rotation: 0, pointerX: 0, pointerY: 0, dragRotationX: 0, planetVisibility: 0, shipProgress: 1 });
-assert.equal(calls.elements, 11, 'the ship chapter should render the spacecraft mesh without the planet meshes');
+assert.equal(calls.elements, 12, 'the ship chapter should render the spacecraft and its animated exhaust without the planet meshes');
 assert.equal(calls.arrays, 12, 'the ship chapter should preserve the shared background and starfield draw calls');
-assert.equal(calls.uploaded.length, 11, 'expected five indexed meshes and one star buffer');
+assert.equal(calls.uploaded.length, 13, 'expected six indexed meshes including exhaust and one star buffer');
 assert.ok(calls.uploaded.every(size => size > 0));
+assert.ok(calls.shaders.some(source=>source.includes('uBaseColorMap')&&source.includes('uNormalMap')&&source.includes('uMetalRoughMap')),'the replacement ship shader should use the uploaded GLB base-colour, normal and metallic-roughness textures');
+assert.ok(calls.shaders.some(source=>source.includes('distributionGGX')),'the replacement ship shader should use metallic-roughness lighting');
+assert.ok(calls.shaders.some(source=>source.includes('vIntensity')&&source.includes('vec3(1.0,.72,.34)')),'the existing warm animated thruster trails should remain in the ship chapter');
+
 renderer.dispose();
 assert.ok(calls.deleted >= 10, 'GPU resources should be released');
 console.log('renderer-smoke: PASS');
