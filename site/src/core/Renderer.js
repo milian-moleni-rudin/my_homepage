@@ -628,7 +628,7 @@ export class Renderer {
   async createGlbTexture(gltf,binary,textureIndex,srgb){
     if(textureIndex===undefined||textureIndex===null)return null;
     const gl=this.gl,textureInfo=gltf.textures?.[textureIndex],image=gltf.images?.[textureInfo?.source];
-    if(!image?.bufferView||typeof createImageBitmap!=='function')return null;
+    if(image?.bufferView===undefined||typeof createImageBitmap!=='function')return null;
     const view=gltf.bufferViews[image.bufferView];
     const bytes=binary.slice(view.byteOffset||0,(view.byteOffset||0)+view.byteLength);
     let bitmap=await createImageBitmap(new Blob([bytes],{type:image.mimeType||'image/jpeg'}));
