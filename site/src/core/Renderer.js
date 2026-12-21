@@ -562,7 +562,7 @@ export class Renderer {
       ship:{mvp:uniform(gl,this.shipProgram,'uMvp'),model:uniform(gl,this.shipProgram,'uModel'),camera:uniform(gl,this.shipProgram,'uCamera'),light:uniform(gl,this.shipProgram,'uLight'),baseColorMap:uniform(gl,this.shipProgram,'uBaseColorMap'),normalMap:uniform(gl,this.shipProgram,'uNormalMap'),metalRoughMap:uniform(gl,this.shipProgram,'uMetalRoughMap'),baseColorFactor:uniform(gl,this.shipProgram,'uBaseColorFactor'),metallicFactor:uniform(gl,this.shipProgram,'uMetallicFactor'),roughnessFactor:uniform(gl,this.shipProgram,'uRoughnessFactor'),hasBaseColor:uniform(gl,this.shipProgram,'uHasBaseColor'),hasNormal:uniform(gl,this.shipProgram,'uHasNormal'),hasMetalRough:uniform(gl,this.shipProgram,'uHasMetalRough')},thruster:{mvp:uniform(gl,this.thrusterProgram,'uMvp'),time:uniform(gl,this.thrusterProgram,'uTime')}
     };
     gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
-    if(this.canvas.ownerDocument&&typeof fetch==='function'&&typeof createImageBitmap==='function')this.loadShipModel().catch(error=>console.warn('[Portfolio Engine] GLB ship load failed; keeping procedural fallback.',error));
+    if(this.canvas.ownerDocument&&typeof fetch==='function'&&typeof createImageBitmap==='function'){this.shipLoadPromise=this.loadShipModel();this.shipLoadPromise.catch(error=>console.warn('[Portfolio Engine] GLB ship load failed; keeping procedural fallback.',error));}
   }
   async loadShipModel(){
     const response=await fetch(new URL('../../assets/spaceship.glb',import.meta.url));
