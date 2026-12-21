@@ -30,6 +30,7 @@ const canvas = { width: 0, height: 0, ownerDocument:{}, getContext: () => gl };
 const renderer = new Renderer(canvas);
 await renderer.shipLoadPromise;
 assert.equal(renderer.shipLoaded,true,'the full GLB model should load before rendering');
+assert.ok(renderer.ship,'the imported GLB must be the only spacecraft geometry');
 assert.equal(renderer.ship.count,1756800,'the imported spacecraft should retain all 585,600 triangles');
 assert.equal(renderer.ship.indexType,gl.UNSIGNED_INT,'the GLB 32-bit index buffer should be uploaded without truncation');
 assert.ok(renderer.shipMaterial?.baseColorTexture&&renderer.shipMaterial?.normalTexture&&renderer.shipMaterial?.metalRoughTexture,'all three embedded PBR textures should be uploaded');
@@ -66,7 +67,7 @@ assert.equal(calls.elements, 10, 'the fully entered fog view should skip all pla
 renderer.render(1.6, { rotation: 0, pointerX: 0, pointerY: 0, dragRotationX: 0, planetVisibility: 0, shipProgress: 1 });
 assert.equal(calls.elements, 11, 'the ship chapter should render only the imported spacecraft without the planet meshes');
 assert.equal(calls.arrays, 12, 'the ship chapter should preserve the shared background and starfield draw calls');
-assert.equal(calls.uploaded.length, 13, 'expected the fallback mesh, GLB vertex/index buffers, four scene meshes and star buffer');
+assert.equal(calls.uploaded.length, 10, 'expected only GLB vertex/index buffers, four scene meshes and star buffer; no procedural ship fallback');
 assert.ok(calls.uploaded.every(size => size > 0));
 assert.ok(calls.shaders.some(source=>source.includes('uBaseColorMap')&&source.includes('uNormalMap')&&source.includes('uMetalRoughMap')),'the replacement ship shader should use the uploaded GLB base-colour, normal and metallic-roughness textures');
 assert.ok(calls.shaders.some(source=>source.includes('distributionGGX')),'the replacement ship shader should use metallic-roughness lighting');
