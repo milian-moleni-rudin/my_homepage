@@ -170,39 +170,135 @@ void main(){vec2 p=gl_PointCoord-.5;float d=length(p);float a=(1.0-smoothstep(.1
 `;
 
 const SHIP_VS = `#version 300 es
-precision highp float;layout(location=0) in vec3 aPosition;layout(location=1) in vec3 aNormal;layout(location=2) in vec2 aUv;uniform mat4 uMvp;uniform mat4 uModel;out vec3 vLocal;out vec3 vNormal;out vec3 vWorld;
-void main(){vLocal=aPosition;vNormal=normalize(mat3(uModel)*aNormal);vec4 w=uModel*vec4(aPosition,1.0);vWorld=w.xyz;gl_Position=uMvp*vec4(aPosition,1.0);}
-`;
-const SHIP_FS = `#version 300 es
-precision highp float;in vec3 vLocal;in vec3 vNormal;in vec3 vWorld;uniform float uTime;uniform vec3 uLight;out vec4 outColor;
-float hash31(vec3 p){p=fract(p*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
+precision highp float;
+layout(location=0) in vec3 aPosition;
+layout(location=1) in vec3 aNormal;
+layout(location=2) in vec2 aUv;
+uniform mat4 uMvp;
+uniform mat4 uModel;
+out vec3 vWorld;
+out vec3 vNormal;
+out vec2 vUv;
 void main(){
- vec3 n=normalize(vNormal),l=normalize(uLight),v=normalize(vec3(0.,0.,8.)-vWorld);
- float ndl=max(dot(n,l),0.0),ndv=max(dot(n,v),0.0);
- vec3 h=normalize(l+v);float roughNoise=hash31(floor(vLocal*92.0));
- float scratches=1.0-smoothstep(.02,.13,abs(fract((vLocal.x*31.0+vLocal.z*17.0)+roughNoise*.08)-.5));
- float panelSeam=1.0-smoothstep(.008,.025,abs(fract((vLocal.x+vLocal.z*.21)*5.0)-.5));
- vec3 alloy=mix(vec3(.17,.20,.25),vec3(.62,.67,.73),.52+.42*ndl);
- alloy+=vec3(.11,.14,.18)*pow(max(dot(n,h),0.0),54.0)*(.72+roughNoise*.5);
- alloy+=vec3(.18,.22,.27)*pow(1.0-ndv,3.0)*.24;
- alloy*=.94+panelSeam*.045-scratches*.045;
- float glass=step(.62,vLocal.z)*step(vLocal.z,1.18)*step(abs(vLocal.x),.30)*step(.12,vLocal.y);
- alloy=mix(alloy,vec3(.008,.018,.032),glass*.98);
- float orangeMark=smoothstep(.035,.075,n.y)*(1.0-smoothstep(.008,.035,abs(abs(vLocal.x)-1.48)))*step(-.76,vLocal.z)*step(vLocal.z,-.48);
- alloy=mix(alloy,vec3(.92,.285,.055),orangeMark*.88);
- float radial=length(vec2(abs(vLocal.x)-.82,vLocal.y+.015));
- float trailMask=(1.0-smoothstep(-1.68,-1.48,vLocal.z))*(1.0-smoothstep(.205,.31,radial));
- float trailFade=smoothstep(-4.15,-1.55,vLocal.z);
- float core=1.0-smoothstep(.015,.095,radial);
- vec3 flame=mix(vec3(1.0,.19,.025),vec3(1.0,.78,.42),core);
- flame*=1.08+.12*sin(vLocal.z*8.0-uTime*5.0);
- vec3 body=alloy*(.20+ndl*.94);
- body+=vec3(1.0,.49,.20)*pow(max(dot(n,h),0.0),38.0)*.045;
- vec3 color=mix(body,flame,trailMask);
- float alpha=mix(1.0,trailFade*.92,trailMask);
- outColor=vec4(color,alpha);
+ vec4 world=uModel*vec4(aPosition,1.0);
+ vWorld=world.xyz;
+ vNormal=normalize(mat3(uModel)*aNormal);
+ vUv=aUv;
+ gl_Position=uMvp*vec4(aPosition,1.0);
 }
 `;
+const SHIP_FS = `#version 300 es
+precision highp float;
+in vec3 vWorld;
+in vec3 vNormal;
+in vec2 vUv;
+uniform vec3 uCamera;
+uniform vec3 uLight;
+uniform sampler2D uBaseColorMap;
+uniform sampler2D uNormalMap;
+uniform sampler2D uMetalRoughMap;
+uniform vec4 uBaseColorFactor;
+uniform float uMetallicFactor;
+uniform float uRoughnessFactor;
+uniform float uHasBaseColor;
+uniform float uHasNormal;
+uniform float uHasMetalRough;
+out vec4 outColor;
+const float PI=3.14159265359;
+float distributionGGX(vec3 n,vec3 h,float roughness){
+ float a=roughness*roughness,a2=a*a;
+ float nh=max(dot(n,h),0.0),nh2=nh*nh;
+ float denominator=nh2*(a2-1.0)+1.0;
+ return a2/max(PI*denominator*denominator,.0001);
+}
+float geometrySchlick(float nv,float roughness){
+ float r=roughness+1.0,k=(r*r)/8.0;
+ return nv/max(nv*(1.0-k)+k,.0001);
+}
+vec3 fresnelSchlick(float hv,vec3 f0){
+ return f0+(1.0-f0)*pow(1.0-hv,5.0);
+}
+void main(){
+ vec4 texel=mix(vec4(1.0),texture(uBaseColorMap,vUv),uHasBaseColor);
+ vec4 base=texel*uBaseColorFactor;
+ vec3 albedo=base.rgb;
+ vec3 n=normalize(vNormal);
+ if(uHasNormal>.5){
+  vec3 dp1=dFdx(vWorld),dp2=dFdy(vWorld);
+  vec2 duv1=dFdx(vUv),duv2=dFdy(vUv);
+  vec3 tangent=normalize(dp1*duv2.y-dp2*duv1.y);
+  vec3 bitangent=normalize(-dp1*duv2.x+dp2*duv1.x);
+  mat3 tbn=mat3(tangent,bitangent,n);
+  vec3 mapped=texture(uNormalMap,vUv).xyz*2.0-1.0;
+  n=normalize(tbn*mapped);
+ }
+ vec4 mr=mix(vec4(1.0),texture(uMetalRoughMap,vUv),uHasMetalRough);
+ float roughness=clamp(uRoughnessFactor*mr.g,.12,1.0);
+ float metallic=clamp(uMetallicFactor*mr.b,0.0,1.0);
+ vec3 viewDir=normalize(uCamera-vWorld);
+ vec3 lightDir=normalize(uLight);
+ vec3 halfDir=normalize(viewDir+lightDir);
+ float ndl=max(dot(n,lightDir),0.0);
+ float ndv=max(dot(n,viewDir),.001);
+ float hdotv=max(dot(halfDir,viewDir),0.0);
+ vec3 f0=mix(vec3(.04),albedo,metallic);
+ vec3 fresnel=fresnelSchlick(hdotv,f0);
+ float distribution=distributionGGX(n,halfDir,roughness);
+ float geometry=geometrySchlick(ndv,roughness)*geometrySchlick(max(ndl,.001),roughness);
+ vec3 specular=distribution*geometry*fresnel/max(4.0*ndv*max(ndl,.001),.001);
+ vec3 diffuse=(1.0-fresnel)*(1.0-metallic)*albedo/PI;
+ vec3 direct=(diffuse+specular)*vec3(1.0,.94,.86)*ndl*2.25;
+ float rim=pow(1.0-max(dot(n,viewDir),0.0),3.0);
+ vec3 ambient=albedo*(.17+.12*rim)+f0*.10;
+ vec3 color=ambient+direct;
+ outColor=vec4(color,base.a);
+}
+`;
+const THRUSTER_VS = `#version 300 es
+precision highp float;
+layout(location=0) in vec3 aPosition;
+layout(location=1) in float aIntensity;
+uniform mat4 uMvp;
+out float vIntensity;
+out vec3 vLocal;
+void main(){vIntensity=aIntensity;vLocal=aPosition;gl_Position=uMvp*vec4(aPosition,1.0);}
+`;
+const THRUSTER_FS = `#version 300 es
+precision highp float;
+in float vIntensity;
+in vec3 vLocal;
+uniform float uTime;
+out vec4 outColor;
+void main(){
+ float pulse=.91+.09*sin(uTime*5.2+vLocal.z*2.1);
+ float core=smoothstep(.10,.82,vIntensity);
+ vec3 orange=mix(vec3(.95,.12,.012),vec3(1.0,.72,.34),core);
+ float alpha=vIntensity*pulse*.76;
+ outColor=vec4(orange*(1.1+core*.9)*pulse,alpha);
+}
+`;
+function thrusterData(){
+ const vertices=[],indices=[];
+ const rings=[[-5.28,.19,1.0],[-5.62,.25,.92],[-6.35,.22,.66],[-7.25,.13,.30],[-8.05,.018,0.0]];
+ const segments=20;
+ for(const x of [-.98,.98]){
+  const base=vertices.length/4;
+  for(const [z,radius,intensity] of rings){
+   for(let i=0;i<=segments;i++){
+    const a=i/segments*Math.PI*2;
+    vertices.push(x+Math.cos(a)*radius,1.62+Math.sin(a)*radius,z,intensity);
+   }
+  }
+  for(let row=0;row<rings.length-1;row++){
+   for(let i=0;i<segments;i++){
+    const a=base+row*(segments+1)+i,b=a+segments+1;
+    indices.push(a,b,a+1,a+1,b,b+1);
+   }
+  }
+ }
+ return {vertices:new Float32Array(vertices),indices:new Uint16Array(indices)};
+}
+
 function shipData(){
  const v=[],idx=[];
  const tri=(a,b,c)=>{
@@ -445,6 +541,7 @@ export class Renderer {
     this.cloudProgram=this.track(program(gl,CLOUD_VS,CLOUD_FS),'program');
     this.starProgram=this.track(program(gl,STAR_VS,STAR_FS),'program');
     this.shipProgram=this.track(program(gl,SHIP_VS,SHIP_FS),'program');
+    this.thrusterProgram=this.track(program(gl,THRUSTER_VS,THRUSTER_FS),'program');
     this.backgroundVao=this.track(gl.createVertexArray(),'vao');
     this.planet=this.createIndexedMesh(sphereData(),8);
     this.atmosphere=this.createIndexedMesh(sphereData(72,112),8);
@@ -452,6 +549,9 @@ export class Renderer {
     this.ring=this.createIndexedMesh(ringData(),4);
     this.stars=this.createStars(starData());
     this.ship=this.createIndexedMesh(shipData(),8);
+    this.shipThrusters=this.createIndexedMesh(thrusterData(),4);
+    this.shipMaterial=null;
+    this.shipCenter=mat4Identity();mat4Translation(this.shipCenter,0,-1.6877,0);
     this.locations={
       bg:{resolution:uniform(gl,this.backgroundProgram,'uResolution'),time:uniform(gl,this.backgroundProgram,'uTime'),atmosphere:uniform(gl,this.backgroundProgram,'uAtmosphere'),pointer:uniform(gl,this.backgroundProgram,'uPointer'),click:uniform(gl,this.backgroundProgram,'uClick'),clickAge:uniform(gl,this.backgroundProgram,'uClickAge')},
       planet:{mvp:uniform(gl,this.planetProgram,'uMvp'),model:uniform(gl,this.planetProgram,'uModel'),normal:uniform(gl,this.planetProgram,'uNormalMatrix'),camera:uniform(gl,this.planetProgram,'uCamera'),time:uniform(gl,this.planetProgram,'uTime'),light:uniform(gl,this.planetProgram,'uLight'),localLight:uniform(gl,this.planetProgram,'uLocalLight'),marbleAmount:uniform(gl,this.planetProgram,'uMarbleAmount')},
@@ -459,9 +559,102 @@ export class Renderer {
       ring:{mvp:uniform(gl,this.ringProgram,'uMvp'),time:uniform(gl,this.ringProgram,'uTime'),localLight:uniform(gl,this.ringProgram,'uLocalLight')},
       cloud:{mvp:uniform(gl,this.cloudProgram,'uMvp'),modelView:uniform(gl,this.cloudProgram,'uModelView'),time:uniform(gl,this.cloudProgram,'uTime'),localLight:uniform(gl,this.cloudProgram,'uLocalLight')},
       star:{vp:uniform(gl,this.starProgram,'uViewProjection'),time:uniform(gl,this.starProgram,'uTime')},
-      ship:{mvp:uniform(gl,this.shipProgram,'uMvp'),model:uniform(gl,this.shipProgram,'uModel'),time:uniform(gl,this.shipProgram,'uTime'),light:uniform(gl,this.shipProgram,'uLight')}
+      ship:{mvp:uniform(gl,this.shipProgram,'uMvp'),model:uniform(gl,this.shipProgram,'uModel'),camera:uniform(gl,this.shipProgram,'uCamera'),light:uniform(gl,this.shipProgram,'uLight'),baseColorMap:uniform(gl,this.shipProgram,'uBaseColorMap'),normalMap:uniform(gl,this.shipProgram,'uNormalMap'),metalRoughMap:uniform(gl,this.shipProgram,'uMetalRoughMap'),baseColorFactor:uniform(gl,this.shipProgram,'uBaseColorFactor'),metallicFactor:uniform(gl,this.shipProgram,'uMetallicFactor'),roughnessFactor:uniform(gl,this.shipProgram,'uRoughnessFactor'),hasBaseColor:uniform(gl,this.shipProgram,'uHasBaseColor'),hasNormal:uniform(gl,this.shipProgram,'uHasNormal'),hasMetalRough:uniform(gl,this.shipProgram,'uHasMetalRough')},thruster:{mvp:uniform(gl,this.thrusterProgram,'uMvp'),time:uniform(gl,this.thrusterProgram,'uTime')}
     };
     gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+    if(this.canvas.ownerDocument&&typeof fetch==='function'&&typeof createImageBitmap==='function'){this.shipLoadPromise=this.loadShipModel();this.shipLoadPromise.catch(error=>console.warn('[Portfolio Engine] GLB ship load failed; keeping procedural fallback.',error));}
+  }
+  async loadShipModel(){
+    const response=await fetch(new URL('../../assets/spaceship.glb',import.meta.url));
+    if(!response.ok)throw new Error(`Ship model request failed: ${response.status}`);
+    const buffer=await response.arrayBuffer();
+    if(this.disposed)return;
+    const header=new DataView(buffer);
+    if(header.getUint32(0,true)!==0x46546c67||header.getUint32(4,true)!==2)throw new Error('Unsupported GLB file.');
+    const jsonLength=header.getUint32(12,true),jsonType=header.getUint32(16,true);
+    if(jsonType!==0x4e4f534a)throw new Error('GLB JSON chunk is missing.');
+    const gltf=JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,20,jsonLength)));
+    const binaryHeader=20+jsonLength;
+    const binaryLength=header.getUint32(binaryHeader,true),binaryType=header.getUint32(binaryHeader+4,true);
+    if(binaryType!==0x004e4942)throw new Error('GLB binary chunk is missing.');
+    const binary=buffer.slice(binaryHeader+8,binaryHeader+8+binaryLength);
+    const mesh=this.createGlbMesh(gltf,binary);
+    const material=gltf.materials?.[gltf.meshes?.[0]?.primitives?.[0]?.material]||{};
+    const pbr=material.pbrMetallicRoughness||{};
+    const [baseColorTexture,normalTexture,metalRoughTexture]=await Promise.all([
+      this.createGlbTexture(gltf,binary,pbr.baseColorTexture?.index,true),
+      this.createGlbTexture(gltf,binary,material.normalTexture?.index,false),
+      this.createGlbTexture(gltf,binary,pbr.metallicRoughnessTexture?.index,false)
+    ]);
+    if(!this.disposed){
+      this.ship=mesh;
+      this.shipMaterial={
+        baseColorTexture,normalTexture,metalRoughTexture,
+        baseColorFactor:pbr.baseColorFactor||[1,1,1,1],
+        metallicFactor:pbr.metallicFactor??1,
+        roughnessFactor:pbr.roughnessFactor??1
+      };
+      this.shipLoaded=true;
+    }
+  }
+  createGlbMesh(gltf,binary){
+    const gl=this.gl,primitive=gltf.meshes?.[0]?.primitives?.[0];
+    if(!primitive)throw new Error('GLB does not contain a mesh primitive.');
+    const vao=this.track(gl.createVertexArray(),'vao');
+    gl.bindVertexArray(vao);
+    const buffers=new Map();
+    const attributes=[['POSITION',0,3],['NORMAL',1,3],['TEXCOORD_0',2,2]];
+    for(const [name,location,size] of attributes){
+      const accessor=gltf.accessors[primitive.attributes[name]];
+      if(!accessor)throw new Error(`GLB attribute ${name} is missing.`);
+      const view=gltf.bufferViews[accessor.bufferView];
+      let bufferObject=buffers.get(accessor.bufferView);
+      if(!bufferObject){
+        bufferObject=this.track(gl.createBuffer(),'buffer');
+        buffers.set(accessor.bufferView,bufferObject);
+        gl.bindBuffer(gl.ARRAY_BUFFER,bufferObject);
+        gl.bufferData(gl.ARRAY_BUFFER,new Uint8Array(binary,view.byteOffset||0,view.byteLength),gl.STATIC_DRAW);
+      }else gl.bindBuffer(gl.ARRAY_BUFFER,bufferObject);
+      gl.enableVertexAttribArray(location);
+      gl.vertexAttribPointer(location,size,gl.FLOAT,false,view.byteStride||size*12,accessor.byteOffset||0);
+    }
+    const indexAccessor=gltf.accessors[primitive.indices],indexView=gltf.bufferViews[indexAccessor.bufferView];
+    const indexBuffer=this.track(gl.createBuffer(),'buffer');
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,indexBuffer);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint8Array(binary,indexView.byteOffset||0,indexView.byteLength),gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+    const indexType=indexAccessor.componentType===5125?gl.UNSIGNED_INT:indexAccessor.componentType===5123?gl.UNSIGNED_SHORT:gl.UNSIGNED_BYTE;
+    return {vao,count:indexAccessor.count,indexType};
+  }
+  async createGlbTexture(gltf,binary,textureIndex,srgb){
+    if(textureIndex===undefined||textureIndex===null)return null;
+    const gl=this.gl,textureInfo=gltf.textures?.[textureIndex],image=gltf.images?.[textureInfo?.source];
+    if(image?.bufferView===undefined||typeof createImageBitmap!=='function')return null;
+    const view=gltf.bufferViews[image.bufferView];
+    const bytes=binary.slice(view.byteOffset||0,(view.byteOffset||0)+view.byteLength);
+    let bitmap=await createImageBitmap(new Blob([bytes],{type:image.mimeType||'image/jpeg'}));
+    if(this.disposed){bitmap.close();return null;}
+    const maxSize=gl.getParameter(gl.MAX_TEXTURE_SIZE)||4096;
+    if(bitmap.width>maxSize||bitmap.height>maxSize){
+      const resized=await createImageBitmap(bitmap,{resizeWidth:Math.min(bitmap.width,maxSize),resizeHeight:Math.min(bitmap.height,maxSize),resizeQuality:'high'});
+      bitmap.close();bitmap=resized;
+    }
+    if(this.disposed){bitmap.close();return null;}
+    const texture=this.track(gl.createTexture(),'texture');
+    gl.bindTexture(gl.TEXTURE_2D,texture);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+    gl.texImage2D(gl.TEXTURE_2D,0,srgb?gl.SRGB8_ALPHA8:gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,bitmap);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    const sampler=gltf.samplers?.[textureInfo.sampler]||{};
+    const wrap=value=>value===33071?gl.CLAMP_TO_EDGE:value===33648?gl.MIRRORED_REPEAT:gl.REPEAT;
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,wrap(sampler.wrapS));
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,wrap(sampler.wrapT));
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.bindTexture(gl.TEXTURE_2D,null);
+    bitmap.close();
+    return texture;
   }
   createIndexedMesh(data,components){const gl=this.gl,vao=this.track(gl.createVertexArray(),'vao'),vbo=this.track(gl.createBuffer(),'buffer'),ibo=this.track(gl.createBuffer(),'buffer');const stride=components*4;gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,data.vertices,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,data.indices,gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,stride,0);if(components===8){gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,stride,12);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,2,gl.FLOAT,false,stride,24);}else{gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,1,gl.FLOAT,false,stride,12);}gl.bindVertexArray(null);return {vao,count:data.indices.length,indexType:gl.UNSIGNED_SHORT};}
   createStars(data){const gl=this.gl,vao=this.track(gl.createVertexArray(),'vao'),vbo=this.track(gl.createBuffer(),'buffer');gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,20,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,1,gl.FLOAT,false,20,12);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,1,gl.FLOAT,false,20,16);gl.bindVertexArray(null);return {vao,count:data.length/5};}
@@ -525,9 +718,18 @@ export class Renderer {
     const baseCameraDistance=this.cameraDistance+(1.075-this.cameraDistance)*zoom*(1-shipProgress);
     // Planet keeps its own level camera; ship framing is applied only inside the ship pass.
      this.setCamera(0,0,baseCameraDistance,0);
-    if(shipProgress>=planetExitComplete&&atmosphereProgress<.001){const reveal=Math.max(0,Math.min(1,(shipProgress-.40)/.56));const scale=.018+.982*reveal*reveal*(3-2*reveal);mat4RotationX(this.rotationX,-.24);mat4RotationY(this.rotationY,-.68);mat4RotationZ(this.rotationZ,-.14);mat4Translation(this.translation,-2.65,0,0);mat4Multiply(this.model,this.translation,this.rotationZ);mat4Multiply(this.model,this.model,this.rotationY);mat4Multiply(this.model,this.model,this.rotationX);mat4Scale(this.sceneScale,scale*1.06,scale*1.06,scale*1.06);mat4Multiply(this.model,this.model,this.sceneScale);// Raise the ship camera above the hull so the broad top surfaces, cockpit and wing geometry read clearly.
+    if(shipProgress>=planetExitComplete&&atmosphereProgress<.001){const reveal=Math.max(0,Math.min(1,(shipProgress-.40)/.56));const scale=.018+.982*reveal*reveal*(3-2*reveal);mat4RotationX(this.rotationX,-.24);mat4RotationY(this.rotationY,-.68);mat4RotationZ(this.rotationZ,-.14);mat4Translation(this.translation,-2.65,0,0);mat4Multiply(this.model,this.translation,this.rotationZ);mat4Multiply(this.model,this.model,this.rotationY);mat4Multiply(this.model,this.model,this.rotationX);mat4Scale(this.sceneScale,scale*.40,scale*.40,scale*.40);mat4Multiply(this.model,this.model,this.sceneScale);mat4Multiply(this.model,this.model,this.shipCenter);// Raise the ship camera above the hull so the broad top surfaces, cockpit and wing geometry read clearly.
     const shipCameraY=shipCameraDistance*.88;
-    this.setCamera(0,0,shipCameraDistance,shipTargetX,shipCameraY);mat4Multiply(this.mvp,this.viewProjection,this.model);gl.useProgram(this.shipProgram);gl.bindVertexArray(this.ship.vao);gl.uniformMatrix4fv(this.locations.ship.mvp,false,this.mvp);gl.uniformMatrix4fv(this.locations.ship.model,false,this.model);gl.uniform1f(this.locations.ship.time,elapsed);gl.uniform3f(this.locations.ship.light,-.62,.76,.48);gl.drawElements(gl.TRIANGLES,this.ship.count,this.ship.indexType,0);}
+    this.setCamera(0,0,shipCameraDistance,shipTargetX,shipCameraY);mat4Multiply(this.mvp,this.viewProjection,this.model);gl.useProgram(this.shipProgram);gl.bindVertexArray(this.ship.vao);gl.uniformMatrix4fv(this.locations.ship.mvp,false,this.mvp);gl.uniformMatrix4fv(this.locations.ship.model,false,this.model);gl.uniform3f(this.locations.ship.camera,this.camera[0],this.camera[1],this.camera[2]);gl.uniform3f(this.locations.ship.light,-.62,.76,.48);
+    const shipMaterial=this.shipMaterial;
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,shipMaterial?.baseColorTexture||null);gl.uniform1i(this.locations.ship.baseColorMap,0);
+    gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,shipMaterial?.normalTexture||null);gl.uniform1i(this.locations.ship.normalMap,1);
+    gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,shipMaterial?.metalRoughTexture||null);gl.uniform1i(this.locations.ship.metalRoughMap,2);
+    gl.uniform4fv(this.locations.ship.baseColorFactor,shipMaterial?.baseColorFactor||[.62,.66,.72,1]);
+    gl.uniform1f(this.locations.ship.metallicFactor,shipMaterial?.metallicFactor??.72);gl.uniform1f(this.locations.ship.roughnessFactor,shipMaterial?.roughnessFactor??.46);
+    gl.uniform1f(this.locations.ship.hasBaseColor,shipMaterial?.baseColorTexture?1:0);gl.uniform1f(this.locations.ship.hasNormal,shipMaterial?.normalTexture?1:0);gl.uniform1f(this.locations.ship.hasMetalRough,shipMaterial?.metalRoughTexture?1:0);
+    gl.drawElements(gl.TRIANGLES,this.ship.count,this.ship.indexType,0);
+    gl.depthMask(false);gl.useProgram(this.thrusterProgram);gl.bindVertexArray(this.shipThrusters.vao);gl.uniformMatrix4fv(this.locations.thruster.mvp,false,this.mvp);gl.uniform1f(this.locations.thruster.time,elapsed);gl.drawElements(gl.TRIANGLES,this.shipThrusters.count,this.shipThrusters.indexType,0);gl.depthMask(true);}
     // Restore the planet's original camera after drawing the elevated ship.
      // Never let the ship's top-down viewpoint leak into the planet/ring render.
      this.setCamera(0,0,baseCameraDistance,0);
@@ -564,5 +766,5 @@ export class Renderer {
     this.drawAtmosphereFog(elapsed,atmosphereProgress,sceneState.pointerX,sceneState.pointerY,sceneState.atmospherePulseX,sceneState.atmospherePulseY,sceneState.atmospherePulseAge);gl.bindVertexArray(null);this.frame++;
   }
   drawAtmosphereFog(elapsed,progress,pointerX=0,pointerY=0,clickX=0,clickY=0,clickAge=10){if(progress<=.001)return;const gl=this.gl;gl.disable(gl.DEPTH_TEST);gl.depthMask(false);gl.useProgram(this.backgroundProgram);gl.bindVertexArray(this.backgroundVao);gl.uniform2f(this.locations.bg.resolution,this.canvas.width,this.canvas.height);gl.uniform1f(this.locations.bg.time,elapsed);gl.uniform1f(this.locations.bg.atmosphere,progress);gl.uniform2f(this.locations.bg.pointer,pointerX,pointerY);gl.uniform2f(this.locations.bg.click,clickX,clickY);gl.uniform1f(this.locations.bg.clickAge,clickAge);gl.drawArrays(gl.TRIANGLES,0,3);gl.depthMask(true);gl.enable(gl.DEPTH_TEST);}
-  dispose(){const gl=this.gl;for(const [r,t] of this.resources){if(t==='program')gl.deleteProgram(r);else if(t==='buffer')gl.deleteBuffer(r);else if(t==='vao')gl.deleteVertexArray(r);}this.resources.length=0;}
+  dispose(){this.disposed=true;const gl=this.gl;for(const [r,t] of this.resources){if(t==='program')gl.deleteProgram(r);else if(t==='buffer')gl.deleteBuffer(r);else if(t==='vao')gl.deleteVertexArray(r);else if(t==='texture')gl.deleteTexture(r);}this.resources.length=0;}
 }
