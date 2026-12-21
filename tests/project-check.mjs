@@ -321,6 +321,10 @@ assert.ok(renderer.includes('const wing=[') && renderer.includes('side*2.34,-.58
 assert.ok(renderer.includes('const finA=') && renderer.includes('finC=[side*1.02,.92,-1.47]'), 'the silhouette should include raised vertical tail stabilizers');
 assert.ok(renderer.includes('cylinder(side*.91,-.12,-1.03,.31,1.02)'), 'the engines should have substantial cylindrical nacelles');
 assert.ok(renderer.includes('const shipDistance=(1.92*1.22)'), 'the final ship framing should bring the larger craft closer to the camera');
+assert.match(renderer,/const planetExitComplete=\.36/,'the spacecraft should wait for the planet fade-out to finish');
+assert.match(renderer,/if\(shipProgress>=planetExitComplete&&atmosphereProgress<\.001\)/,'the ship must not render alongside the visible planet');
+assert.match(renderer,/\(shipProgress-\.12\)\/\(planetExitComplete-\.12\)/,'the planet fade should finish at the exact threshold where the ship is allowed to appear');
+
 assert.ok(renderer.includes('scale*1.06,scale*1.06,scale*1.06'), 'the spacecraft should receive a modest final size increase after its reveal');
 assert.ok(renderer.includes('vec3(1.0,.19,.025)') && renderer.includes('vec3(1.0,.78,.42)'), 'thrusters should use warm orange-to-hot-core colors');
 assert.ok(renderer.includes('vec3(.17,.20,.25)') && renderer.includes('scratches*.045'), 'the hull should use worn metallic grey shading');
