@@ -309,8 +309,8 @@ assert.match(styles, /\.universe\.is-panel-open \.background-star \{[\s\S]*?opac
 
 assert.match(main,/engine\.setShipProgress\(shipProgress\)/,'scroll should drive ship reveal');
 assert.match(renderer,/const SHIP_VS/,'renderer should include a dedicated PBR ship shader');
-assert.match(renderer,/this\\.ship=null/,'the renderer must not construct a procedural replacement ship');
-assert.doesNotMatch(renderer,/function shipData\\(/,'the obsolete procedural spacecraft generator must be removed');
+assert.ok(renderer.includes('this.ship=null;'),'the renderer must not construct a procedural replacement ship');
+assert.ok(!renderer.includes('function shipData('),'the obsolete procedural spacecraft generator must be removed');
 assert.match(renderer,/async loadShipModel\(\)/,'renderer should asynchronously load the uploaded GLB model');
 assert.ok(renderer.includes("new URL('../../assets/spaceship.glb',import.meta.url)"),'renderer should load the exact uploaded model from site/assets');
 assert.match(renderer,/createGlbMesh\(gltf,binary\)/,'renderer should upload the GLB geometry and index buffer');
