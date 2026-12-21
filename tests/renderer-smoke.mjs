@@ -64,13 +64,13 @@ assert.equal(calls.arrays, 10, 'the atmospheric interior should use the existing
 assert.equal(calls.elements, 10, 'the fully entered fog view should skip all planet meshes');
 
 renderer.render(1.6, { rotation: 0, pointerX: 0, pointerY: 0, dragRotationX: 0, planetVisibility: 0, shipProgress: 1 });
-assert.equal(calls.elements, 12, 'the ship chapter should render the spacecraft and its animated exhaust without the planet meshes');
+assert.equal(calls.elements, 11, 'the ship chapter should render only the imported spacecraft without the planet meshes');
 assert.equal(calls.arrays, 12, 'the ship chapter should preserve the shared background and starfield draw calls');
-assert.equal(calls.uploaded.length, 15, 'expected the fallback and exhaust meshes, GLB vertex/index buffers, four scene meshes and star buffer');
+assert.equal(calls.uploaded.length, 13, 'expected the fallback mesh, GLB vertex/index buffers, four scene meshes and star buffer');
 assert.ok(calls.uploaded.every(size => size > 0));
 assert.ok(calls.shaders.some(source=>source.includes('uBaseColorMap')&&source.includes('uNormalMap')&&source.includes('uMetalRoughMap')),'the replacement ship shader should use the uploaded GLB base-colour, normal and metallic-roughness textures');
 assert.ok(calls.shaders.some(source=>source.includes('distributionGGX')),'the replacement ship shader should use metallic-roughness lighting');
-assert.ok(calls.shaders.some(source=>source.includes('vIntensity')&&source.includes('vec3(1.0,.72,.34)')),'the existing warm animated thruster trails should remain in the ship chapter');
+assert.ok(!calls.shaders.some(source=>source.includes('vIntensity')&&source.includes('vec3(1.0,.72,.34)')),'the detached legacy exhaust shader should not be compiled');
 
 renderer.dispose();
 assert.ok(calls.deleted >= 13, 'GPU meshes, programs and all three GLB textures should be released');
