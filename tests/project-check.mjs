@@ -320,12 +320,12 @@ assert.ok(renderer.includes('this.ship=this.createIndexedMesh(shipData(),8)')&&r
 assert.ok(renderer.includes('mat4Translation(this.shipCenter,0,-1.6877,0)'),'the imported model should be centered using its measured vertical bounds');
 assert.ok(renderer.includes('scale*.40,scale*.40,scale*.40'),'the imported 14-metre hull should be normalized to the existing ship camera framing');
 assert.ok(renderer.includes('const shipCameraY=shipCameraDistance*.88') && renderer.includes('shipTargetX,shipCameraY'), 'the ship chapter should keep its elevated view of the upper hull');
-assert.ok(renderer.includes('mat4RotationY(this.rotationY,-.68)')&&renderer.includes('mat4RotationX(this.rotationX,-.24)')&&renderer.includes('mat4RotationZ(this.rotationZ,-.14)'),'the spacecraft should keep its authored fixed three-quarter angle');
+assert.ok(renderer.includes('mat4RotationY(this.rotationY,-.82)')&&renderer.includes('mat4RotationX(this.rotationX,.16)')&&renderer.includes('mat4RotationZ(this.rotationZ,-.10)'),'the spacecraft should point diagonally forward-left with a slight nose-down pitch');
 assert.doesNotMatch(renderer,/mat4RotationY\(this\.rotationY,sceneState\.reducedMotion\?0:elapsed/,'the spacecraft must not idle-spin');
-assert.ok(renderer.includes('function thrusterData()')&&renderer.includes('const rings=[[-5.28,.19,1.0],[-5.62,.25,.92],[-6.35,.22,.66],[-7.25,.13,.30],[-8.05,.018,0.0]]'),'the replacement model should retain separate tapered exhaust trails');
-assert.ok(renderer.includes('this.shipThrusters=this.createIndexedMesh(thrusterData(),4)'),'the exhaust trails should be a separate reusable mesh');
+assert.ok(!renderer.includes('function thrusterData()')&&!renderer.includes('const THRUSTER_VS'),'the detached legacy exhaust geometry and shader should be removed');
+assert.ok(!renderer.includes('this.shipThrusters')&&!renderer.includes('locations.thruster'),'the ship should not render any unanchored exhaust meshes');
 assert.ok(renderer.includes('const planetExitComplete=.36')&&renderer.includes('if(shipProgress>=planetExitComplete&&atmosphereProgress<.001)'),'the existing delayed ship reveal should remain unchanged');
-assert.ok(renderer.includes('this.locations.thruster')&&renderer.includes('gl.depthMask(false)'),'the animated exhaust should render as a separate blended pass');
+assert.ok(renderer.includes('const shipCameraY=shipCameraDistance*.68'),'the ship should use a slightly lower camera elevation for a balanced three-quarter view');
 assert.ok(renderer.includes("else if(t==='texture')gl.deleteTexture(r)"),'GLB textures should be disposed with the renderer');
 assert.match(styles,/height:800svh/,'experience should provide the extended planet and ship discovery runway');
 console.log('ship-discovery-check: PASS');
