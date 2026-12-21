@@ -254,6 +254,115 @@ void main(){
  outColor=vec4(color,base.a);
 }
 `;
+const BACKGROUND_VS = `#version 300 es
+precision highp float; const vec2 P[3]=vec2[3](vec2(-1.,-1.),vec2(3.,-1.),vec2(-1.,3.)); out vec2 vUv; void main(){vec2 p=P[gl_VertexID];vUv=p*.5+.5;gl_Position=vec4(p,0.,1.);}
+`;
+const BACKGROUND_FS = `#version 300 es
+precision highp float; in vec2 vUv; uniform vec2 uResolution; uniform float uTime; uniform float uAtmosphere; uniform vec2 uPointer; uniform vec2 uClick; uniform float uClickAge; out vec4 outColor;
+float hash21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float valueNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash21(i),hash21(i+vec2(1,0)),f.x),mix(hash21(i+vec2(0,1)),hash21(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float value=0.0,amplitude=.54;for(int i=0;i<4;i++){value+=valueNoise(p)*amplitude;p=p*2.02+vec2(17.1,9.2);amplitude*=.47;}return value;}
+void main(){
+ vec2 uv=vUv;float aspect=uResolution.x/uResolution.y;
+ vec2 p=(uv-.5)*vec2(aspect,1.0);
+ vec2 center=p-vec2(.28,.05);
+ float neb=exp(-dot(center*vec2(1.2,2.4),center*vec2(1.2,2.4))*5.0);
+ vec2 hazePoint=p+vec2(.38,.22);
+ float haze=exp(-dot(hazePoint*vec2(1.0,2.0),hazePoint*vec2(1.0,2.0))*8.0);
+ vec3 spaceColor=vec3(.006,.014,.032)+neb*vec3(.018,.045,.10)+haze*vec3(.035,.018,.065);
+ float vignette=smoothstep(1.1,.12,length(p));spaceColor*=.55+.45*vignette;
+ if(uAtmosphere<.001){outColor=vec4(spaceColor,1.0);return;}
+ float time=uTime;
+ vec2 pointerPos=vec2(uPointer.x*aspect*.5,-uPointer.y*.5);
+ vec2 pointerDelta=p-pointerPos;
+ float pointerInfluence=exp(-dot(pointerDelta*vec2(.9,1.15),pointerDelta*vec2(.9,1.15))*8.0);
+ vec2 pointerFlow=vec2(-pointerDelta.y,pointerDelta.x)*pointerInfluence*(.16+.06*sin(time*.55));
+ vec2 clickPos=vec2(uClick.x*aspect*.5,-uClick.y*.5);
+ vec2 clickDelta=p-clickPos;float clickDistance=length(clickDelta);
+ float pulseAge=max(0.0,uClickAge);
+ float pulse=exp(-pow((clickDistance-pulseAge*.78)*8.0,2.0))*exp(-pulseAge*1.65)*step(0.0,1.25-pulseAge);
+ vec2 clickPush=normalize(clickDelta+vec2(.0001))*pulse*.34;
+ vec2 drift=vec2(time*.010,-time*.038);
+ // Slowly advected domain warping makes broad billows, while higher octaves
+ // break their edges into vapor-like wisps instead of smooth jelly lobes.
+ vec2 warpA=vec2(valueNoise(p*2.0+drift+vec2(2.4,7.1)),valueNoise(p*2.0-drift+vec2(8.2,1.6)));
+ vec2 warpB=vec2(valueNoise(p*3.1-drift*1.35+vec2(5.1,3.8)),valueNoise(p*3.1+drift*1.2+vec2(1.3,9.4)));
+ vec2 curl=vec2(warpA.y-warpB.x,warpB.y-warpA.x);
+ vec2 flow=p*2.55+drift+curl*.92+pointerFlow-clickPush;
+ float mass=fbm(flow);
+ float billow=fbm(flow*1.92+vec2(-time*.012,time*.021));
+ float fine=fbm(flow*4.15+vec2(time*.018,-time*.032));
+ float cloudBody=mass*.62+billow*.38;
+ float density=smoothstep(.35,.62,cloudBody)*1.12;
+ float wisps=smoothstep(.43,.69,fine*.58+billow*.42);
+ float vapor=wisps*(1.0-smoothstep(.66,.88,cloudBody))*.32;
+ density=clamp(density+vapor,0.0,1.0);
+ float centerRadius=length(p/vec2(max(.01,aspect*.5),.58));
+ // A readable central corridor, with a soft fringe rather than a hard empty hole.
+ float edgeCloud=smoothstep(.11,.60,centerRadius);
+ density*=edgeCloud;wisps*=edgeCloud;
+ float silverLining=smoothstep(.47,.72,cloudBody+fine*.10)*edgeCloud;
+ vec3 deep=vec3(.009,.025,.067);
+ vec3 ocean=vec3(.025,.095,.23);
+ vec3 blue=vec3(.075,.23,.46);
+ vec3 ice=vec3(.34,.53,.77);
+ vec3 mist=vec3(.66,.78,.92);
+ vec3 fog=mix(deep,ocean,density*.94);
+ fog=mix(fog,blue,wisps*.38);
+ fog=mix(fog,ice,silverLining*.52);
+ fog=mix(fog,mist,smoothstep(.68,.88,cloudBody+fine*.13)*.28);
+ float verticalGlow=exp(-pow((uv.y-.57)*2.1,2.0));
+ fog+=vec3(.025,.055,.10)*verticalGlow*(.18+density*.22);
+ float alpha=uAtmosphere*(.018*edgeCloud+density*.91);
+ outColor=vec4(fog,alpha);
+}
+`;
+
+function compile(gl, type, source) {
+  const shader=gl.createShader(type); gl.shaderSource(shader,source); gl.compileShader(shader);
+  if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)){const message=gl.getShaderInfoLog(shader);gl.deleteShader(shader);throw new Error(`Shader compile failed: ${message}`);} return shader;
+}
+function program(gl, vs, fs) {
+  let vertex=null,fragment=null,linked=null;
+  try {
+    vertex=compile(gl,gl.VERTEX_SHADER,vs);fragment=compile(gl,gl.FRAGMENT_SHADER,fs);linked=gl.createProgram();
+    gl.attachShader(linked,vertex);gl.attachShader(linked,fragment);gl.linkProgram(linked);
+    if(!gl.getProgramParameter(linked,gl.LINK_STATUS))throw new Error(`Program link failed: ${gl.getProgramInfoLog(linked)}`);
+    return linked;
+  } catch(error) {
+    if(linked)gl.deleteProgram(linked);
+    throw error;
+  } finally {
+    if(vertex)gl.deleteShader(vertex);if(fragment)gl.deleteShader(fragment);
+  }
+}
+function uniform(gl,p,name){return gl.getUniformLocation(p,name);}
+function sphereData(lat=88,lon=128){
+  const vertices=[],indices=[];
+  for(let y=0;y<=lat;y++){const v=y/lat,phi=v*Math.PI;for(let x=0;x<=lon;x++){const u=x/lon,theta=u*Math.PI*2;const nx=-Math.cos(theta)*Math.sin(phi),ny=Math.cos(phi),nz=Math.sin(theta)*Math.sin(phi);vertices.push(nx,ny,nz,nx,ny,nz,u,v);}}
+  for(let y=0;y<lat;y++)for(let x=0;x<lon;x++){const a=y*(lon+1)+x,b=a+lon+1;indices.push(a,b,a+1,b,b+1,a+1);}
+  return {vertices:new Float32Array(vertices),indices:new Uint16Array(indices)};
+}
+function ringData(angularSegments=384, radialSegments=160){
+  const vertices=[], indices=[];
+  const innerRadius=1.14, outerRadius=2.04;
+  for(let radial=0;radial<=radialSegments;radial++){
+    const t=radial/radialSegments;
+    const radius=innerRadius+(outerRadius-innerRadius)*t;
+    for(let angular=0;angular<=angularSegments;angular++){
+      const a=angular/angularSegments*Math.PI*2;
+      vertices.push(Math.cos(a)*radius,0,Math.sin(a)*radius,t);
+    }
+  }
+  const row=angularSegments+1;
+  for(let radial=0;radial<radialSegments;radial++){
+    for(let angular=0;angular<angularSegments;angular++){
+      const a=radial*row+angular,b=a+row,c=a+1,d=b+1;
+      indices.push(a,b,c,c,b,d);
+    }
+  }
+  return {vertices:new Float32Array(vertices),indices:new Uint16Array(indices)};
+}
 function starData(count=3200){const data=new Float32Array(count*5);let seed=98431;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};for(let i=0;i<count;i++){const z=rand()*2-1;const angle=rand()*Math.PI*2;const planar=Math.sqrt(1-z*z);const radius=76+rand()*34;data[i*5]=Math.cos(angle)*planar*radius;data[i*5+1]=z*radius;data[i*5+2]=Math.sin(angle)*planar*radius;data[i*5+3]=.8+rand()*1.7;data[i*5+4]=rand()*Math.PI*2;}return data;}
 
 export class Renderer {
