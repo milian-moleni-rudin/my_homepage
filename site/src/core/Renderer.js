@@ -254,225 +254,6 @@ void main(){
  outColor=vec4(color,base.a);
 }
 `;
-function shipData(){
- const v=[],idx=[];
- const tri=(a,b,c)=>{
-  const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],w=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];
-  let n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];
-  const z=Math.hypot(...n)||1;n=n.map(x=>x/z);
-  for(const p of [a,b,c]){v.push(...p,...n,0,0);idx.push(idx.length);}
- };
- const q=(a,b,c,d)=>{tri(a,b,c);tri(a,c,d);};
- const prism=(points,topY,bottomY)=>{
-  const top=points.map(p=>[p[0],typeof topY==="function"?topY(p):topY,p[1]]);
-  const bottom=points.map(p=>[p[0],typeof bottomY==="function"?bottomY(p):bottomY,p[1]]);
-  let cx=0,cz=0;for(const p of points){cx+=p[0];cz+=p[1];}
-  const centerX=cx/points.length,centerZ=cz/points.length;
-  const center=[centerX,(typeof topY==="function"?topY([centerX,centerZ]):topY)+.008,centerZ];
-  const bottomCenter=[centerX,(typeof bottomY==="function"?bottomY([centerX,centerZ]):bottomY)-.008,centerZ];
-  for(let i=0;i<points.length;i++){
-   const j=(i+1)%points.length;
-   // Triangulate both caps explicitly; keep the side wall as a closed quad.
-   tri(center,top[i],top[j]);
-   tri(bottomCenter,bottom[j],bottom[i]);
-   q(top[i],bottom[i],bottom[j],top[j]);
-  }
- };
- // Deep, faceted central fuselage: a narrow spear nose, raised shoulders,
- // a broad armored mid-body and a substantial tapered engine section.
- const sections=[
-  {z:1.92,w:.035,top:.16,bottom:-.13},
-  {z:1.30,w:.34,top:.43,bottom:-.34},
-  {z:.48,w:.62,top:.59,bottom:-.52},
-  {z:-.48,w:.58,top:.53,bottom:-.56},
-  {z:-1.18,w:.43,top:.39,bottom:-.48},
-  {z:-1.62,w:.30,top:.25,bottom:-.34}
- ];
- for(let i=0;i<sections.length-1;i++){
-  const a=sections[i],b=sections[i+1];
-  const al=[-a.w,a.top,a.z],ac=[0,a.top+.12,a.z],ar=[a.w,a.top,a.z];
-  const bl=[-b.w,b.top,b.z],bc=[0,b.top+.12,b.z],br=[b.w,b.top,b.z];
-  const abl=[-a.w,a.bottom,a.z],abr=[a.w,a.bottom,a.z],bbl=[-b.w,b.bottom,b.z],bbr=[b.w,b.bottom,b.z];
-  q(al,ac,bc,bl);q(ac,ar,br,bc);
-  q(al,abl,bbl,bl);q(ar,br,bbr,abr);
-  q(abl,abr,bbr,bbl);
- }
- // Raised dorsal spine and layered armored deck, giving the top silhouette
- // a clear central ridge rather than a single flat polygon.
- prism([[-.30,1.30],[.30,1.30],[.48,.46],[.39,-.92],[-.39,-.92],[-.48,.46]],p=>.61+Math.max(0,1.0-Math.abs(p[1])*.35)*.045,-.02);
- prism([[-.20,1.52],[.20,1.52],[.30,.62],[-.30,.62]],p=>.66,-.005);
- // Dark, raised cockpit glazing on the upper forward deck.
- prism([[-.20,1.18],[.20,1.18],[.16,.78],[-.16,.78]],.715,.665);
- // Thick swept delta wings with visibly beveled edges and a real underside.
- for(const side of [-1,1]){
-  const wing=[
-   [side*.43,.56],[side*1.18,.34],[side*2.34,-.58],
-   [side*2.12,-1.30],[side*1.38,-1.58],[side*.48,-1.05]
-  ];
-  prism(wing,p=>.24+Math.max(0,1-Math.abs(p[0])*.20)*.055,-.035);
-  // Raised shoulder fairing merges the wing into the fuselage.
-  prism([[side*.43,.46],[side*.92,.28],[side*1.34,-.66],[side*.88,-1.12],[side*.48,-.78]],.38,-.16);
-  // Two stepped top armour plates on each wing.
-  prism([[side*.96,.05],[side*1.22,-.04],[side*1.86,-.72],[side*1.62,-.91]],.315,.235);
-  prism([[side*1.20,-.94],[side*1.42,-1.02],[side*1.78,-1.30],[side*1.52,-1.36]],.205,.11);
-  // Vertical rear stabilizer fins, silhouetted above the wing plane.
-  const finA=[side*.48,.30,-.72],finB=[side*.82,.30,-.82],finC=[side*1.02,.92,-1.47],finD=[side*.78,.84,-1.18];
-  q(finA,finB,finC,finD);
-  q([finA[0],-.08,finA[2]],[finD[0],-.08,finD[2]],[finC[0],-.08,finC[2]],[finB[0],-.08,finB[2]]);
-  q(finA,[finA[0],-.08,finA[2]],[finB[0],-.08,finB[2]],finB);
-  q(finB,[finB[0],-.08,finB[2]],[finC[0],-.08,finC[2]],finC);
-  q(finC,[finC[0],-.08,finC[2]],[finD[0],-.08,finD[2]],finD);
-  q(finD,[finD[0],-.08,finD[2]],[finA[0],-.08,finA[2]],finA);
- }
- // Cylindrical engine nacelles, mounted beneath the wing shoulders.
- const cylinder=(x,y,z,rad,len)=>{
-  for(let k=0;k<20;k++){
-   const a=k/20*Math.PI*2,b=(k+1)/20*Math.PI*2;
-   const p1=[x+Math.cos(a)*rad,y+Math.sin(a)*rad,z+len/2],p2=[x+Math.cos(b)*rad,y+Math.sin(b)*rad,z+len/2];
-   const p3=[x+Math.cos(b)*rad,y+Math.sin(b)*rad,z-len/2],p4=[x+Math.cos(a)*rad,y+Math.sin(a)*rad,z-len/2];
-   q(p1,p2,p3,p4);tri([x,y,z-len/2],p3,p4);tri([x,y,z+len/2],p1,p2);
-  }
- };
- for(const side of [-1,1]){
-  cylinder(side*.91,-.12,-1.03,.31,1.02);
-  cylinder(side*.91,-.12,-1.58,.335,.16);
-  cylinder(side*.91,-.12,-.49,.29,.15);
-  // Outer side pods add width and mechanical depth to the silhouette.
-  prism([[side*1.48,.12],[side*1.76,-.10],[side*1.82,-.90],[side*1.56,-1.12]],.16,-.30);
-  // Small upper surface vents and orange service markings.
-  prism([[side*1.08,.12],[side*1.22,.02],[side*1.54,-.38],[side*1.39,-.47]],.335,.29);
-  prism([[side*1.60,-.55],[side*1.72,-.62],[side*1.86,-.82],[side*1.73,-.89]],.245,.205);
- }
- // Rear spine housing, dorsal armour blocks and forward sensor ridges.
- prism([[-.42,-.96],[.42,-.96],[.36,-1.50],[-.36,-1.50]],.49,-.40);
- prism([[-.24,-1.36],[.24,-1.36],[.19,-1.67],[-.19,-1.67]],.54,-.34);
- prism([[-.34,1.30],[.34,1.30],[.23,1.63],[-.23,1.63]],.49,.22);
- // Recessed nozzle collars and twin tapered plasma exhausts.
- for(const side of [-1,1]){
-  const cx=side*.91,cy=-.12;
-  const rings=[[-1.60,.245],[-1.92,.285],[-2.62,.235],[-3.40,.13],[-4.18,.012]];
-  for(let r=0;r<rings.length-1;r++){
-   const [z0,rad0]=rings[r],[z1,rad1]=rings[r+1];
-   for(let k=0;k<16;k++){
-    const a=k/16*Math.PI*2,b=(k+1)/16*Math.PI*2;
-    const p0=[cx+Math.cos(a)*rad0,cy+Math.sin(a)*rad0,z0],p1=[cx+Math.cos(b)*rad0,cy+Math.sin(b)*rad0,z0];
-    const p2=[cx+Math.cos(b)*rad1,cy+Math.sin(b)*rad1,z1],p3=[cx+Math.cos(a)*rad1,cy+Math.sin(a)*rad1,z1];
-    q(p0,p1,p2,p3);
-   }
-  }
- }
- return {vertices:new Float32Array(v),indices:new Uint16Array(idx)};
-}
-
-const BACKGROUND_VS = `#version 300 es
-precision highp float; const vec2 P[3]=vec2[3](vec2(-1.,-1.),vec2(3.,-1.),vec2(-1.,3.)); out vec2 vUv; void main(){vec2 p=P[gl_VertexID];vUv=p*.5+.5;gl_Position=vec4(p,0.,1.);}
-`;
-const BACKGROUND_FS = `#version 300 es
-precision highp float; in vec2 vUv; uniform vec2 uResolution; uniform float uTime; uniform float uAtmosphere; uniform vec2 uPointer; uniform vec2 uClick; uniform float uClickAge; out vec4 outColor;
-float hash21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
-float valueNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash21(i),hash21(i+vec2(1,0)),f.x),mix(hash21(i+vec2(0,1)),hash21(i+vec2(1,1)),f.x),f.y);}
-float fbm(vec2 p){float value=0.0,amplitude=.54;for(int i=0;i<4;i++){value+=valueNoise(p)*amplitude;p=p*2.02+vec2(17.1,9.2);amplitude*=.47;}return value;}
-void main(){
- vec2 uv=vUv;float aspect=uResolution.x/uResolution.y;
- vec2 p=(uv-.5)*vec2(aspect,1.0);
- vec2 center=p-vec2(.28,.05);
- float neb=exp(-dot(center*vec2(1.2,2.4),center*vec2(1.2,2.4))*5.0);
- vec2 hazePoint=p+vec2(.38,.22);
- float haze=exp(-dot(hazePoint*vec2(1.0,2.0),hazePoint*vec2(1.0,2.0))*8.0);
- vec3 spaceColor=vec3(.006,.014,.032)+neb*vec3(.018,.045,.10)+haze*vec3(.035,.018,.065);
- float vignette=smoothstep(1.1,.12,length(p));spaceColor*=.55+.45*vignette;
- if(uAtmosphere<.001){outColor=vec4(spaceColor,1.0);return;}
- float time=uTime;
- vec2 pointerPos=vec2(uPointer.x*aspect*.5,-uPointer.y*.5);
- vec2 pointerDelta=p-pointerPos;
- float pointerInfluence=exp(-dot(pointerDelta*vec2(.9,1.15),pointerDelta*vec2(.9,1.15))*8.0);
- vec2 pointerFlow=vec2(-pointerDelta.y,pointerDelta.x)*pointerInfluence*(.16+.06*sin(time*.55));
- vec2 clickPos=vec2(uClick.x*aspect*.5,-uClick.y*.5);
- vec2 clickDelta=p-clickPos;float clickDistance=length(clickDelta);
- float pulseAge=max(0.0,uClickAge);
- float pulse=exp(-pow((clickDistance-pulseAge*.78)*8.0,2.0))*exp(-pulseAge*1.65)*step(0.0,1.25-pulseAge);
- vec2 clickPush=normalize(clickDelta+vec2(.0001))*pulse*.34;
- vec2 drift=vec2(time*.010,-time*.038);
- // Slowly advected domain warping makes broad billows, while higher octaves
- // break their edges into vapor-like wisps instead of smooth jelly lobes.
- vec2 warpA=vec2(valueNoise(p*2.0+drift+vec2(2.4,7.1)),valueNoise(p*2.0-drift+vec2(8.2,1.6)));
- vec2 warpB=vec2(valueNoise(p*3.1-drift*1.35+vec2(5.1,3.8)),valueNoise(p*3.1+drift*1.2+vec2(1.3,9.4)));
- vec2 curl=vec2(warpA.y-warpB.x,warpB.y-warpA.x);
- vec2 flow=p*2.55+drift+curl*.92+pointerFlow-clickPush;
- float mass=fbm(flow);
- float billow=fbm(flow*1.92+vec2(-time*.012,time*.021));
- float fine=fbm(flow*4.15+vec2(time*.018,-time*.032));
- float cloudBody=mass*.62+billow*.38;
- float density=smoothstep(.35,.62,cloudBody)*1.12;
- float wisps=smoothstep(.43,.69,fine*.58+billow*.42);
- float vapor=wisps*(1.0-smoothstep(.66,.88,cloudBody))*.32;
- density=clamp(density+vapor,0.0,1.0);
- float centerRadius=length(p/vec2(max(.01,aspect*.5),.58));
- // A readable central corridor, with a soft fringe rather than a hard empty hole.
- float edgeCloud=smoothstep(.11,.60,centerRadius);
- density*=edgeCloud;wisps*=edgeCloud;
- float silverLining=smoothstep(.47,.72,cloudBody+fine*.10)*edgeCloud;
- vec3 deep=vec3(.009,.025,.067);
- vec3 ocean=vec3(.025,.095,.23);
- vec3 blue=vec3(.075,.23,.46);
- vec3 ice=vec3(.34,.53,.77);
- vec3 mist=vec3(.66,.78,.92);
- vec3 fog=mix(deep,ocean,density*.94);
- fog=mix(fog,blue,wisps*.38);
- fog=mix(fog,ice,silverLining*.52);
- fog=mix(fog,mist,smoothstep(.68,.88,cloudBody+fine*.13)*.28);
- float verticalGlow=exp(-pow((uv.y-.57)*2.1,2.0));
- fog+=vec3(.025,.055,.10)*verticalGlow*(.18+density*.22);
- float alpha=uAtmosphere*(.018*edgeCloud+density*.91);
- outColor=vec4(fog,alpha);
-}
-`;
-
-function compile(gl, type, source) {
-  const shader=gl.createShader(type); gl.shaderSource(shader,source); gl.compileShader(shader);
-  if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)){const message=gl.getShaderInfoLog(shader);gl.deleteShader(shader);throw new Error(`Shader compile failed: ${message}`);} return shader;
-}
-function program(gl, vs, fs) {
-  let vertex=null,fragment=null,linked=null;
-  try {
-    vertex=compile(gl,gl.VERTEX_SHADER,vs);fragment=compile(gl,gl.FRAGMENT_SHADER,fs);linked=gl.createProgram();
-    gl.attachShader(linked,vertex);gl.attachShader(linked,fragment);gl.linkProgram(linked);
-    if(!gl.getProgramParameter(linked,gl.LINK_STATUS))throw new Error(`Program link failed: ${gl.getProgramInfoLog(linked)}`);
-    return linked;
-  } catch(error) {
-    if(linked)gl.deleteProgram(linked);
-    throw error;
-  } finally {
-    if(vertex)gl.deleteShader(vertex);if(fragment)gl.deleteShader(fragment);
-  }
-}
-function uniform(gl,p,name){return gl.getUniformLocation(p,name);}
-function sphereData(lat=88,lon=128){
-  const vertices=[],indices=[];
-  for(let y=0;y<=lat;y++){const v=y/lat,phi=v*Math.PI;for(let x=0;x<=lon;x++){const u=x/lon,theta=u*Math.PI*2;const nx=-Math.cos(theta)*Math.sin(phi),ny=Math.cos(phi),nz=Math.sin(theta)*Math.sin(phi);vertices.push(nx,ny,nz,nx,ny,nz,u,v);}}
-  for(let y=0;y<lat;y++)for(let x=0;x<lon;x++){const a=y*(lon+1)+x,b=a+lon+1;indices.push(a,b,a+1,b,b+1,a+1);}
-  return {vertices:new Float32Array(vertices),indices:new Uint16Array(indices)};
-}
-function ringData(angularSegments=384, radialSegments=160){
-  const vertices=[], indices=[];
-  const innerRadius=1.14, outerRadius=2.04;
-  for(let radial=0;radial<=radialSegments;radial++){
-    const t=radial/radialSegments;
-    const radius=innerRadius+(outerRadius-innerRadius)*t;
-    for(let angular=0;angular<=angularSegments;angular++){
-      const a=angular/angularSegments*Math.PI*2;
-      vertices.push(Math.cos(a)*radius,0,Math.sin(a)*radius,t);
-    }
-  }
-  const row=angularSegments+1;
-  for(let radial=0;radial<radialSegments;radial++){
-    for(let angular=0;angular<angularSegments;angular++){
-      const a=radial*row+angular,b=a+row,c=a+1,d=b+1;
-      indices.push(a,b,c,c,b,d);
-    }
-  }
-  return {vertices:new Float32Array(vertices),indices:new Uint16Array(indices)};
-}
 function starData(count=3200){const data=new Float32Array(count*5);let seed=98431;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};for(let i=0;i<count;i++){const z=rand()*2-1;const angle=rand()*Math.PI*2;const planar=Math.sqrt(1-z*z);const radius=76+rand()*34;data[i*5]=Math.cos(angle)*planar*radius;data[i*5+1]=z*radius;data[i*5+2]=Math.sin(angle)*planar*radius;data[i*5+3]=.8+rand()*1.7;data[i*5+4]=rand()*Math.PI*2;}return data;}
 
 export class Renderer {
@@ -502,7 +283,7 @@ export class Renderer {
     this.cloudShell=this.createIndexedMesh(sphereData(88,128),8);
     this.ring=this.createIndexedMesh(ringData(),4);
     this.stars=this.createStars(starData());
-    this.ship=this.createIndexedMesh(shipData(),8);
+    this.ship=null;
     this.shipMaterial=null;
     this.shipCenter=mat4Identity();mat4Translation(this.shipCenter,0,-1.6877,0);
     this.locations={
@@ -515,40 +296,51 @@ export class Renderer {
       ship:{mvp:uniform(gl,this.shipProgram,'uMvp'),model:uniform(gl,this.shipProgram,'uModel'),camera:uniform(gl,this.shipProgram,'uCamera'),light:uniform(gl,this.shipProgram,'uLight'),baseColorMap:uniform(gl,this.shipProgram,'uBaseColorMap'),normalMap:uniform(gl,this.shipProgram,'uNormalMap'),metalRoughMap:uniform(gl,this.shipProgram,'uMetalRoughMap'),baseColorFactor:uniform(gl,this.shipProgram,'uBaseColorFactor'),metallicFactor:uniform(gl,this.shipProgram,'uMetallicFactor'),roughnessFactor:uniform(gl,this.shipProgram,'uRoughnessFactor'),hasBaseColor:uniform(gl,this.shipProgram,'uHasBaseColor'),hasNormal:uniform(gl,this.shipProgram,'uHasNormal'),hasMetalRough:uniform(gl,this.shipProgram,'uHasMetalRough')}
     };
     gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
-    if(this.canvas.ownerDocument&&typeof fetch==='function'&&typeof createImageBitmap==='function'){this.shipLoadPromise=this.loadShipModel();this.shipLoadPromise.catch(error=>console.warn('[Portfolio Engine] GLB ship load failed; keeping procedural fallback.',error));}
+    if(typeof fetch==='function'){this.shipLoadPromise=this.loadShipModel().catch(error=>{this.shipLoadError=error;console.error('[Portfolio Engine] Required GLB ship model failed to load.',error);});}
   }
   async loadShipModel(){
-    const response=await fetch(new URL('../../assets/spaceship.glb',import.meta.url));
-    if(!response.ok)throw new Error(`Ship model request failed: ${response.status}`);
+    const modelUrl=new URL('../../assets/spaceship.glb',import.meta.url);
+    const response=await fetch(modelUrl,{cache:'force-cache'});
+    if(!response.ok)throw new Error(`Ship model request failed: ${response.status} (${modelUrl.pathname})`);
     const buffer=await response.arrayBuffer();
     if(this.disposed)return;
     const header=new DataView(buffer);
-    if(header.getUint32(0,true)!==0x46546c67||header.getUint32(4,true)!==2)throw new Error('Unsupported GLB file.');
+    if(header.byteLength<20||header.getUint32(0,true)!==0x46546c67||header.getUint32(4,true)!==2)throw new Error('Unsupported or truncated GLB file.');
     const jsonLength=header.getUint32(12,true),jsonType=header.getUint32(16,true);
-    if(jsonType!==0x4e4f534a)throw new Error('GLB JSON chunk is missing.');
+    if(jsonType!==0x4e4f534a||20+jsonLength+8>buffer.byteLength)throw new Error('GLB JSON chunk is missing or truncated.');
     const gltf=JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,20,jsonLength)));
     const binaryHeader=20+jsonLength;
     const binaryLength=header.getUint32(binaryHeader,true),binaryType=header.getUint32(binaryHeader+4,true);
-    if(binaryType!==0x004e4942)throw new Error('GLB binary chunk is missing.');
+    if(binaryType!==0x004e4942||binaryHeader+8+binaryLength>buffer.byteLength)throw new Error('GLB binary chunk is missing or truncated.');
     const binary=buffer.slice(binaryHeader+8,binaryHeader+8+binaryLength);
-    const mesh=this.createGlbMesh(gltf,binary);
-    const material=gltf.materials?.[gltf.meshes?.[0]?.primitives?.[0]?.material]||{};
+    const primitive=gltf.meshes?.[0]?.primitives?.[0];
+    const material=gltf.materials?.[primitive?.material]||{};
     const pbr=material.pbrMetallicRoughness||{};
-    const [baseColorTexture,normalTexture,metalRoughTexture]=await Promise.all([
-      this.createGlbTexture(gltf,binary,pbr.baseColorTexture?.index,true),
-      this.createGlbTexture(gltf,binary,material.normalTexture?.index,false),
-      this.createGlbTexture(gltf,binary,pbr.metallicRoughnessTexture?.index,false)
-    ]);
-    if(!this.disposed){
-      this.ship=mesh;
-      this.shipMaterial={
-        baseColorTexture,normalTexture,metalRoughTexture,
-        baseColorFactor:pbr.baseColorFactor||[1,1,1,1],
-        metallicFactor:pbr.metallicFactor??1,
-        roughnessFactor:pbr.roughnessFactor??1
-      };
-      this.shipLoaded=true;
-    }
+    // Make the actual GLB geometry authoritative immediately. Texture decoding is
+    // independent: one oversized or unsupported map must never switch the scene
+    // back to a different, procedural spacecraft.
+    const mesh=this.createGlbMesh(gltf,binary);
+    if(this.disposed)return;
+    this.ship=mesh;
+    this.shipLoaded=true;
+    this.shipMaterial={
+      baseColorTexture:null,normalTexture:null,metalRoughTexture:null,
+      baseColorFactor:pbr.baseColorFactor||[.72,.76,.82,1],
+      metallicFactor:pbr.metallicFactor??.72,
+      roughnessFactor:pbr.roughnessFactor??.46
+    };
+    const textureJobs=[
+      ['baseColorTexture',pbr.baseColorTexture?.index,true],
+      ['normalTexture',material.normalTexture?.index,false],
+      ['metalRoughTexture',pbr.metallicRoughnessTexture?.index,false]
+    ];
+    const loaded=await Promise.allSettled(textureJobs.map(([,index,srgb])=>this.createGlbTexture(gltf,binary,index,srgb)));
+    if(this.disposed)return;
+    loaded.forEach((result,index)=>{
+      const [name]=textureJobs[index];
+      if(result.status==='fulfilled')this.shipMaterial[name]=result.value;
+      else console.warn(`[Portfolio Engine] Could not decode GLB ${name}; retaining the imported geometry.`,result.reason);
+    });
   }
   createGlbMesh(gltf,binary){
     const gl=this.gl,primitive=gltf.meshes?.[0]?.primitives?.[0];
@@ -671,9 +463,9 @@ export class Renderer {
     const baseCameraDistance=this.cameraDistance+(1.075-this.cameraDistance)*zoom*(1-shipProgress);
     // Planet keeps its own level camera; ship framing is applied only inside the ship pass.
      this.setCamera(0,0,baseCameraDistance,0);
-    if(shipProgress>=planetExitComplete&&atmosphereProgress<.001){const reveal=Math.max(0,Math.min(1,(shipProgress-.40)/.56));const scale=.018+.982*reveal*reveal*(3-2*reveal);mat4RotationX(this.rotationX,.16);mat4RotationY(this.rotationY,-.82);mat4RotationZ(this.rotationZ,-.10);mat4Translation(this.translation,-2.65,0,0);mat4Multiply(this.model,this.translation,this.rotationZ);mat4Multiply(this.model,this.model,this.rotationY);mat4Multiply(this.model,this.model,this.rotationX);mat4Scale(this.sceneScale,scale*.40,scale*.40,scale*.40);mat4Multiply(this.model,this.model,this.sceneScale);mat4Multiply(this.model,this.model,this.shipCenter);// Raise the ship camera above the hull so the broad top surfaces, cockpit and wing geometry read clearly.
+    if(shipProgress>=planetExitComplete&&atmosphereProgress<.001){const reveal=Math.max(0,Math.min(1,(shipProgress-.40)/.56));const scale=.018+.982*reveal*reveal*(3-2*reveal);mat4RotationX(this.rotationX,-.24);mat4RotationY(this.rotationY,-.68);mat4RotationZ(this.rotationZ,-.14);mat4Translation(this.translation,-2.65,0,0);mat4Multiply(this.model,this.translation,this.rotationZ);mat4Multiply(this.model,this.model,this.rotationY);mat4Multiply(this.model,this.model,this.rotationX);mat4Scale(this.sceneScale,scale*.40,scale*.40,scale*.40);mat4Multiply(this.model,this.model,this.sceneScale);mat4Multiply(this.model,this.model,this.shipCenter);// Raise the ship camera above the hull so the broad top surfaces, cockpit and wing geometry read clearly.
     const shipCameraY=shipCameraDistance*.68;
-    this.setCamera(0,0,shipCameraDistance,shipTargetX,shipCameraY);mat4Multiply(this.mvp,this.viewProjection,this.model);gl.useProgram(this.shipProgram);gl.bindVertexArray(this.ship.vao);gl.uniformMatrix4fv(this.locations.ship.mvp,false,this.mvp);gl.uniformMatrix4fv(this.locations.ship.model,false,this.model);gl.uniform3f(this.locations.ship.camera,this.camera[0],this.camera[1],this.camera[2]);gl.uniform3f(this.locations.ship.light,-.62,.76,.48);
+    this.setCamera(0,0,shipCameraDistance,shipTargetX,shipCameraY);if(this.ship){mat4Multiply(this.mvp,this.viewProjection,this.model);gl.useProgram(this.shipProgram);gl.bindVertexArray(this.ship.vao);gl.uniformMatrix4fv(this.locations.ship.mvp,false,this.mvp);gl.uniformMatrix4fv(this.locations.ship.model,false,this.model);gl.uniform3f(this.locations.ship.camera,this.camera[0],this.camera[1],this.camera[2]);gl.uniform3f(this.locations.ship.light,-.62,.76,.48);
     const shipMaterial=this.shipMaterial;
     gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,shipMaterial?.baseColorTexture||null);gl.uniform1i(this.locations.ship.baseColorMap,0);
     gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,shipMaterial?.normalTexture||null);gl.uniform1i(this.locations.ship.normalMap,1);
@@ -681,7 +473,7 @@ export class Renderer {
     gl.uniform4fv(this.locations.ship.baseColorFactor,shipMaterial?.baseColorFactor||[.62,.66,.72,1]);
     gl.uniform1f(this.locations.ship.metallicFactor,shipMaterial?.metallicFactor??.72);gl.uniform1f(this.locations.ship.roughnessFactor,shipMaterial?.roughnessFactor??.46);
     gl.uniform1f(this.locations.ship.hasBaseColor,shipMaterial?.baseColorTexture?1:0);gl.uniform1f(this.locations.ship.hasNormal,shipMaterial?.normalTexture?1:0);gl.uniform1f(this.locations.ship.hasMetalRough,shipMaterial?.metalRoughTexture?1:0);
-    gl.drawElements(gl.TRIANGLES,this.ship.count,this.ship.indexType,0);
+    gl.drawElements(gl.TRIANGLES,this.ship.count,this.ship.indexType,0);}
 }
     // Restore the planet's original camera after drawing the elevated ship.
      // Never let the ship's top-down viewpoint leak into the planet/ring render.
