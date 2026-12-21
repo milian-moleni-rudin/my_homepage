@@ -309,11 +309,11 @@ assert.match(styles, /\.universe\.is-panel-open \.background-star \{[\s\S]*?opac
 
 assert.match(main,/engine\.setShipProgress\(shipProgress\)/,'scroll should drive ship reveal');
 assert.match(renderer,/const SHIP_VS/,'renderer should include a dedicated PBR ship shader');
-assert.match(renderer,/this\\.ship=this\\.createIndexedMesh\\(shipData\\(\\),8\\)/,'the procedural ship remains available only as a loading fallback');
-assert.match(renderer,/async loadShipModel\\(\\)/,'renderer should asynchronously load the uploaded GLB model');
+assert.match(renderer,/this\.ship=this\.createIndexedMesh\(shipData\(\),8\)/,'the procedural ship remains available only as a loading fallback');
+assert.match(renderer,/async loadShipModel\(\)/,'renderer should asynchronously load the uploaded GLB model');
 assert.ok(renderer.includes("new URL('../../assets/spaceship.glb',import.meta.url)"),'renderer should load the exact uploaded model from site/assets');
-assert.match(renderer,/createGlbMesh\\(gltf,binary\\)/,'renderer should upload the GLB geometry and index buffer');
-assert.match(renderer,/createGlbTexture\\(gltf,binary,textureIndex,srgb\\)/,'renderer should decode embedded GLB textures');
+assert.match(renderer,/createGlbMesh\(gltf,binary\)/,'renderer should upload the GLB geometry and index buffer');
+assert.match(renderer,/createGlbTexture\(gltf,binary,textureIndex,srgb\)/,'renderer should decode embedded GLB textures');
 assert.ok(renderer.includes('pbr.baseColorTexture?.index')&&renderer.includes('material.normalTexture?.index')&&renderer.includes('pbr.metallicRoughnessTexture?.index'),'the GLB base-colour, normal and metallic-roughness textures should all be connected');
 assert.ok(renderer.includes('gl.UNSIGNED_INT'),'the loader should support the model 32-bit index buffer');
 assert.ok(renderer.includes('this.ship=this.createIndexedMesh(shipData(),8)')&&renderer.includes('this.ship=mesh'),'the real GLB should replace the fallback after loading');
@@ -321,7 +321,7 @@ assert.ok(renderer.includes('mat4Translation(this.shipCenter,0,-1.6877,0)'),'the
 assert.ok(renderer.includes('scale*.40,scale*.40,scale*.40'),'the imported 14-metre hull should be normalized to the existing ship camera framing');
 assert.ok(renderer.includes('const shipCameraY=shipCameraDistance*.88') && renderer.includes('shipTargetX,shipCameraY'), 'the ship chapter should keep its elevated view of the upper hull');
 assert.ok(renderer.includes('mat4RotationY(this.rotationY,-.68)')&&renderer.includes('mat4RotationX(this.rotationX,-.24)')&&renderer.includes('mat4RotationZ(this.rotationZ,-.14)'),'the spacecraft should keep its authored fixed three-quarter angle');
-assert.doesNotMatch(renderer,/mat4RotationY\\(this\\.rotationY,sceneState\\.reducedMotion\\?0:elapsed/,'the spacecraft must not idle-spin');
+assert.doesNotMatch(renderer,/mat4RotationY\(this\.rotationY,sceneState\.reducedMotion\?0:elapsed/,'the spacecraft must not idle-spin');
 assert.ok(renderer.includes('function thrusterData()')&&renderer.includes('const rings=[[-5.28,.19,1.0],[-5.62,.25,.92],[-6.35,.22,.66],[-7.25,.13,.30],[-8.05,.018,0.0]]'),'the replacement model should retain separate tapered exhaust trails');
 assert.ok(renderer.includes('this.shipThrusters=this.createIndexedMesh(thrusterData(),4)'),'the exhaust trails should be a separate reusable mesh');
 assert.ok(renderer.includes('const planetExitComplete=.36')&&renderer.includes('if(shipProgress>=planetExitComplete&&atmosphereProgress<.001)'),'the existing delayed ship reveal should remain unchanged');
