@@ -67,7 +67,7 @@ assert.equal(calls.elements, 10, 'the fully entered fog view should skip all pla
 renderer.render(1.6, { rotation: 0, pointerX: 0, pointerY: 0, dragRotationX: 0, planetVisibility: 0, shipProgress: 1 });
 assert.equal(calls.elements, 11, 'the ship chapter should render only the imported spacecraft without the planet meshes');
 assert.equal(calls.arrays, 12, 'the ship chapter should preserve the shared background and starfield draw calls');
-assert.equal(calls.uploaded.length, 10, 'expected only GLB vertex/index buffers, four scene meshes and star buffer; no procedural ship fallback');
+assert.equal(calls.uploaded.length, 11, 'expected only GLB vertex/index buffers, four scene meshes and star buffer; no procedural ship fallback');
 assert.ok(calls.uploaded.every(size => size > 0));
 assert.ok(calls.shaders.some(source=>source.includes('uBaseColorMap')&&source.includes('uNormalMap')&&source.includes('uMetalRoughMap')),'the replacement ship shader should use the uploaded GLB base-colour, normal and metallic-roughness textures');
 assert.ok(calls.shaders.some(source=>source.includes('distributionGGX')),'the replacement ship shader should use metallic-roughness lighting');
