@@ -7,7 +7,7 @@ let nextId = 0;
 const gl = {
   ARRAY_BUFFER: 34962, ELEMENT_ARRAY_BUFFER: 34963, STATIC_DRAW: 35044, FLOAT: 5126,
   VERTEX_SHADER: 35633, FRAGMENT_SHADER: 35632, COMPILE_STATUS: 35713, LINK_STATUS: 35714,
-  DEPTH_TEST: 2929, LEQUAL: 515, BLEND: 3042, SRC_ALPHA: 770, ONE_MINUS_SRC_ALPHA: 771,
+  DEPTH_TEST: 2929, LEQUAL: 515, BLEND: 3042, SRC_ALPHA: 770, ONE_MINUS_SRC_ALPHA: 771, ONE: 1,
   FRAMEBUFFER: 36160, COLOR_BUFFER_BIT: 16384, DEPTH_BUFFER_BIT: 256, TRIANGLES: 4, POINTS: 0,
   UNSIGNED_SHORT: 5123, UNSIGNED_INT: 5125, UNSIGNED_BYTE:5121, TEXTURE0:33984, TEXTURE1:33985, TEXTURE2:33986, TEXTURE_2D:3553, MAX_TEXTURE_SIZE:3379, SRGB8_ALPHA8:35907, RGBA8:32856, RGBA:6408, UNPACK_FLIP_Y_WEBGL:37440, TEXTURE_WRAP_S:10242, TEXTURE_WRAP_T:10243, TEXTURE_MIN_FILTER:10241, TEXTURE_MAG_FILTER:10240, LINEAR_MIPMAP_LINEAR:9987, LINEAR:9729, REPEAT:10497, CLAMP_TO_EDGE:33071, MIRRORED_REPEAT:33648,
   createShader: () => ({ id: ++nextId }), shaderSource(shader, source) { calls.shaders.push(source); }, compileShader() {}, getShaderParameter: () => true,
@@ -64,17 +64,19 @@ renderer.render(1.55, { rotation: 0.1, pointerX: 0, pointerY: 0, dragRotationX: 
 assert.equal(calls.arrays, 10, 'the atmospheric interior should use the existing fullscreen triangle twice, without a new canvas');
 assert.equal(calls.elements, 10, 'the fully entered fog view should skip all planet meshes');
 
-renderer.render(1.6, { rotation: 0, pointerX: 0, pointerY: 0, dragRotationX: 0, planetVisibility: 0, shipProgress: 1 });
-assert.equal(calls.elements, 11, 'the ship chapter should render only the imported spacecraft without the planet meshes');
+renderer.render(1.6, { rotation: 0, pointerX: 0, pointerY: 0, dragRotationX: 0, planetVisibility: 0, shipProgress: .7 });
+assert.equal(calls.elements, 11, 'the spacecraft should render during its approach without activating the engine trails');
+renderer.render(1.7, { rotation: 0, pointerX: 0, pointerY: 0, dragRotationX: 0, planetVisibility: 0, shipProgress: 1 });
+assert.equal(calls.elements, 14, 'the fully zoomed ship should render its hull plus two attached blue exhaust layers');
 assert.equal(calls.arrays, 12, 'the ship chapter should preserve the shared background and starfield draw calls');
-assert.equal(calls.uploaded.length, 11, 'expected only GLB vertex/index buffers, four scene meshes and star buffer; no procedural ship fallback');
+assert.equal(calls.uploaded.length, 17, 'expected GLB buffers, four scene meshes, stars, and two engine trail meshes; no procedural ship fallback');
 assert.ok(calls.uploaded.every(size => size > 0));
 assert.ok(calls.shaders.some(source=>source.includes('uBaseColorMap')&&source.includes('uNormalMap')&&source.includes('uMetalRoughMap')),'the replacement ship shader should use the uploaded GLB base-colour, normal and metallic-roughness textures');
 assert.ok(calls.shaders.some(source=>source.includes('distributionGGX')),'the replacement ship shader should use metallic-roughness lighting');
-assert.ok(!calls.shaders.some(source=>source.includes('vIntensity')&&source.includes('vec3(1.0,.72,.34)')),'the detached legacy exhaust shader should not be compiled');
+assert.ok(calls.shaders.some(source=>source.includes('uOpacity')&&source.includes('uCore')&&source.includes('vec3(.035,.38,1.0)')),'the dedicated blue neon engine plume shader should be compiled');
 
 renderer.dispose();
-assert.ok(calls.deleted >= 13, 'GPU meshes, programs and all three GLB textures should be released');
+assert.ok(calls.deleted >= 20, 'GPU meshes, programs and all three GLB textures should be released');
 console.log('renderer-smoke: PASS');
 const fogShader=calls.shaders.find(source=>source.includes('uniform vec2 uClick'));
 assert.ok(fogShader?.includes('uClickAge')&&fogShader.includes('float vapor=wisps'), 'fog shader should expose click pulses and fine vapor wisps');
