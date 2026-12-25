@@ -325,10 +325,12 @@ assert.ok(renderer.includes('scale*.48,scale*.48,scale*.48'),'the imported 14-me
 assert.ok(renderer.includes('const shipCameraY=shipCameraDistance*.42') && renderer.includes('const shipDistance=(1.92*1.08)/Math.tan(Math.PI/4.2*.5)') && renderer.includes('(shipProgress-.38)/.48') && renderer.includes('(shipProgress-.40)/.48') && renderer.includes('const shipTargetX=-2.82*approachEase') && renderer.includes('shipTargetX,shipCameraY'), 'the ship chapter should keep a moderately elevated view of the upper hull');
 assert.ok(renderer.includes('mat4RotationY(this.rotationY,.94)')&&renderer.includes('mat4RotationX(this.rotationX,.24)')&&renderer.includes('mat4RotationZ(this.rotationZ,-.08)'),'the imported spacecraft should retain the flatter, more left-turned three-quarter angle matching the supplied reference');
 assert.doesNotMatch(renderer,/mat4RotationY\(this\.rotationY,sceneState\.reducedMotion\?0:elapsed/,'the spacecraft must not idle-spin');
-assert.ok(!renderer.includes('function thrusterData()')&&!renderer.includes('const THRUSTER_VS'),'the detached legacy exhaust geometry and shader should be removed');
-assert.ok(!renderer.includes('this.shipThrusters')&&!renderer.includes('locations.thruster'),'the ship should not render any detached exhaust meshes');
+assert.ok(renderer.includes('function thrusterData(')&&renderer.includes('const THRUSTER_VS')&&renderer.includes('const THRUSTER_FS'),'the blue engine trails should use dedicated attached geometry and a glowing shader');
+assert.ok(renderer.includes('const trailOpacity=Math.max(0,Math.min(1,(reveal-.985)/.015))'),'the engine trails should ignite only after the spacecraft reaches its final close-up framing');
+assert.ok(renderer.includes('this.shipThrusterGlow')&&renderer.includes('this.shipThrusterCore'),'both soft blue exhaust glow and bright inner core should be attached to the two engine outlets');
+assert.ok(renderer.includes('locations.thruster')&&renderer.includes('gl.blendFunc(gl.SRC_ALPHA,gl.ONE)'),'the engine trails should use additive neon blending in the ship render pass');
 assert.ok(renderer.includes('const planetExitComplete=.36')&&renderer.includes('if(shipProgress>=planetExitComplete&&atmosphereProgress<.001)'),'the existing delayed ship reveal should remain unchanged');
-assert.ok(!renderer.includes('this.shipThrusters')&&!renderer.includes('locations.thruster'),'the ship should never render separate floating engine effects');
+assert.ok(renderer.includes('trailOpacity>0')&&renderer.includes('this.shipThrusterGlow'),'the trails should be drawn only as part of the fully revealed ship');
 assert.ok(renderer.includes("else if(t==='texture')gl.deleteTexture(r)"),'GLB textures should be disposed with the renderer');
 assert.match(styles,/height:800svh/,'experience should provide the extended planet and ship discovery runway');
 console.log('ship-discovery-check: PASS');
