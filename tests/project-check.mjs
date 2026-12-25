@@ -192,7 +192,7 @@ assert.doesNotMatch(html, /letter-smoke|feTurbulence|feDisplacementMap/, 'the ab
 assert.equal((html.match(/id="universe-canvas"/g)||[]).length,1,'the experience must keep one shared WebGL canvas');
 assert.ok(styles.includes('height:900svh'), 'the extended scroll runway should leave room for the slower planet and ship chapters');
 assert.match(styles, /\.universe \{[\s\S]*?position: fixed; inset:0/, 'the same 3D universe must remain fixed to the viewport throughout scrolling');
-assert.match(main, /viewportScroll\/4\.6/, 'the planet reveal should use a longer 3.8-viewport scroll runway');
+assert.match(main, /viewportScroll\/4\.6/, 'the planet reveal should use a longer 4.6-viewport scroll runway');
 assert.match(main, /viewportScroll-5\.0\)\/3\.0/, 'the ship chapter should begin after the extended planet chapter');
 assert.match(styles, /scroll-snap-type:y proximity/, 'scroll should use proximity snapping to preserve a free, continuous feel');
 assert.match(styles, /scroll-snap-stop:normal/, 'snap stops should not force abrupt jumps between stages');
@@ -340,5 +340,5 @@ assert.ok(renderer.includes('locations.thruster')&&renderer.includes('gl.blendFu
 assert.ok(renderer.includes('const planetExitComplete=.36')&&renderer.includes('if(shipProgress>=planetExitComplete&&atmosphereProgress<.001)'),'the existing delayed ship reveal should remain unchanged');
 assert.ok(renderer.includes('if(this.ship&&ignition>0)')&&renderer.includes('this.shipThrusterGlow'),'the flames should be drawn only after the final zoom and ignition sequence begins');
 assert.ok(renderer.includes("else if(t==='texture')gl.deleteTexture(r)"),'GLB textures should be disposed with the renderer');
-assert.match(styles,/height:800svh/,'experience should provide the extended planet and ship discovery runway');
+assert.match(styles,/height:900svh/,'experience should provide the extended planet and ship discovery runway');
 console.log('ship-discovery-check: PASS');
