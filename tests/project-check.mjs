@@ -340,8 +340,10 @@ assert.match(renderer,/const WAKE_FS/,'the motion wake should use a softly shade
 assert.match(renderer,/function motionWakeData\(\)/,'the motion wake should use prebuilt reusable geometry');
 assert.ok(renderer.includes('this.shipMotionWake=this.createIndexedMesh(motionWakeData(),8)'),'the wake geometry should be uploaded once and reused');
 assert.ok(renderer.includes('y:1.48,z:-2.08')&&renderer.includes('y:1.48,z:2.08'),'the wake sheets should originate at the two real GLB engine bell positions');
-assert.ok(renderer.includes('const x=10.9+t*9.4'),'the wake should extend aft along the ship local +X axis, beyond the existing engine plumes');
-assert.ok(renderer.includes('uStrength*.065'),'the motion aura should remain restrained rather than reading as bright detached neon streaks');
+assert.ok(renderer.includes('const x=9.4+t*12.8'),'the wake should extend aft along the ship local +X axis, beyond the existing engine plumes');
+assert.ok(renderer.includes('uStrength*.30'),'the motion aura should remain restrained rather than reading as bright detached neon streaks');
+assert.ok(renderer.includes('gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false)'),'the wake should use additive light blending so its motion remains visible against the dark space background');
+assert.ok(renderer.includes('width:.72,phase:.2'),'the wake should have enough width to read as atmospheric motion rather than a hairline');
 assert.ok(renderer.includes('const wakeIn=Math.max(0,Math.min(1,(shipProgress-.56)/.24))'),'the motion wake should fade in progressively during the ship approach');
 assert.ok(renderer.includes('sceneState.reducedMotion?0:1'),'the motion wake should respect reduced-motion preferences');
 assert.ok(renderer.includes('gl.uniform1f(this.locations.wake.strength,wakeStrength)'),'the motion wake should be driven by scroll progress without DOM overlays');
