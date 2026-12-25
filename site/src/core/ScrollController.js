@@ -19,7 +19,7 @@ export class ScrollController {
     if(this.reducedMotion||event.ctrlKey||Math.abs(event.deltaY)<.05)return;
     event.preventDefault();
     const scale=event.deltaMode===1?16:event.deltaMode===2?window.innerHeight:1;
-    const delta=event.deltaY*scale*.72;
+    const delta=event.deltaY*scale*.82;
     const current=window.scrollY;
     const now=performance.now();
     const isNewGesture=!this.active||now-this.lastInputAt>120;
@@ -31,7 +31,7 @@ export class ScrollController {
     // Give the first input and every deliberate direction change an immediate, small response.
     // Continuing wheel events only update the target; the single RAF loop performs the easing.
     if(isNewGesture||reversing) {
-      const kick=current+delta*(reversing?.72:.46);
+      const kick=current+delta*(reversing?.78:.52);
       window.scrollTo(0,Math.max(0,Math.min(maxY,kick)));
     }
     if(Math.abs(delta)>1.5)this.lastDirection=direction;
@@ -44,7 +44,7 @@ export class ScrollController {
     const delta=this.targetY-current;
     const frameDelta=Math.min(.05,Math.max(0,(now-(this.lastFrameAt||now-16))*.001));
     this.lastFrameAt=now;
-    const eased=current+delta*(1-Math.exp(-frameDelta*13));
+    const eased=current+delta*(1-Math.exp(-frameDelta*17));
     if(Math.abs(eased-current)>.25)window.scrollTo(0,Math.abs(delta)<.5?this.targetY:eased);
     if(Math.abs(delta)<.65&&now-this.lastInputAt>90) {
       this.frame=0;this.active=false;this.lastFrameAt=0;this.lastDirection=0;
