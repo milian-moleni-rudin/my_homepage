@@ -230,7 +230,7 @@ assert.match(styles, /\.scroll-stop--ship \{ top:800svh; \}/,'the ship snap stag
 assert.match(scrollController, /Math\.abs\(event\.deltaY\)<\.05/,'small precision wheel inputs should not be discarded');
 assert.match(scrollController, /deltaY\*scale\*\.72/,'wheel input should have enough overall sensitivity to start scrolling easily');
 assert.ok(scrollController.includes('reversing?.78:.52'), 'wheel direction reversals should get a stronger immediate response');
-assert.ok(scrollController.includes('Math.exp(-frameDelta*13)'), 'wheel easing should respond quickly');
+assert.ok(scrollController.includes('Math.exp(-frameDelta*17)'), 'wheel easing should respond quickly');
 assert.match(scrollController, /if\(Math\.abs\(eased-current\)>\.25\)/,'the scroll loop should avoid tiny redundant scroll writes');
 assert.match(scrollController, /is-wheel-smoothing/,'scroll snap should be suspended only while the eased wheel movement is active');
 assert.match(main, /new ScrollController\(\)/,'the experience should install the damped scroll controller');
