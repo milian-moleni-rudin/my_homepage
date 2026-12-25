@@ -65,19 +65,17 @@ assert.equal(calls.arrays, 10, 'the atmospheric interior should use the existing
 assert.equal(calls.elements, 10, 'the fully entered fog view should skip all planet meshes');
 
 renderer.render(1.6, { rotation: 0, pointerX: 0, pointerY: 0, dragRotationX: 0, planetVisibility: 0, shipProgress: .7 });
-assert.equal(calls.elements, 12, 'the spacecraft should render with its subtle motion wake during the approach without activating the engine trails');
+assert.equal(calls.elements, 11, 'the spacecraft should render during its approach without activating the engine trails');
 renderer.render(1.7, { rotation: 0, pointerX: 0, pointerY: 0, dragRotationX: 0, planetVisibility: 0, shipProgress: 1 });
-assert.equal(calls.elements, 17, 'the fully zoomed ship should render its hull, animated motion wake and three attached engine flame layers');
+assert.equal(calls.elements, 15, 'the fully zoomed ship should render its hull plus three attached engine flame layers');
 assert.equal(calls.arrays, 14, 'both ship approach and final close-up should preserve the shared background and starfield draw calls');
-assert.equal(calls.uploaded.length, 19, 'expected GLB buffers, four scene meshes, stars, three engine flame meshes and one motion-wake mesh; no procedural ship fallback');
+assert.equal(calls.uploaded.length, 17, 'expected GLB buffers, four scene meshes, stars, and three engine flame meshes; no procedural ship fallback');
 assert.ok(calls.uploaded.every(size => size > 0));
 assert.ok(calls.shaders.some(source=>source.includes('uBaseColorMap')&&source.includes('uNormalMap')&&source.includes('uMetalRoughMap')),'the replacement ship shader should use the uploaded GLB base-colour, normal and metallic-roughness textures');
 assert.ok(calls.shaders.some(source=>source.includes('distributionGGX')),'the replacement ship shader should use metallic-roughness lighting');
 assert.ok(calls.shaders.some(source=>source.includes('uIgnition')&&source.includes('uLayer')&&source.includes('surfaceShade')&&source.includes('flameShade')),'the animated engine flame should use directional surface shading');
 assert.ok(calls.shaders.some(source=>source.includes('alpha*=.25')&&source.includes('alpha*=.48')&&source.includes('alpha*=.68')&&source.includes('strength=.52')),'the layered engine flame should use reduced opacity and restrained luminous intensity');
 assert.ok(calls.shaders.some(source=>source.includes('float amplitude=mix(.035,.072'))&&calls.shaders.some(source=>source.includes('float tailFade=1.0-smoothstep(.66,1.0,t)')),'the plume silhouette should have softer turbulence and a longer feathered tail fade');
-assert.ok(calls.shaders.some(source=>source.includes('uniform float uStrength')&&source.includes('float widthFade=smoothstep(0.0,.24,edge)')&&source.includes('float shimmer=')),'the spacecraft wake should use soft animated width falloff and flowing light variation');
-assert.ok(renderer.shipMotionWake?.count>0,'the motion wake should use a dedicated reusable mesh rather than per-frame geometry allocation');
 
 renderer.dispose();
 assert.ok(calls.deleted >= 21, 'GPU meshes, programs and all three GLB textures should be released');
