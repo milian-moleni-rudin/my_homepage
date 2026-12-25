@@ -484,6 +484,8 @@ export class Renderer {
     this.shipThrusterGlow=this.createIndexedMesh(thrusterData(6.62,4.25,.60,.018,1.48,[-2.08,2.08]),8);
     this.shipThrusterCore=this.createIndexedMesh(thrusterData(6.68,3.55,.30,.006,1.48,[-2.08,2.08]),8);
     this.shipCenter=mat4Identity();mat4Translation(this.shipCenter,0,-1.6877,0);
+    gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+    if(typeof fetch==='function'){this.shipLoadPromise=this.loadShipModel().catch(error=>{this.shipLoadError=error;console.error('[Portfolio Engine] Required GLB ship model failed to load.',error);});}
   }
   async finishProgramSetup(){
     const gl=this.gl;
@@ -512,10 +514,6 @@ export class Renderer {
       ship:{mvp:uniform(gl,this.shipProgram,'uMvp'),model:uniform(gl,this.shipProgram,'uModel'),camera:uniform(gl,this.shipProgram,'uCamera'),light:uniform(gl,this.shipProgram,'uLight'),baseColorMap:uniform(gl,this.shipProgram,'uBaseColorMap'),normalMap:uniform(gl,this.shipProgram,'uNormalMap'),metalRoughMap:uniform(gl,this.shipProgram,'uMetalRoughMap'),baseColorFactor:uniform(gl,this.shipProgram,'uBaseColorFactor'),metallicFactor:uniform(gl,this.shipProgram,'uMetallicFactor'),roughnessFactor:uniform(gl,this.shipProgram,'uRoughnessFactor'),hasBaseColor:uniform(gl,this.shipProgram,'uHasBaseColor'),hasNormal:uniform(gl,this.shipProgram,'uHasNormal'),hasMetalRough:uniform(gl,this.shipProgram,'uHasMetalRough')},
       thruster:{mvp:uniform(gl,this.thrusterProgram,'uMvp'),time:uniform(gl,this.thrusterProgram,'uTime'),ignition:uniform(gl,this.thrusterProgram,'uIgnition'),layer:uniform(gl,this.thrusterProgram,'uLayer')}
     };
-  }
-  init(){
-    gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
-    if(typeof fetch==='function'){this.shipLoadPromise=this.loadShipModel().catch(error=>{this.shipLoadError=error;console.error('[Portfolio Engine] Required GLB ship model failed to load.',error);});}
   }
   async loadShipModel(){
     const modelUrl=new URL('../../assets/spaceship.glb',import.meta.url);
