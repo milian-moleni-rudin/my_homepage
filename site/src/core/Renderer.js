@@ -169,6 +169,54 @@ precision highp float; in float vAlpha; out vec4 outColor;
 void main(){vec2 p=gl_PointCoord-.5;float d=length(p);float a=(1.0-smoothstep(.12,.5,d))*vAlpha;outColor=vec4(vec3(.68,.82,1.0),a);}
 `;
 
+
+function thrusterData(startRadius,endRadius,length,offsetX){
+  const vertices=[],indices=[],segments=24,steps=12;
+  for(const x of offsetX){
+    const base=vertices.length/8;
+    for(let step=0;step<=steps;step++){
+      const t=step/steps,radius=startRadius+(endRadius-startRadius)*t;
+      for(let segment=0;segment<=segments;segment++){
+        const angle=segment/segments*Math.PI*2,c=Math.cos(angle),sn=Math.sin(angle);
+        vertices.push(x+radius*c,.34+radius*sn,4.65+length*t,c,sn,0,t,segment/segments);
+      }
+    }
+    for(let step=0;step<steps;step++)for(let segment=0;segment<segments;segment++){
+      const a=base+step*(segments+1)+segment,b=a+segments+1;
+      indices.push(a,a+1,b,b,a+1,b+1);
+    }
+  }
+  return {vertices:new Float32Array(vertices),indices:new Uint16Array(indices)};
+}
+const THRUSTER_VS = `#version 300 es
+precision highp float;
+layout(location=0) in vec3 aPosition;
+layout(location=1) in vec3 aNormal;
+layout(location=2) in vec2 aUv;
+uniform mat4 uMvp;
+out vec2 vUv;
+void main(){vUv=aUv;gl_Position=uMvp*vec4(aPosition,1.0);}
+`;
+const THRUSTER_FS = `#version 300 es
+precision highp float;
+in vec2 vUv;
+uniform float uTime;
+uniform float uOpacity;
+uniform float uCore;
+out vec4 outColor;
+void main(){
+ float start=smoothstep(0.0,.055,vUv.x);
+ float tail=1.0-smoothstep(.72,1.0,vUv.x);
+ float pulse=.86+.14*sin(uTime*4.2-vUv.x*10.0+vUv.y*6.283);
+ float filament=.88+.12*sin(vUv.y*18.849+uTime*2.4-vUv.x*8.0);
+ vec3 outer=mix(vec3(.015,.10,.52),vec3(.035,.38,1.0),1.0-vUv.x*.72);
+ vec3 core=mix(vec3(.12,.48,1.0),vec3(.24,.78,1.0),1.0-vUv.x*.55);
+ vec3 color=mix(outer,core,uCore);
+ float alpha=(uCore>.5?.88:.34)*start*tail*pulse*filament*uOpacity;
+ outColor=vec4(color,alpha);
+}
+`;
+
 const SHIP_VS = `#version 300 es
 precision highp float;
 layout(location=0) in vec3 aPosition;
@@ -386,6 +434,7 @@ export class Renderer {
     this.cloudProgram=this.track(program(gl,CLOUD_VS,CLOUD_FS),'program');
     this.starProgram=this.track(program(gl,STAR_VS,STAR_FS),'program');
     this.shipProgram=this.track(program(gl,SHIP_VS,SHIP_FS),'program');
+    this.thrusterProgram=this.track(program(gl,THRUSTER_VS,THRUSTER_FS),'program');
     this.backgroundVao=this.track(gl.createVertexArray(),'vao');
     this.planet=this.createIndexedMesh(sphereData(),8);
     this.atmosphere=this.createIndexedMesh(sphereData(72,112),8);
@@ -394,6 +443,8 @@ export class Renderer {
     this.stars=this.createStars(starData());
     this.ship=null;
     this.shipMaterial=null;
+    this.shipThrusterGlow=this.createIndexedMesh(thrusterData(.38,.10,3.7,[-2.12,2.12]),8);
+    this.shipThrusterCore=this.createIndexedMesh(thrusterData(.19,.025,3.45,[-2.12,2.12]),8);
     this.shipCenter=mat4Identity();mat4Translation(this.shipCenter,0,-1.6877,0);
     this.locations={
       bg:{resolution:uniform(gl,this.backgroundProgram,'uResolution'),time:uniform(gl,this.backgroundProgram,'uTime'),atmosphere:uniform(gl,this.backgroundProgram,'uAtmosphere'),pointer:uniform(gl,this.backgroundProgram,'uPointer'),click:uniform(gl,this.backgroundProgram,'uClick'),clickAge:uniform(gl,this.backgroundProgram,'uClickAge')},
@@ -402,7 +453,8 @@ export class Renderer {
       ring:{mvp:uniform(gl,this.ringProgram,'uMvp'),time:uniform(gl,this.ringProgram,'uTime'),localLight:uniform(gl,this.ringProgram,'uLocalLight')},
       cloud:{mvp:uniform(gl,this.cloudProgram,'uMvp'),modelView:uniform(gl,this.cloudProgram,'uModelView'),time:uniform(gl,this.cloudProgram,'uTime'),localLight:uniform(gl,this.cloudProgram,'uLocalLight')},
       star:{vp:uniform(gl,this.starProgram,'uViewProjection'),time:uniform(gl,this.starProgram,'uTime')},
-      ship:{mvp:uniform(gl,this.shipProgram,'uMvp'),model:uniform(gl,this.shipProgram,'uModel'),camera:uniform(gl,this.shipProgram,'uCamera'),light:uniform(gl,this.shipProgram,'uLight'),baseColorMap:uniform(gl,this.shipProgram,'uBaseColorMap'),normalMap:uniform(gl,this.shipProgram,'uNormalMap'),metalRoughMap:uniform(gl,this.shipProgram,'uMetalRoughMap'),baseColorFactor:uniform(gl,this.shipProgram,'uBaseColorFactor'),metallicFactor:uniform(gl,this.shipProgram,'uMetallicFactor'),roughnessFactor:uniform(gl,this.shipProgram,'uRoughnessFactor'),hasBaseColor:uniform(gl,this.shipProgram,'uHasBaseColor'),hasNormal:uniform(gl,this.shipProgram,'uHasNormal'),hasMetalRough:uniform(gl,this.shipProgram,'uHasMetalRough')}
+      ship:{mvp:uniform(gl,this.shipProgram,'uMvp'),model:uniform(gl,this.shipProgram,'uModel'),camera:uniform(gl,this.shipProgram,'uCamera'),light:uniform(gl,this.shipProgram,'uLight'),baseColorMap:uniform(gl,this.shipProgram,'uBaseColorMap'),normalMap:uniform(gl,this.shipProgram,'uNormalMap'),metalRoughMap:uniform(gl,this.shipProgram,'uMetalRoughMap'),baseColorFactor:uniform(gl,this.shipProgram,'uBaseColorFactor'),metallicFactor:uniform(gl,this.shipProgram,'uMetallicFactor'),roughnessFactor:uniform(gl,this.shipProgram,'uRoughnessFactor'),hasBaseColor:uniform(gl,this.shipProgram,'uHasBaseColor'),hasNormal:uniform(gl,this.shipProgram,'uHasNormal'),hasMetalRough:uniform(gl,this.shipProgram,'uHasMetalRough')},
+      thruster:{mvp:uniform(gl,this.thrusterProgram,'uMvp'),time:uniform(gl,this.thrusterProgram,'uTime'),opacity:uniform(gl,this.thrusterProgram,'uOpacity'),core:uniform(gl,this.thrusterProgram,'uCore')}
     };
     gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
     if(typeof fetch==='function'){this.shipLoadPromise=this.loadShipModel().catch(error=>{this.shipLoadError=error;console.error('[Portfolio Engine] Required GLB ship model failed to load.',error);});}
@@ -583,6 +635,19 @@ export class Renderer {
     gl.uniform1f(this.locations.ship.metallicFactor,shipMaterial?.metallicFactor??.72);gl.uniform1f(this.locations.ship.roughnessFactor,shipMaterial?.roughnessFactor??.46);
     gl.uniform1f(this.locations.ship.hasBaseColor,shipMaterial?.baseColorTexture?1:0);gl.uniform1f(this.locations.ship.hasNormal,shipMaterial?.normalTexture?1:0);gl.uniform1f(this.locations.ship.hasMetalRough,shipMaterial?.metalRoughTexture?1:0);
     gl.drawElements(gl.TRIANGLES,this.ship.count,this.ship.indexType,0);}
+    // Engine plumes stay completely absent during the approach. They ignite only
+    // after the camera has reached its final, close spacecraft framing.
+    const trailOpacity=Math.max(0,Math.min(1,(reveal-.985)/.015));
+    if(this.ship&&trailOpacity>0){
+      gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false);
+      gl.useProgram(this.thrusterProgram);gl.uniformMatrix4fv(this.locations.thruster.mvp,false,this.mvp);
+      gl.uniform1f(this.locations.thruster.time,elapsed);gl.uniform1f(this.locations.thruster.opacity,trailOpacity);
+      gl.uniform1f(this.locations.thruster.core,0);gl.bindVertexArray(this.shipThrusterGlow.vao);
+      gl.drawElements(gl.TRIANGLES,this.shipThrusterGlow.count,this.shipThrusterGlow.indexType,0);
+      gl.uniform1f(this.locations.thruster.core,1);gl.bindVertexArray(this.shipThrusterCore.vao);
+      gl.drawElements(gl.TRIANGLES,this.shipThrusterCore.count,this.shipThrusterCore.indexType,0);
+      gl.depthMask(true);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+    }
 }
     // Restore the planet's original camera after drawing the elevated ship.
      // Never let the ship's top-down viewpoint leak into the planet/ring render.
