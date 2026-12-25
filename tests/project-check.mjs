@@ -332,7 +332,7 @@ assert.ok(renderer.includes('thrusterData(6.55,4.9,.88,.035,1.48,[-2.08,2.08])')
 assert.ok(renderer.includes('uIgnition')&&renderer.includes('smoothstep(uIgnition-.018,uIgnition+.025,t)'),'the flame front should extend gradually rearward from each engine nozzle');
 assert.ok(renderer.includes('locations.thruster')&&renderer.includes('gl.blendFunc(gl.SRC_ALPHA,gl.ONE)'),'the engine flames should use additive light blending');
 assert.ok(renderer.includes('const planetExitComplete=.36')&&renderer.includes('if(shipProgress>=planetExitComplete&&atmosphereProgress<.001)'),'the existing delayed ship reveal should remain unchanged');
-assert.ok(renderer.includes('trailOpacity>0')&&renderer.includes('this.shipThrusterGlow'),'the trails should be drawn only as part of the fully revealed ship');
+assert.ok(renderer.includes('if(this.ship&&ignition>0)')&&renderer.includes('this.shipThrusterGlow'),'the flames should be drawn only after the final zoom and ignition sequence begins');
 assert.ok(renderer.includes("else if(t==='texture')gl.deleteTexture(r)"),'GLB textures should be disposed with the renderer');
 assert.match(styles,/height:800svh/,'experience should provide the extended planet and ship discovery runway');
 console.log('ship-discovery-check: PASS');
