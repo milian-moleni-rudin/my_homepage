@@ -17,6 +17,9 @@ export class Engine {
     const next=Math.max(0,Math.min(1,progress));
     if(next!==this.introProgress)this.introDirection=next<this.introProgress?-1:1;
     this.introProgress=next;
+    // Defer the 22 MB spacecraft download until the visitor starts exploring.
+    // The long intro/planet journey gives the model time to load before the ship reveal.
+    if(next>.08&&!this.renderer.shipLoadStarted)this.renderer.preloadShipModel();
     if(this.running&&this.input.reducedMotion)this.renderStatic();
   }
   setShipProgress(progress){this.shipProgress=Math.max(0,Math.min(1,progress));if(this.running&&this.input.reducedMotion)this.renderStatic();}

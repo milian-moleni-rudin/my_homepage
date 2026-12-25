@@ -55,8 +55,8 @@ function updateScrollExperience(){
   updateHud();
   if(!engine)return;
   const viewportScroll=window.scrollY/Math.max(1,window.innerHeight);
-  const progress=clamp(viewportScroll/3.8);
-  const shipProgress=clamp((viewportScroll-3.8)/2.8);
+  const progress=clamp(viewportScroll/4.6);
+  const shipProgress=clamp((viewportScroll-5.0)/3.0);
   engine.setIntroProgress(progress);
   engine.setShipProgress(shipProgress);
   const titleTravel=engine.input.reducedMotion?(progress>0?1:0):smoothstep(.055,.48,progress);
@@ -155,7 +155,7 @@ try{
     if(!universe.classList.contains('is-planet-ready')||informationPanel.isOpen||!engine.renderer.isPlanetHit(event.clientX,event.clientY))return;
     // At this point the planet is already visually almost complete. Quietly finish
     // the final few percent of the scroll while the atmosphere transition begins.
-    const revealEnd=window.innerHeight*3.8*.78;
+    const revealEnd=window.innerHeight*4.6*.78;
     if(window.scrollY<revealEnd-1)window.scrollTo({top:revealEnd,behavior:engine.input.reducedMotion?'auto':'smooth'});
     engine.triggerAtmospherePulse(event.clientX,event.clientY);
     lastAtmospherePulseAt=performance.now();

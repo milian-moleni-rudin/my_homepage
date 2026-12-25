@@ -496,7 +496,18 @@ export class Renderer {
       thruster:{mvp:uniform(gl,this.thrusterProgram,'uMvp'),time:uniform(gl,this.thrusterProgram,'uTime'),ignition:uniform(gl,this.thrusterProgram,'uIgnition'),layer:uniform(gl,this.thrusterProgram,'uLayer')}
     };
     gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
-    if(typeof fetch==='function'){this.shipLoadPromise=this.loadShipModel().catch(error=>{this.shipLoadError=error;console.error('[Portfolio Engine] Required GLB ship model failed to load.',error);});}
+    this.shipLoadPromise=null;
+    this.shipLoadStarted=false;
+  }
+  preloadShipModel(){
+    if(this.shipLoadPromise)return this.shipLoadPromise;
+    if(this.disposed||typeof fetch!=='function')return Promise.resolve();
+    this.shipLoadStarted=true;
+    this.shipLoadPromise=this.loadShipModel().catch(error=>{
+      this.shipLoadError=error;
+      console.error('[Portfolio Engine] Required GLB ship model failed to load.',error);
+    });
+    return this.shipLoadPromise;
   }
   async loadShipModel(){
     const modelUrl=new URL('../../assets/spaceship.glb',import.meta.url);
@@ -579,9 +590,12 @@ export class Renderer {
     const bytes=binary.slice(view.byteOffset||0,(view.byteOffset||0)+view.byteLength);
     let bitmap=await createImageBitmap(new Blob([bytes],{type:image.mimeType||'image/jpeg'}));
     if(this.disposed){bitmap.close();return null;}
-    const maxSize=gl.getParameter(gl.MAX_TEXTURE_SIZE)||4096;
-    if(bitmap.width>maxSize||bitmap.height>maxSize){
-      const resized=await createImageBitmap(bitmap,{resizeWidth:Math.min(bitmap.width,maxSize),resizeHeight:Math.min(bitmap.height,maxSize),resizeQuality:'high'});
+    const hardwareLimit=gl.getParameter(gl.MAX_TEXTURE_SIZE)||4096;
+    const qualityLimit=this.width<700?2048:3072;
+    const maxSize=Math.min(hardwareLimit,qualityLimit);
+    if(Math.max(bitmap.width,bitmap.height)>maxSize){
+      const scale=maxSize/Math.max(bitmap.width,bitmap.height);
+      const resized=await createImageBitmap(bitmap,{resizeWidth:Math.max(1,Math.round(bitmap.width*scale)),resizeHeight:Math.max(1,Math.round(bitmap.height*scale)),resizeQuality:'high'});
       bitmap.close();bitmap=resized;
     }
     if(this.disposed){bitmap.close();return null;}
@@ -603,7 +617,7 @@ export class Renderer {
   }
   createIndexedMesh(data,components){const gl=this.gl,vao=this.track(gl.createVertexArray(),'vao'),vbo=this.track(gl.createBuffer(),'buffer'),ibo=this.track(gl.createBuffer(),'buffer');const stride=components*4;gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,data.vertices,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,data.indices,gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,stride,0);if(components===8){gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,stride,12);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,2,gl.FLOAT,false,stride,24);}else{gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,1,gl.FLOAT,false,stride,12);}gl.bindVertexArray(null);return {vao,count:data.indices.length,indexType:gl.UNSIGNED_SHORT};}
   createStars(data){const gl=this.gl,vao=this.track(gl.createVertexArray(),'vao'),vbo=this.track(gl.createBuffer(),'buffer');gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,20,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,1,gl.FLOAT,false,20,12);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,1,gl.FLOAT,false,20,16);gl.bindVertexArray(null);return {vao,count:data.length/5};}
-  resize(width,height){this.width=Math.max(1,width);this.height=Math.max(1,height);this.pixelRatio=Math.min(window.devicePixelRatio||1,this.width<700?1.25:1.6);const w=Math.round(this.width*this.pixelRatio),h=Math.round(this.height*this.pixelRatio);if(this.canvas.width!==w||this.canvas.height!==h){this.canvas.width=w;this.canvas.height=h;}this.gl.viewport(0,0,w,h);mat4Perspective(this.projection,Math.PI/4.2,w/h,.1,240);this.updateCameraDistance();}
+  resize(width,height){this.width=Math.max(1,width);this.height=Math.max(1,height);this.pixelRatio=Math.min(window.devicePixelRatio||1,this.width<700?1.15:1.35);const w=Math.round(this.width*this.pixelRatio),h=Math.round(this.height*this.pixelRatio);if(this.canvas.width!==w||this.canvas.height!==h){this.canvas.width=w;this.canvas.height=h;}this.gl.viewport(0,0,w,h);mat4Perspective(this.projection,Math.PI/4.2,w/h,.1,240);this.updateCameraDistance();}
   updateCameraDistance(){
     const aspect=this.width/this.height;
     const halfFov=Math.PI/4.2*.5;
