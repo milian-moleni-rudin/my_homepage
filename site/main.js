@@ -55,8 +55,8 @@ function updateScrollExperience(){
   updateHud();
   if(!engine)return;
   const viewportScroll=window.scrollY/Math.max(1,window.innerHeight);
-  const progress=clamp(viewportScroll/3.8);
-  const shipProgress=clamp((viewportScroll-3.8)/2.8);
+  const progress=clamp(viewportScroll/4.6);
+  const shipProgress=clamp((viewportScroll-5.0)/3.0);
   engine.setIntroProgress(progress);
   engine.setShipProgress(shipProgress);
   const titleTravel=engine.input.reducedMotion?(progress>0?1:0):smoothstep(.055,.48,progress);
