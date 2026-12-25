@@ -449,23 +449,21 @@ function ringData(angularSegments=384, radialSegments=160){
 }
 function motionWakeData(){
   const vertices=[],indices=[],ribbons=[
-    {y:.28,z:-2.55,wy:1,wz:0,width:.34,phase:.2},
-    {y:-.18,z:2.58,wy:1,wz:0,width:.38,phase:1.4},
-    {y:.88,z:-1.55,wy:0,wz:1,width:.28,phase:2.7},
-    {y:.72,z:1.72,wy:0,wz:1,width:.30,phase:3.8},
-    {y:-.72,z:-1.62,wy:.82,wz:.57,width:.24,phase:4.9},
-    {y:-.68,z:1.64,wy:.82,wz:-.57,width:.26,phase:5.7}
+    // Two soft, overlapping wake sheets per engine, anchored to the actual GLB exhaust bells.
+    {y:1.48,z:-2.08,wy:.78,wz:.62,width:.42,phase:.2},
+    {y:1.48,z:-2.08,wy:.78,wz:-.62,width:.34,phase:1.4},
+    {y:1.48,z:2.08,wy:.78,wz:.62,width:.42,phase:2.7},
+    {y:1.48,z:2.08,wy:.78,wz:-.62,width:.34,phase:3.8}
   ];
-  const steps=48;
+  const steps=56;
   for(const ribbon of ribbons){
     const base=vertices.length/8;
     for(let step=0;step<=steps;step++){
       const t=step/steps;
-      const x=4.65+t*10.8;
-      const envelope=Math.sin(Math.PI*(.08+t*.84));
+      const x=10.9+t*9.4;
       const centerY=ribbon.y+Math.sin(t*5.4+ribbon.phase)*.12*t;
       const centerZ=ribbon.z+Math.sin(t*4.1+ribbon.phase)*.16*t;
-      const width=(.025+ribbon.width*Math.pow(Math.sin(Math.PI*t),.72))*(.78+.22*Math.sin(t*9+ribbon.phase));
+      const width=(.018+ribbon.width*Math.pow(Math.sin(Math.PI*t),.72))*(.78+.22*Math.sin(t*9+ribbon.phase));
       for(let side=0;side<2;side++){
         const sign=side===0?-1:1,offset=width*sign;
         vertices.push(x,centerY+ribbon.wy*offset,centerZ+ribbon.wz*offset,0,0,1,t,side);
@@ -514,11 +512,11 @@ void main(){
  float tailFade=1.0-smoothstep(.72,1.0,t);
  float turbulence=.78+.14*sin(t*34.0-uTime*2.1)+.08*sin(t*71.0+uTime*1.4+edge*4.0);
  float shimmer=.5+.5*sin(t*23.0-uTime*2.8+edge*5.0);
- vec3 deepBlue=vec3(.035,.13,.36);
- vec3 coolCyan=vec3(.20,.54,.78);
+ vec3 deepBlue=vec3(.025,.075,.20);
+ vec3 coolCyan=vec3(.12,.34,.56);
  vec3 color=mix(deepBlue,coolCyan,smoothstep(.18,.92,shimmer));
  color*=.88+.12*clamp(vFlow+.5,0.0,1.0);
- float alpha=widthFade*startFade*tailFade*turbulence*uStrength*.115;
+ float alpha=widthFade*startFade*tailFade*turbulence*uStrength*.065;
  outColor=vec4(color,alpha);
 }
 `;
