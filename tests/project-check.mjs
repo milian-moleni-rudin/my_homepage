@@ -226,7 +226,7 @@ assert.doesNotMatch(html, /intro-nebula/,'the title-only nebula layer must be re
 assert.doesNotMatch(styles, /\.intro-nebula|--nebula-opacity/,'the title-only nebula styles and animation must be removed');
 assert.doesNotMatch(main, /introNebula|nebulaOpacity|--nebula-opacity/,'the title-only nebula must not be updated by scroll code');
 assert.match(styles, /\.scroll-stop--planet \{ top:460svh; \}/,'the planet snap stage should follow the longer reveal');
-assert.match(styles, /\.scroll-stop--ship \{ top:800svh; \}/,'the ship snap stage should move with the extended planet chapter');
+assert.match(styles, /\.scroll-stop--ship \{ top:660svh; \}/,'the ship snap stage should move with the extended planet chapter');
 assert.match(scrollController, /Math\.abs\(event\.deltaY\)<\.05/,'small precision wheel inputs should not be discarded');
 assert.match(scrollController, /deltaY\*scale\*\.72/,'wheel input should have enough overall sensitivity to start scrolling easily');
 assert.ok(scrollController.includes('reversing?.78:.52'), 'wheel direction reversals should get a stronger immediate response');
