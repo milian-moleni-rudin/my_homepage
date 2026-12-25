@@ -200,12 +200,12 @@ out vec2 vUv;
 out float vFlicker;
 void main(){
  float angle=aUv.y*6.2831853;
- float turbulence=sin(angle*5.0+uTime*5.7-aUv.x*17.0)*.52
-  +sin(angle*11.0-uTime*7.3+aUv.x*29.0)*.28
-  +sin(angle*19.0+uTime*3.8-aUv.x*41.0)*.20;
- float amplitude=mix(.055,.105,step(.5,uLayer));
+ float turbulence=sin(angle*5.0+uTime*5.2-aUv.x*15.0)*.48
+  +sin(angle*11.0-uTime*6.2+aUv.x*25.0)*.30
+  +sin(angle*17.0+uTime*3.5-aUv.x*35.0)*.22;
+ float amplitude=mix(.035,.072,step(.5,uLayer));
  vec3 p=aPosition;
- p.yz+=aNormal.yz*turbulence*amplitude*smoothstep(0.0,.28,aUv.x);
+ p.yz+=aNormal.yz*turbulence*amplitude*smoothstep(0.0,.32,aUv.x);
  vUv=aUv;vFlicker=turbulence;
  gl_Position=uMvp*vec4(p,1.0);
 }
@@ -220,32 +220,35 @@ uniform float uLayer;
 out vec4 outColor;
 void main(){
  float t=vUv.x,angle=vUv.y*6.2831853;
- float turbulence=sin(angle*7.0+uTime*5.0-t*21.0)*.5
-  +sin(angle*13.0-uTime*6.8+t*34.0)*.3
-  +sin(angle*23.0+uTime*3.2-t*49.0)*.2;
+ float turbulence=sin(angle*6.0+uTime*4.4-t*17.0)*.48
+  +sin(angle*11.0-uTime*5.7+t*27.0)*.32
+  +sin(angle*17.0+uTime*2.9-t*39.0)*.20;
  float ignition=1.0-smoothstep(uIgnition-.018,uIgnition+.025,t);
- float baseFade=smoothstep(0.0,.045,t);
- float tailFade=1.0-smoothstep(.78,1.0,t);
- float breakup=clamp(.82+turbulence*.20+vFlicker*.10,.28,1.0);
- float flicker=.88+.12*sin(uTime*8.0-t*18.0+angle*3.0);
+ float baseFade=smoothstep(0.0,.07,t);
+ float tailFade=1.0-smoothstep(.66,1.0,t);
+ float breakup=clamp(.91+turbulence*.105+vFlicker*.055,.62,1.0);
+ float flicker=.94+.06*sin(uTime*6.0-t*13.0+angle*2.0);
+ float surfaceShade=.72+.28*max(cos(angle),0.0);
  float alpha=baseFade*tailFade*ignition*breakup*flicker;
  vec3 color;
  float strength;
  if(uLayer<.5){
-  color=mix(vec3(.12,.025,.72),vec3(.015,.24,.95),1.0-t);
-  strength=.24;
-  alpha*=.42;
+  color=mix(vec3(.19,.075,.48),vec3(.075,.22,.58),1.0-t);
+  strength=.17;
+  alpha*=.25;
  }else if(uLayer<1.5){
-  color=mix(vec3(.025,.25,1.0),vec3(.10,.78,1.0),1.0-t*.72);
-  strength=.72;
-  alpha*=.70;
+  color=mix(vec3(.075,.29,.72),vec3(.19,.58,.82),1.0-t*.72);
+  strength=.52;
+  alpha*=.48;
  }else{
-  color=mix(vec3(.94,.99,1.0),vec3(.16,.72,1.0),smoothstep(.04,.92,t));
-  strength=1.18;
-  alpha*=.94;
+  color=mix(vec3(.88,.96,1.0),vec3(.24,.62,.82),smoothstep(.04,.92,t));
+  strength=.94;
+  alpha*=.68;
  }
- float hotRoot=1.0-smoothstep(.0,.24,t);
- color=mix(color,vec3(.82,.96,1.0),hotRoot*(uLayer>.5?.62:.08));
+ float hotRoot=1.0-smoothstep(.0,.22,t);
+ color=mix(color,vec3(.88,.96,1.0),hotRoot*(uLayer>.5?.48:.06));
+ float flameShade=surfaceShade*(.94+.06*clamp(vFlicker+.5,0.0,1.0));
+ color*=flameShade;
  outColor=vec4(color*strength,alpha);
 }
 `;
