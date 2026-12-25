@@ -322,7 +322,7 @@ assert.ok(renderer.includes('Promise.allSettled'),'individual texture failures m
 assert.ok(renderer.includes('if(this.ship){mat4Multiply(this.mvp'),'the renderer must wait for the real GLB before drawing any spacecraft');
 assert.ok(renderer.includes('mat4Translation(this.shipCenter,0,-1.6877,0)'),'the imported model should be centered using its measured vertical bounds');
 assert.ok(renderer.includes('scale*.48,scale*.48,scale*.48'),'the imported 14-metre hull should be scaled up for a closer hero framing');
-assert.ok(renderer.includes('const shipCameraY=shipCameraDistance*.42') && renderer.includes('shipTargetX,shipCameraY'), 'the ship chapter should keep a moderately elevated view of the upper hull');
+assert.ok(renderer.includes('const shipCameraY=shipCameraDistance*.42') && renderer.includes('const shipDistance=(1.92*1.08)/Math.tan(Math.PI/4.2*.5)') && renderer.includes('(shipProgress-.38)/.48') && renderer.includes('(shipProgress-.40)/.48') && renderer.includes('const shipTargetX=-2.82*approachEase') && renderer.includes('shipTargetX,shipCameraY'), 'the ship chapter should keep a moderately elevated view of the upper hull');
 assert.ok(renderer.includes('mat4RotationY(this.rotationY,.94)')&&renderer.includes('mat4RotationX(this.rotationX,.24)')&&renderer.includes('mat4RotationZ(this.rotationZ,-.08)'),'the imported spacecraft should retain the flatter, more left-turned three-quarter angle matching the supplied reference');
 assert.doesNotMatch(renderer,/mat4RotationY\(this\.rotationY,sceneState\.reducedMotion\?0:elapsed/,'the spacecraft must not idle-spin');
 assert.ok(!renderer.includes('function thrusterData()')&&!renderer.includes('const THRUSTER_VS'),'the detached legacy exhaust geometry and shader should be removed');
