@@ -335,4 +335,14 @@ assert.ok(renderer.includes('const planetExitComplete=.36')&&renderer.includes('
 assert.ok(renderer.includes('if(this.ship&&ignition>0)')&&renderer.includes('this.shipThrusterGlow'),'the flames should be drawn only after the final zoom and ignition sequence begins');
 assert.ok(renderer.includes("else if(t==='texture')gl.deleteTexture(r)"),'GLB textures should be disposed with the renderer');
 assert.match(styles,/height:800svh/,'experience should provide the extended planet and ship discovery runway');
+assert.match(renderer,/const WAKE_VS/,'the spacecraft should have a dedicated animated motion-wake shader');
+assert.match(renderer,/const WAKE_FS/,'the motion wake should use a softly shaded fragment treatment');
+assert.match(renderer,/function motionWakeData\(\)/,'the motion wake should use prebuilt reusable geometry');
+assert.ok(renderer.includes('this.shipMotionWake=this.createIndexedMesh(motionWakeData(),8)'),'the wake geometry should be uploaded once and reused');
+assert.ok(renderer.includes('y:1.48,z:-2.08')&&renderer.includes('y:1.48,z:2.08'),'the wake sheets should originate at the two real GLB engine bell positions');
+assert.ok(renderer.includes('const x=10.9+t*9.4'),'the wake should extend aft along the ship local +X axis, beyond the existing engine plumes');
+assert.ok(renderer.includes('uStrength*.065'),'the motion aura should remain restrained rather than reading as bright detached neon streaks');
+assert.ok(renderer.includes('const wakeIn=Math.max(0,Math.min(1,(shipProgress-.56)/.24))'),'the motion wake should fade in progressively during the ship approach');
+assert.ok(renderer.includes('sceneState.reducedMotion?0:1'),'the motion wake should respect reduced-motion preferences');
+assert.ok(renderer.includes('gl.uniform1f(this.locations.wake.strength,wakeStrength)'),'the motion wake should be driven by scroll progress without DOM overlays');
 console.log('ship-discovery-check: PASS');
