@@ -68,7 +68,7 @@ renderer.render(1.6, { rotation: 0, pointerX: 0, pointerY: 0, dragRotationX: 0, 
 assert.equal(calls.elements, 11, 'the spacecraft should render during its approach without activating the engine trails');
 renderer.render(1.7, { rotation: 0, pointerX: 0, pointerY: 0, dragRotationX: 0, planetVisibility: 0, shipProgress: 1 });
 assert.equal(calls.elements, 14, 'the fully zoomed ship should render its hull plus two attached blue exhaust layers');
-assert.equal(calls.arrays, 12, 'the ship chapter should preserve the shared background and starfield draw calls');
+assert.equal(calls.arrays, 14, 'both ship approach and final close-up should preserve the shared background and starfield draw calls');
 assert.equal(calls.uploaded.length, 17, 'expected GLB buffers, four scene meshes, stars, and two engine trail meshes; no procedural ship fallback');
 assert.ok(calls.uploaded.every(size => size > 0));
 assert.ok(calls.shaders.some(source=>source.includes('uBaseColorMap')&&source.includes('uNormalMap')&&source.includes('uMetalRoughMap')),'the replacement ship shader should use the uploaded GLB base-colour, normal and metallic-roughness textures');
