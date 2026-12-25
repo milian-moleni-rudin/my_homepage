@@ -31,14 +31,8 @@ assert.match(styles, /background:#030914/, 'the loading screen should use the sa
 assert.match(styles, /@keyframes loading-spin/, 'the planet ring should rotate without a JavaScript animation loop');
 assert.match(styles, /animation:loading-spin 3\.2s linear infinite/, 'the segmented loader should rotate slowly and calmly');
 assert.match(engine, /whenReady\(\)/, 'the engine should expose a first-render readiness signal');
-assert.match(engine, /warmupStableFrames>=24/, 'the loading gate should wait for a sustained run of stable rendered frames');
-assert.match(engine, /now-this\.warmupStartedAt>=1400/, 'the startup screen should remain visible for a real GPU warmup period');
-assert.match(engine, /await this\.renderer\.readyPromise/, 'the engine should wait for shader compilation before rendering');
-assert.match(engine, /await this\.renderer\.shipLoadPromise/, 'the engine should wait for the complete spacecraft model and its textures');
-assert.match(renderer, /KHR_parallel_shader_compile/, 'shader compilation should use the browser parallel compile extension when available');
-assert.match(renderer, /COMPLETION_STATUS_KHR/, 'the renderer should poll shader completion asynchronously rather than forcing synchronous compilation');
-assert.match(main, /await engine\.whenReady\(\)/, 'the loading screen should wait for completed startup warmup');
-assert.match(main, /await new Promise\(resolve=>requestAnimationFrame\(\(\)=>requestAnimationFrame\(resolve\)\)\)/, 'the loading screen should paint before synchronous WebGL resource setup begins');
+assert.match(engine, /this\.markReady\(\)/, 'the first completed scene render should release the loading gate');
+assert.match(main, /await engine\.whenReady\(\)/, 'the loading screen should wait for the actual WebGL frame');
 assert.match(main, /requestAnimationFrame\(\(\)=>requestAnimationFrame\(resolve\)\)/, 'the loading screen should allow the first starfield frame to reach the compositor before fading');
 assert.match(main, /hideLoadingScreen\(\)/, 'the loading screen should be removed after readiness or renderer failure');
 assert.match(renderer, /float centerRadius=length\(p\/vec2/, 'the cloud shader should reserve a centered opening for the about text');
