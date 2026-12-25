@@ -556,7 +556,7 @@ export class Renderer {
     const shipProgress=Math.max(0,Math.min(1,sceneState.shipProgress??0));
     // Do not render the spacecraft until the planet has completely faded out.
     const planetExitComplete=.36;
-    const shipDistance=(1.92*1.22)/(Math.tan(Math.PI/4.2*.5)*Math.max(.35,Math.min(1,this.width/this.height)));
+    const shipDistance=(1.92*1.08)/(Math.tan(Math.PI/4.2*.5)*Math.max(.35,Math.min(1,this.width/this.height)));
     // Three distinct beats: pull away from the planet, hold in open space,
     // then make a long, deliberate approach to the spacecraft.
     const pullAwayT=Math.max(0,Math.min(1,shipProgress/.22));
@@ -572,7 +572,7 @@ export class Renderer {
     const baseCameraDistance=this.cameraDistance+(1.075-this.cameraDistance)*zoom*(1-shipProgress);
     // Planet keeps its own level camera; ship framing is applied only inside the ship pass.
      this.setCamera(0,0,baseCameraDistance,0);
-    if(shipProgress>=planetExitComplete&&atmosphereProgress<.001){const reveal=Math.max(0,Math.min(1,(shipProgress-.40)/.56));const scale=.018+.982*reveal*reveal*(3-2*reveal);mat4RotationX(this.rotationX,-.24);mat4RotationY(this.rotationY,-.68);mat4RotationZ(this.rotationZ,-.14);mat4Translation(this.translation,-2.65,0,0);mat4Multiply(this.model,this.translation,this.rotationZ);mat4Multiply(this.model,this.model,this.rotationY);mat4Multiply(this.model,this.model,this.rotationX);mat4Scale(this.sceneScale,scale*.40,scale*.40,scale*.40);mat4Multiply(this.model,this.model,this.sceneScale);mat4Multiply(this.model,this.model,this.shipCenter);// Raise the ship camera above the hull so the broad top surfaces, cockpit and wing geometry read clearly.
+    if(shipProgress>=planetExitComplete&&atmosphereProgress<.001){const reveal=Math.max(0,Math.min(1,(shipProgress-.40)/.56));const scale=.018+.982*reveal*reveal*(3-2*reveal);mat4RotationX(this.rotationX,.52);mat4RotationY(this.rotationY,.68);mat4RotationZ(this.rotationZ,-.14);mat4Translation(this.translation,-2.65,0,0);mat4Multiply(this.model,this.translation,this.rotationZ);mat4Multiply(this.model,this.model,this.rotationY);mat4Multiply(this.model,this.model,this.rotationX);mat4Scale(this.sceneScale,scale*.48,scale*.48,scale*.48);mat4Multiply(this.model,this.model,this.sceneScale);mat4Multiply(this.model,this.model,this.shipCenter);// Raise the ship camera above the hull so the broad top surfaces, cockpit and wing geometry read clearly.
     const shipCameraY=shipCameraDistance*.68;
     this.setCamera(0,0,shipCameraDistance,shipTargetX,shipCameraY);if(this.ship){mat4Multiply(this.mvp,this.viewProjection,this.model);gl.useProgram(this.shipProgram);gl.bindVertexArray(this.ship.vao);gl.uniformMatrix4fv(this.locations.ship.mvp,false,this.mvp);gl.uniformMatrix4fv(this.locations.ship.model,false,this.model);gl.uniform3f(this.locations.ship.camera,this.camera[0],this.camera[1],this.camera[2]);gl.uniform3f(this.locations.ship.light,-.62,.76,.48);
     const shipMaterial=this.shipMaterial;
