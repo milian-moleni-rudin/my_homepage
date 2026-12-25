@@ -450,17 +450,17 @@ function ringData(angularSegments=384, radialSegments=160){
 function motionWakeData(){
   const vertices=[],indices=[],ribbons=[
     // Two soft, overlapping wake sheets per engine, anchored to the actual GLB exhaust bells.
-    {y:1.48,z:-2.08,wy:.78,wz:.62,width:.42,phase:.2},
-    {y:1.48,z:-2.08,wy:.78,wz:-.62,width:.34,phase:1.4},
-    {y:1.48,z:2.08,wy:.78,wz:.62,width:.42,phase:2.7},
-    {y:1.48,z:2.08,wy:.78,wz:-.62,width:.34,phase:3.8}
+    {y:1.48,z:-2.08,wy:.78,wz:.62,width:.72,phase:.2},
+    {y:1.48,z:-2.08,wy:.78,wz:-.62,width:.58,phase:1.4},
+    {y:1.48,z:2.08,wy:.78,wz:.62,width:.72,phase:2.7},
+    {y:1.48,z:2.08,wy:.78,wz:-.62,width:.58,phase:3.8}
   ];
   const steps=56;
   for(const ribbon of ribbons){
     const base=vertices.length/8;
     for(let step=0;step<=steps;step++){
       const t=step/steps;
-      const x=10.9+t*9.4;
+      const x=9.4+t*12.8;
       const centerY=ribbon.y+Math.sin(t*5.4+ribbon.phase)*.12*t;
       const centerZ=ribbon.z+Math.sin(t*4.1+ribbon.phase)*.16*t;
       const width=(.018+ribbon.width*Math.pow(Math.sin(Math.PI*t),.72))*(.78+.22*Math.sin(t*9+ribbon.phase));
@@ -508,15 +508,15 @@ out vec4 outColor;
 void main(){
  float t=vUv.x,edge=vUv.y;
  float widthFade=smoothstep(0.0,.24,edge)*(1.0-smoothstep(.76,1.0,edge));
- float startFade=smoothstep(.015,.22,t);
- float tailFade=1.0-smoothstep(.72,1.0,t);
+ float startFade=smoothstep(.0,.12,t);
+ float tailFade=1.0-smoothstep(.82,1.0,t);
  float turbulence=.78+.14*sin(t*34.0-uTime*2.1)+.08*sin(t*71.0+uTime*1.4+edge*4.0);
  float shimmer=.5+.5*sin(t*23.0-uTime*2.8+edge*5.0);
- vec3 deepBlue=vec3(.025,.075,.20);
- vec3 coolCyan=vec3(.12,.34,.56);
+ vec3 deepBlue=vec3(.055,.16,.42);
+ vec3 coolCyan=vec3(.20,.58,.92);
  vec3 color=mix(deepBlue,coolCyan,smoothstep(.18,.92,shimmer));
  color*=.88+.12*clamp(vFlow+.5,0.0,1.0);
- float alpha=widthFade*startFade*tailFade*turbulence*uStrength*.065;
+ float alpha=widthFade*startFade*tailFade*turbulence*uStrength*.30;
  outColor=vec4(color,alpha);
 }
 `;
@@ -757,13 +757,13 @@ export class Renderer {
     const wakeIn=Math.max(0,Math.min(1,(shipProgress-.56)/.24));
     const wakeStrength=wakeIn*wakeIn*(3-2*wakeIn)*(sceneState.reducedMotion?0:1);
     if(this.ship&&wakeStrength>.001){
-      gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
+      gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false);
       gl.useProgram(this.wakeProgram);gl.bindVertexArray(this.shipMotionWake.vao);
       gl.uniformMatrix4fv(this.locations.wake.mvp,false,this.mvp);
       gl.uniform1f(this.locations.wake.time,elapsed);
       gl.uniform1f(this.locations.wake.strength,wakeStrength);
       gl.drawElements(gl.TRIANGLES,this.shipMotionWake.count,this.shipMotionWake.indexType,0);
-      gl.depthMask(true);
+      gl.depthMask(true);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
     }
     // Ignition begins only after the camera has finished its approach. The flame
     // front travels rearward from each engine bell instead of fading in as a full streak.
