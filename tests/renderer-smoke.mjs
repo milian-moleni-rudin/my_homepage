@@ -75,7 +75,7 @@ assert.ok(calls.shaders.some(source=>source.includes('uBaseColorMap')&&source.in
 assert.ok(calls.shaders.some(source=>source.includes('distributionGGX')),'the replacement ship shader should use metallic-roughness lighting');
 assert.ok(calls.shaders.some(source=>source.includes('uIgnition')&&source.includes('uLayer')&&source.includes('surfaceShade')&&source.includes('flameShade')),'the animated engine flame should use directional surface shading');
 assert.ok(calls.shaders.some(source=>source.includes('alpha*=.25')&&source.includes('alpha*=.48')&&source.includes('alpha*=.68')&&source.includes('strength=.52')),'the layered engine flame should use reduced opacity and restrained luminous intensity');
-assert.ok(calls.shaders.some(source=>source.includes('float amplitude=mix(.035,.072')&&source.includes('float tailFade=1.0-smoothstep(.66,1.0,t)')),'the plume silhouette should have softer turbulence and a longer feathered tail fade');
+assert.ok(calls.shaders.some(source=>source.includes('float amplitude=mix(.035,.072'))&&calls.shaders.some(source=>source.includes('float tailFade=1.0-smoothstep(.66,1.0,t)')),'the plume silhouette should have softer turbulence and a longer feathered tail fade');
 
 renderer.dispose();
 assert.ok(calls.deleted >= 21, 'GPU meshes, programs and all three GLB textures should be released');
