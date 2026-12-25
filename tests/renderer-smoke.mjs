@@ -67,16 +67,16 @@ assert.equal(calls.elements, 10, 'the fully entered fog view should skip all pla
 renderer.render(1.6, { rotation: 0, pointerX: 0, pointerY: 0, dragRotationX: 0, planetVisibility: 0, shipProgress: .7 });
 assert.equal(calls.elements, 11, 'the spacecraft should render during its approach without activating the engine trails');
 renderer.render(1.7, { rotation: 0, pointerX: 0, pointerY: 0, dragRotationX: 0, planetVisibility: 0, shipProgress: 1 });
-assert.equal(calls.elements, 14, 'the fully zoomed ship should render its hull plus two attached blue exhaust layers');
+assert.equal(calls.elements, 15, 'the fully zoomed ship should render its hull plus three attached engine flame layers');
 assert.equal(calls.arrays, 14, 'both ship approach and final close-up should preserve the shared background and starfield draw calls');
-assert.equal(calls.uploaded.length, 15, 'expected GLB buffers, four scene meshes, stars, and two engine trail meshes; no procedural ship fallback');
+assert.equal(calls.uploaded.length, 17, 'expected GLB buffers, four scene meshes, stars, and three engine flame meshes; no procedural ship fallback');
 assert.ok(calls.uploaded.every(size => size > 0));
 assert.ok(calls.shaders.some(source=>source.includes('uBaseColorMap')&&source.includes('uNormalMap')&&source.includes('uMetalRoughMap')),'the replacement ship shader should use the uploaded GLB base-colour, normal and metallic-roughness textures');
 assert.ok(calls.shaders.some(source=>source.includes('distributionGGX')),'the replacement ship shader should use metallic-roughness lighting');
-assert.ok(calls.shaders.some(source=>source.includes('uOpacity')&&source.includes('uCore')&&source.includes('vec3(.035,.38,1.0)')),'the dedicated blue neon engine plume shader should be compiled');
+assert.ok(calls.shaders.some(source=>source.includes('uIgnition')&&source.includes('uLayer')&&source.includes('vec3(.94,.99,1.0)')),'the animated hot-core and blue plasma flame shader should be compiled');
 
 renderer.dispose();
-assert.ok(calls.deleted >= 19, 'GPU meshes, programs and all three GLB textures should be released');
+assert.ok(calls.deleted >= 21, 'GPU meshes, programs and all three GLB textures should be released');
 console.log('renderer-smoke: PASS');
 const fogShader=calls.shaders.find(source=>source.includes('uniform vec2 uClick'));
 assert.ok(fogShader?.includes('uClickAge')&&fogShader.includes('float vapor=wisps'), 'fog shader should expose click pulses and fine vapor wisps');
