@@ -170,15 +170,15 @@ void main(){vec2 p=gl_PointCoord-.5;float d=length(p);float a=(1.0-smoothstep(.1
 `;
 
 
-function thrusterData(startRadius,endRadius,length,offsetX){
-  const vertices=[],indices=[],segments=24,steps=12;
-  for(const x of offsetX){
+function thrusterData(startX,length,startRadius,endRadius,centerY,offsetZ){
+  const vertices=[],indices=[],segments=40,steps=36;
+  for(const z of offsetZ){
     const base=vertices.length/8;
     for(let step=0;step<=steps;step++){
       const t=step/steps,radius=startRadius+(endRadius-startRadius)*t;
       for(let segment=0;segment<=segments;segment++){
         const angle=segment/segments*Math.PI*2,c=Math.cos(angle),sn=Math.sin(angle);
-        vertices.push(x+radius*c,.34+radius*sn,4.65+length*t,c,sn,0,t,segment/segments);
+        vertices.push(startX+length*t,centerY+radius*c,z+radius*sn,0,c,sn,t,segment/segments);
       }
     }
     for(let step=0;step<steps;step++)for(let segment=0;segment<segments;segment++){
@@ -194,26 +194,59 @@ layout(location=0) in vec3 aPosition;
 layout(location=1) in vec3 aNormal;
 layout(location=2) in vec2 aUv;
 uniform mat4 uMvp;
+uniform float uTime;
+uniform float uLayer;
 out vec2 vUv;
-void main(){vUv=aUv;gl_Position=uMvp*vec4(aPosition,1.0);}
+out float vFlicker;
+void main(){
+ float angle=aUv.y*6.2831853;
+ float turbulence=sin(angle*5.0+uTime*5.7-aUv.x*17.0)*.52
+  +sin(angle*11.0-uTime*7.3+aUv.x*29.0)*.28
+  +sin(angle*19.0+uTime*3.8-aUv.x*41.0)*.20;
+ float amplitude=mix(.055,.105,step(.5,uLayer));
+ vec3 p=aPosition;
+ p.yz+=aNormal.yz*turbulence*amplitude*smoothstep(0.0,.28,aUv.x);
+ vUv=aUv;vFlicker=turbulence;
+ gl_Position=uMvp*vec4(p,1.0);
+}
 `;
 const THRUSTER_FS = `#version 300 es
 precision highp float;
 in vec2 vUv;
+in float vFlicker;
 uniform float uTime;
-uniform float uOpacity;
-uniform float uCore;
+uniform float uIgnition;
+uniform float uLayer;
 out vec4 outColor;
 void main(){
- float start=smoothstep(0.0,.055,vUv.x);
- float tail=1.0-smoothstep(.72,1.0,vUv.x);
- float pulse=.86+.14*sin(uTime*4.2-vUv.x*10.0+vUv.y*6.283);
- float filament=.88+.12*sin(vUv.y*18.849+uTime*2.4-vUv.x*8.0);
- vec3 outer=mix(vec3(.015,.10,.52),vec3(.035,.38,1.0),1.0-vUv.x*.72);
- vec3 core=mix(vec3(.12,.48,1.0),vec3(.24,.78,1.0),1.0-vUv.x*.55);
- vec3 color=mix(outer,core,uCore);
- float alpha=(uCore>.5?.88:.34)*start*tail*pulse*filament*uOpacity;
- outColor=vec4(color,alpha);
+ float t=vUv.x,angle=vUv.y*6.2831853;
+ float turbulence=sin(angle*7.0+uTime*5.0-t*21.0)*.5
+  +sin(angle*13.0-uTime*6.8+t*34.0)*.3
+  +sin(angle*23.0+uTime*3.2-t*49.0)*.2;
+ float ignition=1.0-smoothstep(uIgnition-.018,uIgnition+.025,t);
+ float baseFade=smoothstep(0.0,.045,t);
+ float tailFade=1.0-smoothstep(.78,1.0,t);
+ float breakup=clamp(.82+turbulence*.20+vFlicker*.10,.28,1.0);
+ float flicker=.88+.12*sin(uTime*8.0-t*18.0+angle*3.0);
+ float alpha=baseFade*tailFade*ignition*breakup*flicker;
+ vec3 color;
+ float strength;
+ if(uLayer<.5){
+  color=mix(vec3(.12,.025,.72),vec3(.015,.24,.95),1.0-t);
+  strength=.24;
+  alpha*=.42;
+ }else if(uLayer<1.5){
+  color=mix(vec3(.025,.25,1.0),vec3(.10,.78,1.0),1.0-t*.72);
+  strength=.72;
+  alpha*=.70;
+ }else{
+  color=mix(vec3(.94,.99,1.0),vec3(.16,.72,1.0),smoothstep(.04,.92,t));
+  strength=1.18;
+  alpha*=.94;
+ }
+ float hotRoot=1.0-smoothstep(.0,.24,t);
+ color=mix(color,vec3(.82,.96,1.0),hotRoot*(uLayer>.5?.62:.08));
+ outColor=vec4(color*strength,alpha);
 }
 `;
 
@@ -443,8 +476,11 @@ export class Renderer {
     this.stars=this.createStars(starData());
     this.ship=null;
     this.shipMaterial=null;
-    this.shipThrusterGlow=this.createIndexedMesh(thrusterData(.38,.10,3.7,[-2.12,2.12]),8);
-    this.shipThrusterCore=this.createIndexedMesh(thrusterData(.19,.025,3.45,[-2.12,2.12]),8);
+    // Exhaust origins sit at the two rear engine bells on the imported GLB (+X is aft).
+    // Three nested, tapered volumes create a violet-blue halo, cyan sheath and hot inner core.
+    this.shipThrusterHalo=this.createIndexedMesh(thrusterData(6.55,4.9,.88,.035,1.48,[-2.08,2.08]),8);
+    this.shipThrusterGlow=this.createIndexedMesh(thrusterData(6.62,4.25,.60,.018,1.48,[-2.08,2.08]),8);
+    this.shipThrusterCore=this.createIndexedMesh(thrusterData(6.68,3.55,.30,.006,1.48,[-2.08,2.08]),8);
     this.shipCenter=mat4Identity();mat4Translation(this.shipCenter,0,-1.6877,0);
     this.locations={
       bg:{resolution:uniform(gl,this.backgroundProgram,'uResolution'),time:uniform(gl,this.backgroundProgram,'uTime'),atmosphere:uniform(gl,this.backgroundProgram,'uAtmosphere'),pointer:uniform(gl,this.backgroundProgram,'uPointer'),click:uniform(gl,this.backgroundProgram,'uClick'),clickAge:uniform(gl,this.backgroundProgram,'uClickAge')},
@@ -454,7 +490,7 @@ export class Renderer {
       cloud:{mvp:uniform(gl,this.cloudProgram,'uMvp'),modelView:uniform(gl,this.cloudProgram,'uModelView'),time:uniform(gl,this.cloudProgram,'uTime'),localLight:uniform(gl,this.cloudProgram,'uLocalLight')},
       star:{vp:uniform(gl,this.starProgram,'uViewProjection'),time:uniform(gl,this.starProgram,'uTime')},
       ship:{mvp:uniform(gl,this.shipProgram,'uMvp'),model:uniform(gl,this.shipProgram,'uModel'),camera:uniform(gl,this.shipProgram,'uCamera'),light:uniform(gl,this.shipProgram,'uLight'),baseColorMap:uniform(gl,this.shipProgram,'uBaseColorMap'),normalMap:uniform(gl,this.shipProgram,'uNormalMap'),metalRoughMap:uniform(gl,this.shipProgram,'uMetalRoughMap'),baseColorFactor:uniform(gl,this.shipProgram,'uBaseColorFactor'),metallicFactor:uniform(gl,this.shipProgram,'uMetallicFactor'),roughnessFactor:uniform(gl,this.shipProgram,'uRoughnessFactor'),hasBaseColor:uniform(gl,this.shipProgram,'uHasBaseColor'),hasNormal:uniform(gl,this.shipProgram,'uHasNormal'),hasMetalRough:uniform(gl,this.shipProgram,'uHasMetalRough')},
-      thruster:{mvp:uniform(gl,this.thrusterProgram,'uMvp'),time:uniform(gl,this.thrusterProgram,'uTime'),opacity:uniform(gl,this.thrusterProgram,'uOpacity'),core:uniform(gl,this.thrusterProgram,'uCore')}
+      thruster:{mvp:uniform(gl,this.thrusterProgram,'uMvp'),time:uniform(gl,this.thrusterProgram,'uTime'),ignition:uniform(gl,this.thrusterProgram,'uIgnition'),layer:uniform(gl,this.thrusterProgram,'uLayer')}
     };
     gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
     if(typeof fetch==='function'){this.shipLoadPromise=this.loadShipModel().catch(error=>{this.shipLoadError=error;console.error('[Portfolio Engine] Required GLB ship model failed to load.',error);});}
@@ -635,16 +671,19 @@ export class Renderer {
     gl.uniform1f(this.locations.ship.metallicFactor,shipMaterial?.metallicFactor??.72);gl.uniform1f(this.locations.ship.roughnessFactor,shipMaterial?.roughnessFactor??.46);
     gl.uniform1f(this.locations.ship.hasBaseColor,shipMaterial?.baseColorTexture?1:0);gl.uniform1f(this.locations.ship.hasNormal,shipMaterial?.normalTexture?1:0);gl.uniform1f(this.locations.ship.hasMetalRough,shipMaterial?.metalRoughTexture?1:0);
     gl.drawElements(gl.TRIANGLES,this.ship.count,this.ship.indexType,0);}
-    // Engine plumes stay completely absent during the approach. They ignite only
-    // after the camera has reached its final, close spacecraft framing.
-    const trailOpacity=Math.max(0,Math.min(1,(reveal-.985)/.015));
-    if(this.ship&&trailOpacity>0){
+    // Ignition begins only after the camera has finished its approach. The flame
+    // front travels rearward from each engine bell instead of fading in as a full streak.
+    const ignitionT=Math.max(0,Math.min(1,(shipProgress-.885)/.095));
+    const ignition=ignitionT*ignitionT*(3-2*ignitionT);
+    if(this.ship&&ignition>0){
       gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false);
       gl.useProgram(this.thrusterProgram);gl.uniformMatrix4fv(this.locations.thruster.mvp,false,this.mvp);
-      gl.uniform1f(this.locations.thruster.time,elapsed);gl.uniform1f(this.locations.thruster.opacity,trailOpacity);
-      gl.uniform1f(this.locations.thruster.core,0);gl.bindVertexArray(this.shipThrusterGlow.vao);
+      gl.uniform1f(this.locations.thruster.time,elapsed);gl.uniform1f(this.locations.thruster.ignition,ignition);
+      gl.uniform1f(this.locations.thruster.layer,0);gl.bindVertexArray(this.shipThrusterHalo.vao);
+      gl.drawElements(gl.TRIANGLES,this.shipThrusterHalo.count,this.shipThrusterHalo.indexType,0);
+      gl.uniform1f(this.locations.thruster.layer,1);gl.bindVertexArray(this.shipThrusterGlow.vao);
       gl.drawElements(gl.TRIANGLES,this.shipThrusterGlow.count,this.shipThrusterGlow.indexType,0);
-      gl.uniform1f(this.locations.thruster.core,1);gl.bindVertexArray(this.shipThrusterCore.vao);
+      gl.uniform1f(this.locations.thruster.layer,2);gl.bindVertexArray(this.shipThrusterCore.vao);
       gl.drawElements(gl.TRIANGLES,this.shipThrusterCore.count,this.shipThrusterCore.indexType,0);
       gl.depthMask(true);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
     }
