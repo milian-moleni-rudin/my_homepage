@@ -66,9 +66,11 @@ assert.equal(calls.elements, 10, 'the fully entered fog view should skip all pla
 
 renderer.render(1.6, { rotation: 0, pointerX: 0, pointerY: 0, dragRotationX: 0, planetVisibility: 0, shipProgress: .7 });
 assert.equal(calls.elements, 11, 'the spacecraft should render during its approach without activating the engine trails');
+renderer.render(1.65, { rotation: 0, pointerX: 0, pointerY: 0, dragRotationX: 0, planetVisibility: 0, shipProgress: .86 });
+assert.equal(calls.elements, 14, 'engine flames should already be visible near the end of the camera approach, without waiting for the final scroll position');
 renderer.render(1.7, { rotation: 0, pointerX: 0, pointerY: 0, dragRotationX: 0, planetVisibility: 0, shipProgress: 1 });
-assert.equal(calls.elements, 15, 'the fully zoomed ship should render its hull plus three attached engine flame layers');
-assert.equal(calls.arrays, 14, 'both ship approach and final close-up should preserve the shared background and starfield draw calls');
+assert.equal(calls.elements, 17, 'the fully zoomed ship should render its hull plus three attached engine flame layers');
+assert.equal(calls.arrays, 16, 'ship approach and final close-up should preserve the shared background and starfield draw calls');
 assert.equal(calls.uploaded.length, 17, 'expected GLB buffers, four scene meshes, stars, and three engine flame meshes; no procedural ship fallback');
 assert.ok(calls.uploaded.every(size => size > 0));
 assert.ok(calls.shaders.some(source=>source.includes('uBaseColorMap')&&source.includes('uNormalMap')&&source.includes('uMetalRoughMap')),'the replacement ship shader should use the uploaded GLB base-colour, normal and metallic-roughness textures');
