@@ -402,23 +402,22 @@ void main(){
 }
 `;
 
-function compile(gl, type, source) {
-  const shader=gl.createShader(type); gl.shaderSource(shader,source); gl.compileShader(shader);
-  if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)){const message=gl.getShaderInfoLog(shader);gl.deleteShader(shader);throw new Error(`Shader compile failed: ${message}`);} return shader;
+function compile(gl,type,source,parallel=false){
+  const shader=gl.createShader(type);gl.shaderSource(shader,source);gl.compileShader(shader);
+  if(!parallel&&!gl.getShaderParameter(shader,gl.COMPILE_STATUS)){const message=gl.getShaderInfoLog(shader);gl.deleteShader(shader);throw new Error(`Shader compile failed: ${message}`);}
+  return shader;
 }
-function program(gl, vs, fs) {
+function program(gl,vs,fs,parallelExtension,pendingPrograms){
   let vertex=null,fragment=null,linked=null;
-  try {
-    vertex=compile(gl,gl.VERTEX_SHADER,vs);fragment=compile(gl,gl.FRAGMENT_SHADER,fs);linked=gl.createProgram();
+  try{
+    const parallel=!!parallelExtension;
+    vertex=compile(gl,gl.VERTEX_SHADER,vs,parallel);fragment=compile(gl,gl.FRAGMENT_SHADER,fs,parallel);linked=gl.createProgram();
     gl.attachShader(linked,vertex);gl.attachShader(linked,fragment);gl.linkProgram(linked);
-    if(!gl.getProgramParameter(linked,gl.LINK_STATUS))throw new Error(`Program link failed: ${gl.getProgramInfoLog(linked)}`);
+    if(parallel)pendingPrograms.push(linked);
+    else if(!gl.getProgramParameter(linked,gl.LINK_STATUS))throw new Error(`Program link failed: ${gl.getProgramInfoLog(linked)}`);
     return linked;
-  } catch(error) {
-    if(linked)gl.deleteProgram(linked);
-    throw error;
-  } finally {
-    if(vertex)gl.deleteShader(vertex);if(fragment)gl.deleteShader(fragment);
-  }
+  }catch(error){if(linked)gl.deleteProgram(linked);throw error;}
+  finally{if(vertex)gl.deleteShader(vertex);if(fragment)gl.deleteShader(fragment);}
 }
 function uniform(gl,p,name){return gl.getUniformLocation(p,name);}
 function sphereData(lat=88,lon=128){
@@ -453,24 +452,24 @@ export class Renderer {
   constructor(canvas){
     this.canvas=canvas;this.gl=canvas.getContext('webgl2',{alpha:false,antialias:true,depth:true,stencil:false,powerPreference:'high-performance'});
     if(!this.gl)throw new Error('WebGL 2 is unavailable.');
-    this.width=1;this.height=1;this.pixelRatio=1;this.resources=[];this.frame=0;
+    this.width=1;this.height=1;this.pixelRatio=1;this.resources=[];this.frame=0;this.parallelCompile= this.gl.getExtension?.('KHR_parallel_shader_compile')||null;this.pendingPrograms=[];
     this.view=mat4Identity();this.projection=mat4Identity();this.viewProjection=mat4Identity();this.model=mat4Identity();this.mvp=mat4Identity();
     this.rotationX=mat4Identity();this.rotationY=mat4Identity();this.rotationZ=mat4Identity();this.translation=mat4Identity();this.sceneScale=mat4Identity();
     this.atmosphereScale=mat4Identity();this.atmosphereModel=mat4Identity();this.atmosphereMvp=mat4Identity();this.atmosphereView=mat4Identity();
     this.camera=[0,0,8.2];this.cameraDistance=8.2;this.target=[0,0,0];this.up=[0,1,0];this.worldLight=[-.72,.42,.55];this.localLight=new Float32Array(3);this.viewLight=new Float32Array(3);
-    try { this.init(); } catch(error) { this.dispose(); throw error; }
+    try { this.init();this.readyPromise=this.finishProgramSetup(); } catch(error) { this.dispose(); throw error; }
   }
   track(resource,type){this.resources.push([resource,type]);return resource;}
   init(){
     const gl=this.gl;
-    this.backgroundProgram=this.track(program(gl,BACKGROUND_VS,BACKGROUND_FS),'program');
-    this.planetProgram=this.track(program(gl,PLANET_VS,PLANET_FS),'program');
-    this.atmosphereProgram=this.track(program(gl,ATMOSPHERE_VS,ATMOSPHERE_FS),'program');
-    this.ringProgram=this.track(program(gl,RING_VS,RING_FS),'program');
-    this.cloudProgram=this.track(program(gl,CLOUD_VS,CLOUD_FS),'program');
-    this.starProgram=this.track(program(gl,STAR_VS,STAR_FS),'program');
-    this.shipProgram=this.track(program(gl,SHIP_VS,SHIP_FS),'program');
-    this.thrusterProgram=this.track(program(gl,THRUSTER_VS,THRUSTER_FS),'program');
+    this.backgroundProgram=this.track(program(gl,BACKGROUND_VS,BACKGROUND_FS,this.parallelCompile,this.pendingPrograms),'program');
+    this.planetProgram=this.track(program(gl,PLANET_VS,PLANET_FS,this.parallelCompile,this.pendingPrograms),'program');
+    this.atmosphereProgram=this.track(program(gl,ATMOSPHERE_VS,ATMOSPHERE_FS,this.parallelCompile,this.pendingPrograms),'program');
+    this.ringProgram=this.track(program(gl,RING_VS,RING_FS,this.parallelCompile,this.pendingPrograms),'program');
+    this.cloudProgram=this.track(program(gl,CLOUD_VS,CLOUD_FS,this.parallelCompile,this.pendingPrograms),'program');
+    this.starProgram=this.track(program(gl,STAR_VS,STAR_FS,this.parallelCompile,this.pendingPrograms),'program');
+    this.shipProgram=this.track(program(gl,SHIP_VS,SHIP_FS,this.parallelCompile,this.pendingPrograms),'program');
+    this.thrusterProgram=this.track(program(gl,THRUSTER_VS,THRUSTER_FS,this.parallelCompile,this.pendingPrograms),'program');
     this.backgroundVao=this.track(gl.createVertexArray(),'vao');
     this.planet=this.createIndexedMesh(sphereData(),8);
     this.atmosphere=this.createIndexedMesh(sphereData(72,112),8);
@@ -485,6 +484,24 @@ export class Renderer {
     this.shipThrusterGlow=this.createIndexedMesh(thrusterData(6.62,4.25,.60,.018,1.48,[-2.08,2.08]),8);
     this.shipThrusterCore=this.createIndexedMesh(thrusterData(6.68,3.55,.30,.006,1.48,[-2.08,2.08]),8);
     this.shipCenter=mat4Identity();mat4Translation(this.shipCenter,0,-1.6877,0);
+  }
+  async finishProgramSetup(){
+    const gl=this.gl;
+    if(this.parallelCompile&&this.pendingPrograms.length){
+      await new Promise((resolve,reject)=>{
+        const check=()=>{
+          if(this.disposed){resolve();return;}
+          try{
+            const complete=this.pendingPrograms.every(program=>gl.getProgramParameter(program,this.parallelCompile.COMPLETION_STATUS_KHR));
+            if(!complete){requestAnimationFrame(check);return;}
+            for(const program of this.pendingPrograms){if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(`Program link failed: ${gl.getProgramInfoLog(program)}`);}
+            resolve();
+          }catch(error){reject(error);}
+        };
+        requestAnimationFrame(check);
+      });
+    }
+    if(this.disposed)return;
     this.locations={
       bg:{resolution:uniform(gl,this.backgroundProgram,'uResolution'),time:uniform(gl,this.backgroundProgram,'uTime'),atmosphere:uniform(gl,this.backgroundProgram,'uAtmosphere'),pointer:uniform(gl,this.backgroundProgram,'uPointer'),click:uniform(gl,this.backgroundProgram,'uClick'),clickAge:uniform(gl,this.backgroundProgram,'uClickAge')},
       planet:{mvp:uniform(gl,this.planetProgram,'uMvp'),model:uniform(gl,this.planetProgram,'uModel'),normal:uniform(gl,this.planetProgram,'uNormalMatrix'),camera:uniform(gl,this.planetProgram,'uCamera'),time:uniform(gl,this.planetProgram,'uTime'),light:uniform(gl,this.planetProgram,'uLight'),localLight:uniform(gl,this.planetProgram,'uLocalLight'),marbleAmount:uniform(gl,this.planetProgram,'uMarbleAmount')},
@@ -495,6 +512,8 @@ export class Renderer {
       ship:{mvp:uniform(gl,this.shipProgram,'uMvp'),model:uniform(gl,this.shipProgram,'uModel'),camera:uniform(gl,this.shipProgram,'uCamera'),light:uniform(gl,this.shipProgram,'uLight'),baseColorMap:uniform(gl,this.shipProgram,'uBaseColorMap'),normalMap:uniform(gl,this.shipProgram,'uNormalMap'),metalRoughMap:uniform(gl,this.shipProgram,'uMetalRoughMap'),baseColorFactor:uniform(gl,this.shipProgram,'uBaseColorFactor'),metallicFactor:uniform(gl,this.shipProgram,'uMetallicFactor'),roughnessFactor:uniform(gl,this.shipProgram,'uRoughnessFactor'),hasBaseColor:uniform(gl,this.shipProgram,'uHasBaseColor'),hasNormal:uniform(gl,this.shipProgram,'uHasNormal'),hasMetalRough:uniform(gl,this.shipProgram,'uHasMetalRough')},
       thruster:{mvp:uniform(gl,this.thrusterProgram,'uMvp'),time:uniform(gl,this.thrusterProgram,'uTime'),ignition:uniform(gl,this.thrusterProgram,'uIgnition'),layer:uniform(gl,this.thrusterProgram,'uLayer')}
     };
+  }
+  init(){
     gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
     if(typeof fetch==='function'){this.shipLoadPromise=this.loadShipModel().catch(error=>{this.shipLoadError=error;console.error('[Portfolio Engine] Required GLB ship model failed to load.',error);});}
   }
