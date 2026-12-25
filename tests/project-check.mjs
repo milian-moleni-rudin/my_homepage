@@ -228,7 +228,7 @@ assert.doesNotMatch(main, /introNebula|nebulaOpacity|--nebula-opacity/,'the titl
 assert.match(styles, /\.scroll-stop--planet \{ top:460svh; \}/,'the planet snap stage should follow the longer reveal');
 assert.match(styles, /\.scroll-stop--ship \{ top:660svh; \}/,'the ship snap stage should move with the extended planet chapter');
 assert.match(scrollController, /Math\.abs\(event\.deltaY\)<\.05/,'small precision wheel inputs should not be discarded');
-assert.match(scrollController, /deltaY\*scale\*\.72/,'wheel input should have enough overall sensitivity to start scrolling easily');
+assert.match(scrollController, /deltaY\*scale\*\.82/,'wheel input should have enough overall sensitivity to start scrolling easily');
 assert.ok(scrollController.includes('reversing?.78:.52'), 'wheel direction reversals should get a stronger immediate response');
 assert.ok(scrollController.includes('Math.exp(-frameDelta*17)'), 'wheel easing should respond quickly');
 assert.match(scrollController, /if\(Math\.abs\(eased-current\)>\.25\)/,'the scroll loop should avoid tiny redundant scroll writes');
