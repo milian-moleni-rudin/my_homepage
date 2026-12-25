@@ -676,7 +676,9 @@ export class Renderer {
     gl.drawElements(gl.TRIANGLES,this.ship.count,this.ship.indexType,0);}
     // Ignition begins only after the camera has finished its approach. The flame
     // front travels rearward from each engine bell instead of fading in as a full streak.
-    const ignitionT=Math.max(0,Math.min(1,(shipProgress-.885)/.095));
+    // Drive ignition from the normalized camera approach, not a late absolute scroll threshold.
+    // This keeps the flames visible when fullscreen changes the viewport height and scroll mapping.
+    const ignitionT=Math.max(0,Math.min(1,(approachEase-.82)/.14));
     const ignition=ignitionT*ignitionT*(3-2*ignitionT);
     if(this.ship&&ignition>0){
       gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false);
