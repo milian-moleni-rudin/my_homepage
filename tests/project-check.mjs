@@ -190,7 +190,7 @@ assert.match(main, /camera-motion-blur/, 'the camera movement should use a restr
 assert.match(html, /class="intro-scroll-prompt"[^>]*>Skrolla nedåt för att upptäcka<\/p>/, 'the intro should show a simple scroll instruction');
 assert.doesNotMatch(html, /letter-smoke|feTurbulence|feDisplacementMap/, 'the about text should not include a smoke distortion filter');
 assert.equal((html.match(/id="universe-canvas"/g)||[]).length,1,'the experience must keep one shared WebGL canvas');
-assert.ok(styles.includes('height:900svh'), 'the extended scroll runway should leave room for the slower planet and ship chapters');
+assert.ok(styles.includes('height:800svh'), 'the extended scroll runway should leave room for the slower planet and ship chapters');
 assert.match(styles, /\.universe \{[\s\S]*?position: fixed; inset:0/, 'the same 3D universe must remain fixed to the viewport throughout scrolling');
 assert.match(main, /viewportScroll\/4\.6/, 'the planet reveal should use a longer 4.6-viewport scroll runway');
 assert.match(main, /viewportScroll-5\.0\)\/3\.0/, 'the ship chapter should begin after the extended planet chapter');
@@ -229,7 +229,7 @@ assert.match(styles, /\.scroll-stop--planet \{ top:460svh; \}/,'the planet snap 
 assert.match(styles, /\.scroll-stop--ship \{ top:800svh; \}/,'the ship snap stage should move with the extended planet chapter');
 assert.match(scrollController, /Math\.abs\(event\.deltaY\)<\.05/,'small precision wheel inputs should not be discarded');
 assert.match(scrollController, /deltaY\*scale\*\.72/,'wheel input should have enough overall sensitivity to start scrolling easily');
-assert.ok(scrollController.includes('reversing?.72:.46'), 'wheel direction reversals should get a stronger immediate response');
+assert.ok(scrollController.includes('reversing?.78:.52'), 'wheel direction reversals should get a stronger immediate response');
 assert.ok(scrollController.includes('Math.exp(-frameDelta*13)'), 'wheel easing should respond quickly');
 assert.match(scrollController, /if\(Math\.abs\(eased-current\)>\.25\)/,'the scroll loop should avoid tiny redundant scroll writes');
 assert.match(scrollController, /is-wheel-smoothing/,'scroll snap should be suspended only while the eased wheel movement is active');
@@ -315,7 +315,7 @@ assert.ok(!renderer.includes('function shipData('),'the obsolete procedural spac
 assert.match(renderer,/async loadShipModel\(\)/,'renderer should asynchronously load the uploaded GLB model');
 assert.match(renderer,/preloadShipModel\(\)/,'the spacecraft loader should expose a single idempotent deferred preload');
 assert.match(renderer,/this\.shipLoadStarted=false/,'the large GLB should not begin loading during the initial title-screen boot');
-assert.match(engine,/if\(next>\.08&&!this\.renderer\.shipLoadStarted\)this\.renderer\.preloadShipModel\(\)/,'scroll intent should start downloading the ship early enough before its chapter');
+assert.match(engine,/if\(next>\.58&&!this\.renderer\.shipLoadStarted\)this\.renderer\.preloadShipModel\(\)/,'scroll intent should start downloading the ship early enough before its chapter');
 assert.match(renderer,/this\.width<700\?1\.15:1\.35/,'the renderer should cap device pixel ratio to reduce GPU fragment cost on desktop and mobile');
 assert.match(renderer,/this\.width<700\?2048:3072/,'embedded PBR textures should use a responsive GPU-memory cap');
 assert.ok(renderer.includes("new URL('../../assets/spaceship.glb',import.meta.url)"),'renderer should load the exact uploaded model from site/assets');
@@ -340,5 +340,5 @@ assert.ok(renderer.includes('locations.thruster')&&renderer.includes('gl.blendFu
 assert.ok(renderer.includes('const planetExitComplete=.36')&&renderer.includes('if(shipProgress>=planetExitComplete&&atmosphereProgress<.001)'),'the existing delayed ship reveal should remain unchanged');
 assert.ok(renderer.includes('if(this.ship&&ignition>0)')&&renderer.includes('this.shipThrusterGlow'),'the flames should be drawn only after the final zoom and ignition sequence begins');
 assert.ok(renderer.includes("else if(t==='texture')gl.deleteTexture(r)"),'GLB textures should be disposed with the renderer');
-assert.match(styles,/height:900svh/,'experience should provide the extended planet and ship discovery runway');
+assert.match(styles,/height:800svh/,'experience should provide the extended planet and ship discovery runway');
 console.log('ship-discovery-check: PASS');
