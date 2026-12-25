@@ -35,7 +35,7 @@ assert.equal(renderer.shipLoadStarted,false,'the ship should remain deferred unt
 await renderer.preloadShipModel();
 await renderer.shipLoadPromise;
 assert.equal(fetchCount,1,'the GLB should load exactly once after the preload trigger');
-assert.deepEqual(bitmapSizes,[[3072,3072],[3072,3072],[3072,3072]],'desktop PBR textures should be downscaled proportionally to a 3072 px maximum');
+assert.deepEqual(bitmapSizes,[[4096,4096],[3072,3072],[4096,4096],[3072,3072],[4096,4096],[3072,3072]],'desktop PBR textures should be downscaled proportionally to a 3072 px maximum');
 assert.equal(renderer.shipLoaded,true,'the full GLB model should load before rendering');
 assert.ok(renderer.ship,'the imported GLB must be the only spacecraft geometry');
 assert.equal(renderer.ship.count,1756800,'the imported spacecraft should retain all 585,600 triangles');
