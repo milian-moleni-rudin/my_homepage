@@ -35,6 +35,9 @@ let engine,informationPanel,languageSwitcher,helpOverlay,scrollFrame=0,lastLangu
 const ATMOSPHERE_PULSE_COOLDOWN_MS=1250;
 let lastAtmospherePulseAt=-Infinity;
 
+// Let the loading screen paint before WebGL allocates geometry or compiles shaders.
+await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+
 function updateHud(){
   const maxScroll=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
   const percent=Math.round(clamp(window.scrollY/maxScroll)*100);
