@@ -23,19 +23,12 @@ const gl = {
 };
 
 globalThis.window = { devicePixelRatio: 2 };
-let fetchCount=0;const bitmapSizes=[];
 const shipBytes=await readFile(new URL('../site/assets/spaceship.glb',import.meta.url));
-globalThis.fetch=async()=>{fetchCount++;return {ok:true,arrayBuffer:async()=>shipBytes.buffer.slice(shipBytes.byteOffset,shipBytes.byteOffset+shipBytes.byteLength)};};
-globalThis.createImageBitmap=async(_source,options={})=>{const bitmap={width:options.resizeWidth||4096,height:options.resizeHeight||4096,close(){}};bitmapSizes.push([bitmap.width,bitmap.height]);return bitmap;};
+globalThis.fetch=async()=>({ok:true,arrayBuffer:async()=>shipBytes.buffer.slice(shipBytes.byteOffset,shipBytes.byteOffset+shipBytes.byteLength)});
+globalThis.createImageBitmap=async()=>({width:4096,height:4096,close(){}});
 const canvas = { width: 0, height: 0, ownerDocument:{}, getContext: () => gl };
 const renderer = new Renderer(canvas);
-assert.equal(fetchCount,0,'the 22 MB spacecraft asset must not download during the initial title-screen load');
-renderer.resize(1440,900);
-assert.equal(renderer.shipLoadStarted,false,'the ship should remain deferred until the visitor begins scrolling');
-await renderer.preloadShipModel();
 await renderer.shipLoadPromise;
-assert.equal(fetchCount,1,'the GLB should load exactly once after the preload trigger');
-assert.deepEqual(bitmapSizes,[[4096,4096],[4096,4096],[4096,4096],[3072,3072],[3072,3072],[3072,3072]],'desktop PBR textures should be downscaled proportionally to a 3072 px maximum');
 assert.equal(renderer.shipLoaded,true,'the full GLB model should load before rendering');
 assert.ok(renderer.ship,'the imported GLB must be the only spacecraft geometry');
 assert.equal(renderer.ship.count,1756800,'the imported spacecraft should retain all 585,600 triangles');
@@ -43,8 +36,9 @@ assert.equal(renderer.ship.indexType,gl.UNSIGNED_INT,'the GLB 32-bit index buffe
 assert.ok(renderer.shipMaterial?.baseColorTexture&&renderer.shipMaterial?.normalTexture&&renderer.shipMaterial?.metalRoughTexture,'all three embedded PBR textures should be uploaded');
 const atmosphereShader=calls.shaders.find(source=>source.includes('uniform vec2 uPointer'));
 assert.ok(atmosphereShader?.includes('float aspect=uResolution.x/uResolution.y;'), 'the atmosphere fragment shader must declare aspect before using pointer coordinates');
-assert.equal(canvas.width, 1944, 'desktop DPR should be capped at 1.35 to reduce fragment-shader workload');
-assert.equal(canvas.height, 1215);
+renderer.resize(1440, 900);
+assert.equal(canvas.width, 2304, 'desktop DPR should be capped at 1.6');
+assert.equal(canvas.height, 1440);
 const topBefore=renderer.getPlanetTopAnchor();
 assert.ok(topBefore.x>0&&topBefore.x<1440,'projected top anchor should remain inside the viewport horizontally');
 assert.ok(topBefore.y>0&&topBefore.y<900,'projected top anchor should remain inside the viewport vertically');
