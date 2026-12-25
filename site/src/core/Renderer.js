@@ -447,80 +447,6 @@ function ringData(angularSegments=384, radialSegments=160){
   }
   return {vertices:new Float32Array(vertices),indices:new Uint16Array(indices)};
 }
-function motionWakeData(){
-  const vertices=[],indices=[],ribbons=[
-    // Two soft, overlapping wake sheets per engine, anchored to the actual GLB exhaust bells.
-    {y:1.48,z:-2.08,wy:.78,wz:.62,width:.72,phase:.2},
-    {y:1.48,z:-2.08,wy:.78,wz:-.62,width:.58,phase:1.4},
-    {y:1.48,z:2.08,wy:.78,wz:.62,width:.72,phase:2.7},
-    {y:1.48,z:2.08,wy:.78,wz:-.62,width:.58,phase:3.8}
-  ];
-  const steps=56;
-  for(const ribbon of ribbons){
-    const base=vertices.length/8;
-    for(let step=0;step<=steps;step++){
-      const t=step/steps;
-      const x=9.4+t*12.8;
-      const centerY=ribbon.y+Math.sin(t*5.4+ribbon.phase)*.12*t;
-      const centerZ=ribbon.z+Math.sin(t*4.1+ribbon.phase)*.16*t;
-      const width=(.018+ribbon.width*Math.pow(Math.sin(Math.PI*t),.72))*(.78+.22*Math.sin(t*9+ribbon.phase));
-      for(let side=0;side<2;side++){
-        const sign=side===0?-1:1,offset=width*sign;
-        vertices.push(x,centerY+ribbon.wy*offset,centerZ+ribbon.wz*offset,0,0,1,t,side);
-      }
-    }
-    for(let step=0;step<steps;step++){
-      const a=base+step*2,b=a+2;
-      indices.push(a,b,a+1,a+1,b,b+1);
-    }
-  }
-  return {vertices:new Float32Array(vertices),indices:new Uint16Array(indices)};
-}
-const WAKE_VS = `#version 300 es
-precision highp float;
-layout(location=0) in vec3 aPosition;
-layout(location=1) in vec3 aNormal;
-layout(location=2) in vec2 aUv;
-uniform mat4 uMvp;
-uniform float uTime;
-out vec2 vUv;
-out float vFlow;
-void main(){
- float t=aUv.x,side=aUv.y;
- float phase=uTime*1.35-t*8.5;
- float ripple=sin(phase+side*1.8)*.55+sin(phase*1.73+side*3.1)*.30+sin(phase*.63-side*2.4)*.15;
- vec3 p=aPosition;
- float envelope=smoothstep(0.0,.18,t)*(1.0-smoothstep(.78,1.0,t));
- p.y+=ripple*.095*envelope;
- p.z+=cos(phase*1.12+side*2.2)*.075*envelope;
- vUv=aUv;
- vFlow=ripple;
- gl_Position=uMvp*vec4(p,1.0);
-}
-`;
-const WAKE_FS = `#version 300 es
-precision highp float;
-in vec2 vUv;
-in float vFlow;
-uniform float uTime;
-uniform float uStrength;
-out vec4 outColor;
-void main(){
- float t=vUv.x,edge=vUv.y;
- float widthFade=smoothstep(0.0,.24,edge)*(1.0-smoothstep(.76,1.0,edge));
- float startFade=smoothstep(.0,.12,t);
- float tailFade=1.0-smoothstep(.82,1.0,t);
- float turbulence=.78+.14*sin(t*34.0-uTime*2.1)+.08*sin(t*71.0+uTime*1.4+edge*4.0);
- float shimmer=.5+.5*sin(t*23.0-uTime*2.8+edge*5.0);
- vec3 deepBlue=vec3(.055,.16,.42);
- vec3 coolCyan=vec3(.20,.58,.92);
- vec3 color=mix(deepBlue,coolCyan,smoothstep(.18,.92,shimmer));
- color*=.88+.12*clamp(vFlow+.5,0.0,1.0);
- float alpha=widthFade*startFade*tailFade*turbulence*uStrength*.30;
- outColor=vec4(color,alpha);
-}
-`;
-
 function starData(count=3200){const data=new Float32Array(count*5);let seed=98431;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};for(let i=0;i<count;i++){const z=rand()*2-1;const angle=rand()*Math.PI*2;const planar=Math.sqrt(1-z*z);const radius=76+rand()*34;data[i*5]=Math.cos(angle)*planar*radius;data[i*5+1]=z*radius;data[i*5+2]=Math.sin(angle)*planar*radius;data[i*5+3]=.8+rand()*1.7;data[i*5+4]=rand()*Math.PI*2;}return data;}
 
 export class Renderer {
@@ -545,7 +471,6 @@ export class Renderer {
     this.starProgram=this.track(program(gl,STAR_VS,STAR_FS),'program');
     this.shipProgram=this.track(program(gl,SHIP_VS,SHIP_FS),'program');
     this.thrusterProgram=this.track(program(gl,THRUSTER_VS,THRUSTER_FS),'program');
-    this.wakeProgram=this.track(program(gl,WAKE_VS,WAKE_FS),'program');
     this.backgroundVao=this.track(gl.createVertexArray(),'vao');
     this.planet=this.createIndexedMesh(sphereData(),8);
     this.atmosphere=this.createIndexedMesh(sphereData(72,112),8);
@@ -559,7 +484,6 @@ export class Renderer {
     this.shipThrusterHalo=this.createIndexedMesh(thrusterData(6.55,4.9,.88,.035,1.48,[-2.08,2.08]),8);
     this.shipThrusterGlow=this.createIndexedMesh(thrusterData(6.62,4.25,.60,.018,1.48,[-2.08,2.08]),8);
     this.shipThrusterCore=this.createIndexedMesh(thrusterData(6.68,3.55,.30,.006,1.48,[-2.08,2.08]),8);
-    this.shipMotionWake=this.createIndexedMesh(motionWakeData(),8);
     this.shipCenter=mat4Identity();mat4Translation(this.shipCenter,0,-1.6877,0);
     this.locations={
       bg:{resolution:uniform(gl,this.backgroundProgram,'uResolution'),time:uniform(gl,this.backgroundProgram,'uTime'),atmosphere:uniform(gl,this.backgroundProgram,'uAtmosphere'),pointer:uniform(gl,this.backgroundProgram,'uPointer'),click:uniform(gl,this.backgroundProgram,'uClick'),clickAge:uniform(gl,this.backgroundProgram,'uClickAge')},
@@ -569,8 +493,7 @@ export class Renderer {
       cloud:{mvp:uniform(gl,this.cloudProgram,'uMvp'),modelView:uniform(gl,this.cloudProgram,'uModelView'),time:uniform(gl,this.cloudProgram,'uTime'),localLight:uniform(gl,this.cloudProgram,'uLocalLight')},
       star:{vp:uniform(gl,this.starProgram,'uViewProjection'),time:uniform(gl,this.starProgram,'uTime')},
       ship:{mvp:uniform(gl,this.shipProgram,'uMvp'),model:uniform(gl,this.shipProgram,'uModel'),camera:uniform(gl,this.shipProgram,'uCamera'),light:uniform(gl,this.shipProgram,'uLight'),baseColorMap:uniform(gl,this.shipProgram,'uBaseColorMap'),normalMap:uniform(gl,this.shipProgram,'uNormalMap'),metalRoughMap:uniform(gl,this.shipProgram,'uMetalRoughMap'),baseColorFactor:uniform(gl,this.shipProgram,'uBaseColorFactor'),metallicFactor:uniform(gl,this.shipProgram,'uMetallicFactor'),roughnessFactor:uniform(gl,this.shipProgram,'uRoughnessFactor'),hasBaseColor:uniform(gl,this.shipProgram,'uHasBaseColor'),hasNormal:uniform(gl,this.shipProgram,'uHasNormal'),hasMetalRough:uniform(gl,this.shipProgram,'uHasMetalRough')},
-      thruster:{mvp:uniform(gl,this.thrusterProgram,'uMvp'),time:uniform(gl,this.thrusterProgram,'uTime'),ignition:uniform(gl,this.thrusterProgram,'uIgnition'),layer:uniform(gl,this.thrusterProgram,'uLayer')},
-      wake:{mvp:uniform(gl,this.wakeProgram,'uMvp'),time:uniform(gl,this.wakeProgram,'uTime'),strength:uniform(gl,this.wakeProgram,'uStrength')}
+      thruster:{mvp:uniform(gl,this.thrusterProgram,'uMvp'),time:uniform(gl,this.thrusterProgram,'uTime'),ignition:uniform(gl,this.thrusterProgram,'uIgnition'),layer:uniform(gl,this.thrusterProgram,'uLayer')}
     };
     gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
     if(typeof fetch==='function'){this.shipLoadPromise=this.loadShipModel().catch(error=>{this.shipLoadError=error;console.error('[Portfolio Engine] Required GLB ship model failed to load.',error);});}
@@ -751,20 +674,6 @@ export class Renderer {
     gl.uniform1f(this.locations.ship.metallicFactor,shipMaterial?.metallicFactor??.72);gl.uniform1f(this.locations.ship.roughnessFactor,shipMaterial?.roughnessFactor??.46);
     gl.uniform1f(this.locations.ship.hasBaseColor,shipMaterial?.baseColorTexture?1:0);gl.uniform1f(this.locations.ship.hasNormal,shipMaterial?.normalTexture?1:0);gl.uniform1f(this.locations.ship.hasMetalRough,shipMaterial?.metalRoughTexture?1:0);
     gl.drawElements(gl.TRIANGLES,this.ship.count,this.ship.indexType,0);}
-    // A restrained animated wake gives the close-up a sense of forward motion.
-    // It is drawn in ship-local space, depth-tested against the real hull, and fades
-    // in during the final approach rather than appearing as a static screen overlay.
-    const wakeIn=Math.max(0,Math.min(1,(shipProgress-.56)/.24));
-    const wakeStrength=wakeIn*wakeIn*(3-2*wakeIn)*(sceneState.reducedMotion?0:1);
-    if(this.ship&&wakeStrength>.001){
-      gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false);
-      gl.useProgram(this.wakeProgram);gl.bindVertexArray(this.shipMotionWake.vao);
-      gl.uniformMatrix4fv(this.locations.wake.mvp,false,this.mvp);
-      gl.uniform1f(this.locations.wake.time,elapsed);
-      gl.uniform1f(this.locations.wake.strength,wakeStrength);
-      gl.drawElements(gl.TRIANGLES,this.shipMotionWake.count,this.shipMotionWake.indexType,0);
-      gl.depthMask(true);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
-    }
     // Ignition begins only after the camera has finished its approach. The flame
     // front travels rearward from each engine bell instead of fading in as a full streak.
     const ignitionT=Math.max(0,Math.min(1,(shipProgress-.885)/.095));
