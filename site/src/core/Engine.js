@@ -19,6 +19,7 @@ export class Engine {
     this.introProgress=next;
     if(this.running&&this.input.reducedMotion)this.renderStatic();
   }
+  getShipCalloutAnchors(){return this.renderer.getShipCalloutAnchors();}
   setShipProgress(progress){this.shipProgress=Math.max(0,Math.min(1,progress));if(this.running&&this.input.reducedMotion)this.renderStatic();}
   triggerAtmospherePulse(clientX,clientY){const rect=this.canvas.getBoundingClientRect();this.atmospherePulseX=Math.max(-1,Math.min(1,((clientX-rect.left)/rect.width-.5)*2));this.atmospherePulseY=Math.max(-1,Math.min(1,((clientY-rect.top)/rect.height-.5)*2));this.atmospherePulseAge=0;}
   setAtmosphereOpen(open){this.atmosphereTarget=open?1:0;if(this.input.reducedMotion){this.atmosphereProgress=this.atmosphereTarget;this.renderStatic();}}
