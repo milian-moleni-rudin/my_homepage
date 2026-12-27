@@ -100,6 +100,10 @@ function updateScrollExperience(){
   }
   const shipReady=shipProgress>.025;
   universe.classList.toggle('is-ship-ready',shipReady);
+  const shipCalloutsReady=shipProgress>=.86;
+  universe.classList.toggle('is-ship-callouts-visible',shipCalloutsReady&&!informationPanel?.isOpen);
+  const shipCallouts=document.getElementById('ship-callouts');
+  if(shipCallouts){shipCallouts.setAttribute('aria-hidden',String(!shipCalloutsReady||Boolean(informationPanel?.isOpen)));shipCallouts.querySelectorAll('button').forEach(button=>{button.tabIndex=shipCalloutsReady&&!informationPanel?.isOpen?0:-1;});}
   const introHidden=progress>=.50;
   if(introHidden!==lastIntroHidden){if(introLayer)introLayer.setAttribute('aria-hidden',String(introHidden));lastIntroHidden=introHidden;}
 }
@@ -149,8 +153,22 @@ try{
   const scrollController=new ScrollController();
   engine=new Engine(canvas,status,errorPanel,hint);
   informationPanel=new InformationPanel(canvas.parentElement,canvas);
+  const aboutHeading=document.querySelector('.info-panel__content h1');
+  const aboutCopy=document.querySelector('.info-panel__content p');
+  const originalAbout={heading:aboutHeading?.textContent||'Om mig',copy:aboutCopy?.textContent||''};
+  const shipSectionCopy={
+    education:'En översikt av min utbildningsbakgrund och det jag har lärt mig längs vägen.',
+    experience:'En samling erfarenheter och sammanhang som har bidragit till min utveckling.'
+  };
+  document.querySelectorAll('[data-ship-section]').forEach(button=>button.addEventListener('click',()=>{
+    if(!informationPanel||informationPanel.isOpen)return;
+    const section=button.dataset.shipSection;
+    if(aboutHeading)aboutHeading.textContent=section==='education'?'Utbildning':'Erfarenhet';
+    if(aboutCopy)aboutCopy.textContent=shipSectionCopy[section]||'';
+    informationPanel.open();
+  }));
   informationPanel.onOpen=()=>{engine.setAtmosphereOpen(true);universe.classList.add('is-panel-open');};
-  informationPanel.onClose=()=>{engine.setAtmosphereOpen(false);universe.classList.remove('is-panel-open');requestScrollUpdate();};
+  informationPanel.onClose=()=>{engine.setAtmosphereOpen(false);universe.classList.remove('is-panel-open');if(aboutHeading)aboutHeading.textContent=originalAbout.heading;if(aboutCopy)aboutCopy.textContent=originalAbout.copy;requestScrollUpdate();};
   engine.input.onTap=(event)=>{
     if(!universe.classList.contains('is-planet-ready')||informationPanel.isOpen||!engine.renderer.isPlanetHit(event.clientX,event.clientY))return;
     // At this point the planet is already visually almost complete. Quietly finish
