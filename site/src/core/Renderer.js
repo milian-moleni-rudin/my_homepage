@@ -628,8 +628,8 @@ export class Renderer {
     // rotation and scale. The engine point is on the near-side nacelle,
     // one metre forward of the nozzle origin used by the actual flame mesh.
     return {
-      education:project(-6.7,1.6877,0),
-      experience:project(5.55,3.1677,2.35)
+      education:project(-5.82,2.615,.44),
+      experience:project(5.9,1.7,2.08)
     };
   }
   isPlanetHit(clientX,clientY){
