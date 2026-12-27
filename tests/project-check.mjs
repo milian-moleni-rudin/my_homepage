@@ -340,12 +340,12 @@ console.log('ship-discovery-check: PASS');
 assert.match(html, /id="ship-callouts"/, 'ship callouts should be present as a dedicated accessible navigation layer');
 assert.match(html, /data-ship-section="education"/, 'the nose marker should open Education');
 assert.match(html, /data-ship-section="experience"/, 'the lower engine marker should open Experience');
-assert.ok(styles.includes('.ship-callout--education{left:12.8%;top:64.3%;width:10.8%}'), 'Education leader should align with the nose reference point');
-assert.ok(styles.includes('.ship-callout--experience{left:76.2%;top:37.7%;width:13.4%}'), 'Experience leader should align with the lower turbine reference point');
-assert.match(styles, /\.universe\.is-ship-callouts-visible \.ship-callout__leader\{transform:scaleX\(1\)\}/, 'leaders should animate into view only in the close-up state');
+assert.ok(styles.includes('.ship-callout--education{width:clamp(86px,10.8vw,140px)}'), 'Education leader length should remain responsive without a guessed screen anchor');
+assert.ok(styles.includes('.ship-callout--experience{width:clamp(100px,13.4vw,174px)}'), 'Experience leader length should remain responsive without a guessed screen anchor');
+assert.match(renderer,/getShipCalloutAnchors\\(\\)/,'ship callout anchors must be projected from the imported spacecraft model');\nassert.match(renderer,/education:project\\(-6\\.7,1\\.6877,0\\)/,'Education must be attached to the actual GLB nose position');\nassert.match(renderer,/experience:project\\(5\\.55,3\\.1677,2\\.35\\)/,'Experience must be attached to the engine housing, ahead of the exhaust nozzle');\nassert.match(engine,/getShipCalloutAnchors\\(\\)\\{return this\\.renderer\\.getShipCalloutAnchors\\(\\);\\}/,'the engine must expose model-projected callout anchors');\nassert.match(main,/engine\\.onFrame=updateShipCalloutPositions/,'callout positions must update after the WebGL frame');\nassert.match(styles, /\.universe\.is-ship-callouts-visible \.ship-callout__leader\{transform:scaleX\(1\)\}/, 'leaders should animate into view only in the close-up state');
 assert.match(main, /shipProgress>=\.86/, 'ship callouts should wait until the close-up is complete');
 assert.match(main, /informationPanel\.open\(\)/, 'ship category buttons should open the existing information panel');
 assert.match(renderer, /albedo\*\(\.27\+\.13\*rim\)/, 'ship hull lighting should have a natural ambient fill rather than crushed shadows');
 
-assert.match(styles, /ship-callout--education\{left:12\.8%;top:64\.3%;width:10\.8%/, 'Education dot should move inward while retaining its nose-side vertical anchor');
-assert.match(styles, /ship-callout--experience\{left:76\.2%;top:37\.7%;width:13\.4%/, 'Experience dot should sit on the engine nacelle at the screenshot reference point');
+assert.doesNotMatch(styles, /ship-callout--education\\{left:/, 'Education must not use a hard-coded screen position');
+assert.doesNotMatch(styles, /ship-callout--experience\\{left:/, 'Experience must not use a hard-coded screen position');
