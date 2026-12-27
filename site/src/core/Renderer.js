@@ -612,6 +612,26 @@ export class Renderer {
     this.cameraDistance=(2.04*1.30)/(Math.tan(halfFov)*Math.max(.35,limitingAxis));
   }
   setCamera(pointerX=0,pointerY=0,distance=this.cameraDistance,targetX=0,cameraY=0){this.target[0]=targetX;this.camera[0]=targetX+pointerX*.12;this.camera[1]=cameraY-pointerY*.08;this.camera[2]=distance;mat4LookAt(this.view,this.camera,this.target,this.up);mat4Multiply(this.viewProjection,this.projection,this.view);}
+  getShipCalloutAnchors(){
+    if(!this.ship)return null;
+    const matrix=this.mvp;
+    const project=(x,y,z)=>{
+      const clipX=matrix[0]*x+matrix[4]*y+matrix[8]*z+matrix[12];
+      const clipY=matrix[1]*x+matrix[5]*y+matrix[9]*z+matrix[13];
+      const clipW=matrix[3]*x+matrix[7]*y+matrix[11]*z+matrix[15];
+      if(!Number.isFinite(clipW)||clipW<=.001)return null;
+      const ndcX=clipX/clipW,ndcY=clipY/clipW;
+      if(!Number.isFinite(ndcX)||!Number.isFinite(ndcY)||Math.abs(ndcX)>1.5||Math.abs(ndcY)>1.5)return null;
+      return {x:(ndcX*.5+.5)*this.width,y:(.5-ndcY*.5)*this.height};
+    };
+    // These are GLB-local surface anchors, before the model's centering,
+    // rotation and scale. The engine point is on the near-side nacelle,
+    // one metre forward of the nozzle origin used by the actual flame mesh.
+    return {
+      education:project(-6.7,1.6877,0),
+      experience:project(5.55,3.1677,2.35)
+    };
+  }
   isPlanetHit(clientX,clientY){
     const rect=this.canvas.getBoundingClientRect();
     const centerX=rect.left+rect.width*.5;
