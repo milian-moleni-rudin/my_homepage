@@ -340,9 +340,12 @@ console.log('ship-discovery-check: PASS');
 assert.match(html, /id="ship-callouts"/, 'ship callouts should be present as a dedicated accessible navigation layer');
 assert.match(html, /data-ship-section="education"/, 'the nose marker should open Education');
 assert.match(html, /data-ship-section="experience"/, 'the lower engine marker should open Experience');
-assert.match(styles, /ship-callout--education\{left:12\.8%;top:64\.3%/, 'Education leader should align with the nose reference point');
-assert.match(styles, /ship-callout--experience\{left:76\.2%;top:41\.1%/, 'Experience leader should align with the lower turbine reference point');
+assert.ok(styles.includes('.ship-callout--education{left:12.8%;top:64.3%;width:10.8%}'), 'Education leader should align with the nose reference point');
+assert.ok(styles.includes('.ship-callout--experience{left:68.2%;top:55.5%;width:13.4%}'), 'Experience leader should align with the lower turbine reference point');
 assert.match(styles, /\.universe\.is-ship-callouts-visible \.ship-callout__leader\{transform:scaleX\(1\)\}/, 'leaders should animate into view only in the close-up state');
 assert.match(main, /shipProgress>=\.86/, 'ship callouts should wait until the close-up is complete');
 assert.match(main, /informationPanel\.open\(\)/, 'ship category buttons should open the existing information panel');
 assert.match(renderer, /albedo\*\(\.27\+\.13\*rim\)/, 'ship hull lighting should have a natural ambient fill rather than crushed shadows');
+
+assert.match(styles, /ship-callout--education\{left:12\.8%;top:64\.3%;width:10\.8%/, 'Education dot should move inward while retaining its nose-side vertical anchor');
+assert.match(styles, /ship-callout--experience\{left:68\.2%;top:55\.5%;width:13\.4%/, 'Experience dot should anchor to the engine nacelle, not the exhaust flame');
