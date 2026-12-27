@@ -30,17 +30,23 @@ let mobileTwoFingerScroll=false,lastTwoFingerCenterY=0;
 const clamp=(value,min=0,max=1)=>Math.max(min,Math.min(max,value));
 const smoothstep=(a,b,value)=>{const t=clamp((value-a)/(b-a));return t*t*(3-2*t);};
 const shipCalloutPositions={education:[NaN,NaN],experience:[NaN,NaN]};
+const shipCalloutWidths={education:0,experience:0};
+let shipCalloutWidthViewport=-1;
 function updateShipCalloutPositions(){
   const nav=document.getElementById('ship-callouts');
   if(!nav||!engine||!universe.classList.contains('is-ship-callouts-visible'))return;
   const anchors=engine.getShipCalloutAnchors();
   if(!anchors)return;
   const navRect=nav.getBoundingClientRect(),canvasRect=canvas.getBoundingClientRect();
+  if(shipCalloutWidthViewport!==window.innerWidth){
+    for(const name of ['education','experience']){const button=nav.querySelector(`[data-ship-section="${name}"]`);shipCalloutWidths[name]=button?.offsetWidth||0;}
+    shipCalloutWidthViewport=window.innerWidth;
+  }
   for(const name of ['education','experience']){
     const button=nav.querySelector(`[data-ship-section="${name}"]`),point=anchors[name];
     if(!button)continue;
     if(!point){button.style.visibility='hidden';continue;}
-    const width=button.offsetWidth;
+    const width=shipCalloutWidths[name];
     const x=canvasRect.left-navRect.left+point.x-(name==='education'?width:0);
     const y=canvasRect.top-navRect.top+point.y-30;
     const px=Math.round(x*10)/10,py=Math.round(y*10)/10;
