@@ -342,12 +342,12 @@ assert.match(html, /data-ship-section="education"/, 'the nose marker should open
 assert.match(html, /data-ship-section="experience"/, 'the lower engine marker should open Experience');
 assert.ok(styles.includes('.ship-callout--education{width:clamp(86px,10.8vw,140px)}'), 'Education leader length should remain responsive without a guessed screen anchor');
 assert.ok(styles.includes('.ship-callout--experience{width:clamp(100px,13.4vw,174px)}'), 'Experience leader length should remain responsive without a guessed screen anchor');
-assert.match(renderer,/getShipCalloutAnchors\\(\\)/,'ship callout anchors must be projected from the imported spacecraft model');
-assert.match(renderer,/education:project\\(-5\\.82,2\\.615,\\.44\\)/,'Education must be attached to the actual GLB nose position');
-assert.match(renderer,/experience:project\\(5\\.9,2\\.0,2\\.08\\)/,'Experience must be attached to the engine housing, ahead of the exhaust nozzle');
-assert.match(engine,/getShipCalloutAnchors\\(\\)\\{return this\\.renderer\\.getShipCalloutAnchors\\(\\);\\}/,'the engine must expose model-projected callout anchors');
-assert.match(engine,/this\\.onFrame\\?\\.\\(\\)/,'projected anchors must be refreshed after WebGL renders');
-assert.match(main,/engine\\.onFrame=updateShipCalloutPositions/,'callout positions must update after the WebGL frame');
+assert.match(renderer,/getShipCalloutAnchors\(\)/,'ship callout anchors must be projected from the imported spacecraft model');
+assert.match(renderer,/education:project\(-5\.82,2\.615,\.44\)/,'Education must be attached to the actual GLB nose position');
+assert.match(renderer,/experience:project\(5\.9,2\.0,2\.08\)/,'Experience must be attached to the engine housing, ahead of the exhaust nozzle');
+assert.match(engine,/getShipCalloutAnchors\(\)\{return this\.renderer\.getShipCalloutAnchors\(\);\}/,'the engine must expose model-projected callout anchors');
+assert.match(engine,/this\.onFrame\?\.\(\)/,'projected anchors must be refreshed after WebGL renders');
+assert.match(main,/engine\.onFrame=updateShipCalloutPositions/,'callout positions must update after the WebGL frame');
 assert.match(styles, /\.universe\.is-ship-callouts-visible \.ship-callout__leader\{transform:scaleX\(1\)\}/, 'leaders should animate into view only in the close-up state');
 assert.match(main, /shipProgress>=\.86/, 'ship callouts should wait until the close-up is complete');
 assert.match(main, /informationPanel\.open\(\)/, 'ship category buttons should open the existing information panel');
