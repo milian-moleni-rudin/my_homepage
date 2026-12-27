@@ -29,6 +29,30 @@ const mobileViewport=window.matchMedia('(max-width:620px) and (pointer:coarse)')
 let mobileTwoFingerScroll=false,lastTwoFingerCenterY=0;
 const clamp=(value,min=0,max=1)=>Math.max(min,Math.min(max,value));
 const smoothstep=(a,b,value)=>{const t=clamp((value-a)/(b-a));return t*t*(3-2*t);};
+const shipCalloutPositions={education:[NaN,NaN],experience:[NaN,NaN]};
+function updateShipCalloutPositions(){
+  const nav=document.getElementById('ship-callouts');
+  if(!nav||!engine||!universe.classList.contains('is-ship-callouts-visible'))return;
+  const anchors=engine.getShipCalloutAnchors();
+  if(!anchors)return;
+  const navRect=nav.getBoundingClientRect(),canvasRect=canvas.getBoundingClientRect();
+  for(const name of ['education','experience']){
+    const button=nav.querySelector(`[data-ship-section="${name}"]`),point=anchors[name];
+    if(!button)continue;
+    if(!point){button.style.visibility='hidden';continue;}
+    const width=button.offsetWidth;
+    const x=canvasRect.left-navRect.left+point.x-(name==='education'?width:0);
+    const y=canvasRect.top-navRect.top+point.y-30;
+    const px=Math.round(x*10)/10,py=Math.round(y*10)/10;
+    button.style.visibility='visible';
+    if(Math.abs(px-shipCalloutPositions[name][0])>.2||Math.abs(py-shipCalloutPositions[name][1])>.2){
+      button.style.left=`${px}px`;
+      button.style.top=`${py}px`;
+      shipCalloutPositions[name][0]=px;
+      shipCalloutPositions[name][1]=py;
+    }
+  }
+}
 function hideLoadingScreen(){if(!loadingScreen||loadingScreen.classList.contains('is-hidden'))return;loadingScreen.classList.add('is-hidden');loadingScreen.setAttribute('aria-hidden','true');if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){loadingScreen.hidden=true;return;}loadingScreen.addEventListener('transitionend',event=>{if(event.target===loadingScreen&&event.propertyName==='opacity')loadingScreen.hidden=true;},{once:true});}
 async function revealAfterFirstFrame(){await engine.whenReady();if(document.fonts?.ready)await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));hideLoadingScreen();}
 let engine,informationPanel,languageSwitcher,helpOverlay,scrollFrame=0,lastLanguageVisible=null,lastHudPercent=-1;
@@ -152,6 +176,7 @@ try{
   }
   const scrollController=new ScrollController();
   engine=new Engine(canvas,status,errorPanel,hint);
+  engine.onFrame=updateShipCalloutPositions;
   informationPanel=new InformationPanel(canvas.parentElement,canvas);
   const aboutHeading=document.querySelector('.info-panel__content h1');
   const aboutCopy=document.querySelector('.info-panel__content p');
