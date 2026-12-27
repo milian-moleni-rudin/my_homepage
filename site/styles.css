@@ -811,8 +811,8 @@ html.is-help-open { overflow-y:hidden; }
 .universe.is-ship-callouts-visible .ship-callouts{opacity:1;visibility:visible;transition:opacity 520ms ease}
 .ship-callout{position:absolute;display:block;height:48px;padding:0;border:0;background:transparent;color:#f4f7ff;cursor:pointer;pointer-events:auto;text-align:left;opacity:0;transform:translateY(5px);transition:opacity 420ms ease,transform 620ms cubic-bezier(.2,.75,.25,1);font:500 10px/1.2 "Avenir Next",system-ui,sans-serif;letter-spacing:.16em}
 .universe.is-ship-callouts-visible .ship-callout{opacity:1;transform:translateY(0)}
-.ship-callout--education{left:12.8%;top:64.3%;width:10.8%}
-.ship-callout--experience{left:76.2%;top:37.7%;width:13.4%}
+.ship-callout--education{width:clamp(86px,10.8vw,140px)}
+.ship-callout--experience{width:clamp(100px,13.4vw,174px)}
 .ship-callout__label{position:absolute;bottom:29px;left:0;white-space:nowrap;text-shadow:0 1px 10px rgba(0,0,0,.85)}
 .ship-callout__leader{position:absolute;left:0;right:0;top:30px;height:1px;background:rgba(235,243,255,.9);transform:scaleX(0);transform-origin:left center;transition:transform 760ms cubic-bezier(.2,.7,.2,1) 180ms;box-shadow:0 0 8px rgba(116,169,255,.22)}
 .universe.is-ship-callouts-visible .ship-callout__leader{transform:scaleX(1)}
@@ -824,5 +824,5 @@ html.is-help-open { overflow-y:hidden; }
 .ship-callout:hover .ship-callout__label,.ship-callout:focus-visible .ship-callout__label{color:#8fb8ff}
 .ship-callout:focus-visible{outline:1px solid rgba(113,163,255,.8);outline-offset:7px}
 .universe.is-panel-open .ship-callouts{opacity:0;visibility:hidden}
-@media(max-width:700px){.ship-callout{font-size:8px;letter-spacing:.1em}.ship-callout--education{left:4%;width:20%}.ship-callout--experience{left:76%;width:19%}.ship-callout__label{bottom:25px}.ship-callout__leader{top:27px}}
+@media(max-width:700px){.ship-callout{font-size:8px;letter-spacing:.1em}.ship-callout--education{width:clamp(72px,20vw,112px)}.ship-callout--experience{width:clamp(86px,19vw,128px)}.ship-callout__label{bottom:25px}.ship-callout__leader{top:27px}}
 @media(prefers-reduced-motion:reduce){.ship-callout,.ship-callout__leader,.ship-callout__dot,.ship-callouts{transition:none!important}}
