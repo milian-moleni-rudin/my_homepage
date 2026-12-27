@@ -331,9 +331,9 @@ void main(){
  float geometry=geometrySchlick(ndv,roughness)*geometrySchlick(max(ndl,.001),roughness);
  vec3 specular=distribution*geometry*fresnel/max(4.0*ndv*max(ndl,.001),.001);
  vec3 diffuse=(1.0-fresnel)*(1.0-metallic)*albedo/PI;
- vec3 direct=(diffuse+specular)*vec3(1.0,.94,.86)*ndl*2.25;
+ vec3 direct=(diffuse+specular)*vec3(1.0,.97,.92)*ndl*1.95;
  float rim=pow(1.0-max(dot(n,viewDir),0.0),3.0);
- vec3 ambient=albedo*(.17+.12*rim)+f0*.10;
+ vec3 ambient=albedo*(.27+.13*rim)+f0*.12;
  vec3 color=ambient+direct;
  outColor=vec4(color,base.a);
 }
