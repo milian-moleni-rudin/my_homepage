@@ -348,4 +348,4 @@ assert.match(main, /informationPanel\.open\(\)/, 'ship category buttons should o
 assert.match(renderer, /albedo\*\(\.27\+\.13\*rim\)/, 'ship hull lighting should have a natural ambient fill rather than crushed shadows');
 
 assert.match(styles, /ship-callout--education\{left:12\.8%;top:64\.3%;width:10\.8%/, 'Education dot should move inward while retaining its nose-side vertical anchor');
-assert.match(styles, /ship-callout--experience\{left:68\.2%;top:55\.5%;width:13\.4%/, 'Experience dot should anchor to the engine nacelle, not the exhaust flame');
+assert.match(styles, /ship-callout--experience\{left:76\.2%;top:37\.7%;width:13\.4%/, 'Experience dot should sit on the engine nacelle at the screenshot reference point');
