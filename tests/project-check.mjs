@@ -346,3 +346,6 @@ assert.match(styles, /\.universe\.is-ship-callouts-visible \.ship-callout__leade
 assert.match(main, /shipProgress>=\.86/, 'ship callouts should wait until the close-up is complete');
 assert.match(main, /informationPanel\.open\(\)/, 'ship category buttons should open the existing information panel');
 assert.match(renderer, /albedo\*\(\.27\+\.13\*rim\)/, 'ship hull lighting should have a natural ambient fill rather than crushed shadows');
+
+assert.match(styles, /ship-callout--education\{left:12\.8%;top:64\.3%;width:10\.8%/, 'Education dot should move inward while retaining its nose-side vertical anchor');
+assert.match(styles, /ship-callout--experience\{left:68\.2%;top:55\.5%;width:13\.4%/, 'Experience dot should anchor to the engine nacelle, not the exhaust flame');
