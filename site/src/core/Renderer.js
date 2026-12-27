@@ -629,7 +629,7 @@ export class Renderer {
     // one metre forward of the nozzle origin used by the actual flame mesh.
     return {
       education:project(-5.82,2.615,.44),
-      experience:project(5.9,1.7,2.08)
+      experience:project(5.9,2.0,2.08)
     };
   }
   isPlanetHit(clientX,clientY){
