@@ -70,7 +70,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{width:min(1060px,c
       <div><div class="raritybig" id="rarityPct">0,27<small> %</small></div><div class="raritycopy" id="rarityCopy">Ungefär 1 av 365 personer.</div></div>
       <div class="raritypill"><div><strong id="rarityPeople">22,7 miljoner</strong><span>människor i världen, ungefär</span></div><span id="rarityRatio">1 av 365</span></div>
     </div>
-    <p class="subnote">Global dag-för-dag-statistik finns inte tillgänglig. Detta är ett jämnt fördelat riktvärde, inte en exakt mätning. Skottdagen är separat.</p>
+    <p class="subnote">Global dag-för-dag-statistik finns inte tillgänglig. Andelen bygger på jämn fördelning och FN:s befolkningsestimat för 2026, inte en exakt mätning. Skottdagen är separat.</p>
   </section>
   <section class="section">
     <div class="sectionhead"><div class="sectionicon">✦</div><div><h3>Det hände på din dag</h3><p>Tre historiska händelser kopplade till datumet.</p></div></div>
@@ -78,7 +78,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{width:min(1060px,c
   </section>
   <section class="section">
     <div class="sectionhead"><div class="sectionicon">★</div><div><h3>Du delar födelsedag med</h3><p>Tre personer födda samma datum.</p></div></div>
-    <div class="list" id="peopleList"><div class="loading">Hämtar personer…</div></div>
+    <div class="list" id="peopleList"><div class="loading">Hämtar personer…</div></div><p class="subnote">Kändisfaktorn uppskattas med engelska Wikipedias sidvisningar de senaste 90 dagarna – en grov popularitetsmätare.</p>
   </section>
   <section class="section">
     <div class="sectionhead"><div class="sectionicon">∑</div><div><h3>Siffersumma</h3><p>Summan av alla siffror i ditt födelsedatum.</p></div></div>
