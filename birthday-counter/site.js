@@ -39,8 +39,8 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{width:min(1060px,c
 <section class="formcard" aria-label="Dina uppgifter">
   <form id="birthdayForm">
     <div class="fields">
-      <div class="field"><label for="birthday">Födelsedatum</label><input id="birthday" type="date" required max="2026-12-30" value="2011-04-03"></div>
-      <div class="field"><label for="age">Din ålder</label><input id="age" type="number" min="0" max="100" inputmode="numeric" placeholder="15" value="15" required></div>
+      <div class="field"><label for="birthday">Födelsedatum</label><input id="birthday" type="date" required max="2026-12-30"></div>
+      <div class="field"><label for="age">Din ålder</label><input id="age" type="number" min="0" max="100" inputmode="numeric" placeholder="t.ex. 25" required></div>
       <div class="field"><label for="country">Land</label><select id="country"><option value="SE">Sverige</option></select></div>
     </div>
     <button class="go" type="submit">Gå till min statistik <span aria-hidden="true">→</span></button>
@@ -88,7 +88,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{width:min(1060px,c
     <div class="sectionhead"><div class="sectionicon">✧</div><div><h3>Ditt födelsedagsindex</h3><p>Ett samlat betyg på din födelsedag, från 0 till 10.</p></div></div>
     <div class="indexlayout"><div><div class="scorecircle"><div class="scoreinner"><strong id="indexValue">—</strong><span>AV 10</span></div></div><div class="scorecaption" id="indexLevel">Beräknar index…</div></div><div class="scorebars" id="scoreBars"></div></div>
     <p class="indexverdict" id="indexVerdict">Din dag analyseras…</p>
-    <p class="method">Viktning: ledighet 60 % · global ovanlighet 20 % · högtidskrockar 10 % · kändisfaktor 5 % · datumssumma 5 %. Indexet är en lekfull jämförelse, inte vetenskap.</p>
+    <p class="method">Viktning: ledighet 60 % · global ovanlighet 20 % · högtidskrockar 10 % · kändisfaktor 5 % · siffersumma 5 %. Rörliga påsk-, judiska och muslimska högtider uppskattas med kalenderregler. Indexet är en lekfull jämförelse, inte vetenskap.</p>
   </section>
   <div class="sources">Källor: <a href="https://www.pensionsmyndigheten.se/ga-i-pension/planera-din-pension/pensionsaldrar-och-riktalder" target="_blank" rel="noopener">Pensionsmyndigheten</a> · <a href="https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/lag-1989253-om-allmanhelgdagar_sfs-1989-253/" target="_blank" rel="noopener">Lag om allmänna helgdagar</a> · <a href="https://population.un.org/wpp/" target="_blank" rel="noopener">FN:s befolkningsprognos</a> · <a href="https://api.wikimedia.org/wiki/Feed_API/Reference/On_this_day" target="_blank" rel="noopener">Wikimedia On this day</a>.<br>Skollov och arbetsplatsers extra lediga dagar ingår inte eftersom de varierar. Pensionsåldern är en prognos och kan ändras.</div>
 </section>
