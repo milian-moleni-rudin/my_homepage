@@ -1,15 +1,11 @@
 import { HTML } from "./site.js";
 
 export default {
-  async fetch(request) {
-    const url = new URL(request.url);
-    if (url.pathname !== "/" && url.pathname !== "/index.html") {
-      return new Response("Not found", { status: 404 });
-    }
+  async fetch() {
     return new Response(HTML, {
       headers: {
         "content-type": "text/html; charset=utf-8",
-        "cache-control": "public, max-age=300",
+        "cache-control": "no-store",
         "x-content-type-options": "nosniff",
         "referrer-policy": "strict-origin-when-cross-origin",
         "permissions-policy": "camera=(), microphone=(), geolocation=()",
