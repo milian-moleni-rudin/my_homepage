@@ -1,4 +1,4 @@
-export const HTML = String.raw\`<!doctype html>
+export const HTML = String.raw`<!doctype html>
 <html lang="sv">
 <head>
 <meta charset="utf-8">
@@ -136,4 +136,4 @@ $("birthdayForm").addEventListener("submit",async function(ev){ev.preventDefault
 })();
 </script>
 </body>
-</html>\`;
+</html>`;
