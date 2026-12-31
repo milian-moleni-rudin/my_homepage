@@ -319,7 +319,7 @@ assert.ok(renderer.includes('pbr.baseColorTexture?.index')&&renderer.includes('m
 assert.ok(renderer.includes('gl.UNSIGNED_INT'),'the loader should support the model 32-bit index buffer');
 assert.ok(renderer.includes('this.ship=mesh')&&renderer.includes('this.shipLoaded=true'),'the imported GLB geometry must become the only spacecraft as soon as its mesh is parsed');
 assert.ok(renderer.includes('Promise.allSettled'),'individual texture failures must not discard the imported geometry');
-assert.ok(renderer.includes('if(this.ship){mat4Multiply(this.mvp'),'the renderer must wait for the real GLB before drawing any spacecraft');
+assert.ok(renderer.includes('if(this.ship){mat4Multiply(this.shipMvp'),'the renderer must wait for the real GLB before drawing any spacecraft');
 assert.ok(renderer.includes('mat4Translation(this.shipCenter,0,-1.6877,0)'),'the imported model should be centered using its measured vertical bounds');
 assert.ok(renderer.includes('scale*.48,scale*.48,scale*.48'),'the imported 14-metre hull should be scaled up for a closer hero framing');
 assert.ok(renderer.includes('const shipCameraY=shipCameraDistance*.42') && renderer.includes('const shipDistance=(1.92*1.08)/Math.tan(Math.PI/4.2*.5)') && renderer.includes('(shipProgress-.38)/.48') && renderer.includes('(shipProgress-.40)/.48') && renderer.includes('const shipTargetX=-2.82*approachEase') && renderer.includes('shipTargetX,shipCameraY'), 'the ship chapter should keep a moderately elevated view of the upper hull');
