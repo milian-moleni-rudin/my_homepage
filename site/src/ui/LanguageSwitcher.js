@@ -1,7 +1,7 @@
 const COPY = {
   sv: {
     pageLabel: 'Portfolio i rymden', loadingAria: 'Laddar stjärnhimlen', loadingLabel: 'Förbereder universum',
-    canvasLabel: 'Interagera med planeten', languageToggle: 'Byt språk', languageOptions: 'Välj språk', selectSwedish: 'Välj svenska', selectEnglish: 'Välj engelska', selectGerman: 'Välj tyska',
+    canvasLabel: 'Interagera med planeten', educationLabel: 'Utbildning', experienceLabel: 'Erfarenhet', languageToggle: 'Byt språk', languageOptions: 'Välj språk', selectSwedish: 'Välj svenska', selectEnglish: 'Välj engelska', selectGerman: 'Välj tyska',
     swedish: 'Svenska', english: 'English', german: 'Tyska', scrollPrompt: 'Skrolla nedåt för att upptäcka',
     mobileTwoFingerHint: 'Två fingrar för att skrolla',
     interactionHint: 'Klicka för att interagera', aboutLabel: 'Om mig', closeAbout: 'Stäng och återvänd till planeten',
@@ -21,7 +21,7 @@ const COPY = {
   },
   en: {
     pageLabel: 'Portfolio in space', loadingAria: 'Loading the starfield', loadingLabel: 'Preparing the universe',
-    canvasLabel: 'Interact with the planet', languageToggle: 'Change language', languageOptions: 'Choose a language', selectSwedish: 'Select Swedish', selectEnglish: 'Select English', selectGerman: 'Select German',
+    canvasLabel: 'Interact with the planet', educationLabel: 'Education', experienceLabel: 'Experience', languageToggle: 'Change language', languageOptions: 'Choose a language', selectSwedish: 'Select Swedish', selectEnglish: 'Select English', selectGerman: 'Select German',
     swedish: 'Svenska', english: 'English', german: 'German', scrollPrompt: 'Scroll down to explore',
     mobileTwoFingerHint: 'Use two fingers to scroll',
     interactionHint: 'Click to interact', aboutLabel: 'About me', closeAbout: 'Close and return to the planet',
@@ -41,7 +41,7 @@ const COPY = {
   },
   de: {
     pageLabel: 'Portfolio im Weltraum', loadingAria: 'Sternenhimmel wird geladen', loadingLabel: 'Universum wird vorbereitet',
-    canvasLabel: 'Mit dem Planeten interagieren', languageToggle: 'Sprache ändern', languageOptions: 'Sprache auswählen', selectSwedish: 'Schwedisch auswählen', selectEnglish: 'Englisch auswählen', selectGerman: 'Deutsch auswählen',
+    canvasLabel: 'Mit dem Planeten interagieren', educationLabel: 'Ausbildung', experienceLabel: 'Erfahrung', languageToggle: 'Sprache ändern', languageOptions: 'Sprache auswählen', selectSwedish: 'Schwedisch auswählen', selectEnglish: 'Englisch auswählen', selectGerman: 'Deutsch auswählen',
     swedish: 'Schwedisch', english: 'Englisch', german: 'Deutsch', scrollPrompt: 'Scrolle nach unten, um mehr zu entdecken',
     mobileTwoFingerHint: 'Mit zwei Fingern scrollen',
     interactionHint: 'Zum Interagieren klicken', aboutLabel: 'Über mich', closeAbout: 'Schließen und zum Planeten zurückkehren',
