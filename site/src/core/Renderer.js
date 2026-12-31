@@ -496,6 +496,18 @@ export class Renderer {
       thruster:{mvp:uniform(gl,this.thrusterProgram,'uMvp'),time:uniform(gl,this.thrusterProgram,'uTime'),ignition:uniform(gl,this.thrusterProgram,'uIgnition'),layer:uniform(gl,this.thrusterProgram,'uLayer')}
     };
     gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+    // Warm the planet fragment pipeline while the loading screen covers the canvas.
+    gl.useProgram(this.planetProgram);gl.bindVertexArray(this.planet.vao);
+    gl.uniformMatrix4fv(this.locations.planet.mvp,false,mat4Identity());
+    gl.uniformMatrix4fv(this.locations.planet.model,false,mat4Identity());
+    gl.uniformMatrix4fv(this.locations.planet.normal,false,mat4Identity());
+    gl.uniform3f(this.locations.planet.camera,0,0,8.2);
+    gl.uniform3f(this.locations.planet.light,-.72,.42,.55);
+    gl.uniform3f(this.locations.planet.localLight,-.72,.42,.55);
+    gl.uniform1f(this.locations.planet.time,0);
+    gl.uniform1f(this.locations.planet.marbleAmount,1);
+    gl.drawElements(gl.TRIANGLES,this.planet.count,this.planet.indexType,0);
+    gl.bindVertexArray(null);
     if(typeof fetch==='function'){this.shipLoadPromise=this.loadShipModel().catch(error=>{this.shipLoadError=error;console.error('[Portfolio Engine] Required GLB ship model failed to load.',error);});}
   }
   async loadShipModel(){
@@ -679,7 +691,7 @@ export class Renderer {
      this.setCamera(0,0,baseCameraDistance,0);
     if(shipProgress>=planetExitComplete&&atmosphereProgress<.001){const reveal=Math.max(0,Math.min(1,(shipProgress-.40)/.48));const scale=.018+.982*reveal*reveal*(3-2*reveal);mat4RotationX(this.rotationX,.24);mat4RotationY(this.rotationY,.94);mat4RotationZ(this.rotationZ,-.08);mat4Translation(this.translation,-2.65,0,0);mat4Multiply(this.model,this.translation,this.rotationZ);mat4Multiply(this.model,this.model,this.rotationY);mat4Multiply(this.model,this.model,this.rotationX);mat4Scale(this.sceneScale,scale*.48,scale*.48,scale*.48);mat4Multiply(this.model,this.model,this.sceneScale);mat4Multiply(this.model,this.model,this.shipCenter);// Raise the ship camera above the hull so the broad top surfaces, cockpit and wing geometry read clearly.
     const shipCameraY=shipCameraDistance*.42;
-    this.setCamera(0,0,shipCameraDistance,shipTargetX,shipCameraY);if(this.ship){mat4Multiply(this.shipMvp,this.viewProjection,this.model);if(shipProgress>=.88){this.shipCalloutAnchors={education:{x:this.width*.246,y:this.height*.758},experience:{x:this.width*.801,y:this.height*.535}};}this.mvp.set(this.shipMvp);gl.useProgram(this.shipProgram);gl.bindVertexArray(this.ship.vao);gl.uniformMatrix4fv(this.locations.ship.mvp,false,this.mvp);gl.uniformMatrix4fv(this.locations.ship.model,false,this.model);gl.uniform3f(this.locations.ship.camera,this.camera[0],this.camera[1],this.camera[2]);gl.uniform3f(this.locations.ship.light,-.62,.76,.48);
+    this.setCamera(0,0,shipCameraDistance,shipTargetX,shipCameraY);if(this.ship){mat4Multiply(this.shipMvp,this.viewProjection,this.model);if(shipProgress>=.88){this.shipCalloutAnchors={education:{x:this.width*.211,y:this.height*.679},experience:{x:this.width*.804,y:this.height*.467}};}this.mvp.set(this.shipMvp);gl.useProgram(this.shipProgram);gl.bindVertexArray(this.ship.vao);gl.uniformMatrix4fv(this.locations.ship.mvp,false,this.mvp);gl.uniformMatrix4fv(this.locations.ship.model,false,this.model);gl.uniform3f(this.locations.ship.camera,this.camera[0],this.camera[1],this.camera[2]);gl.uniform3f(this.locations.ship.light,-.62,.76,.48);
     const shipMaterial=this.shipMaterial;
     gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,shipMaterial?.baseColorTexture||null);gl.uniform1i(this.locations.ship.baseColorMap,0);
     gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,shipMaterial?.normalTexture||null);gl.uniform1i(this.locations.ship.normalMap,1);
