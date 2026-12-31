@@ -338,7 +338,7 @@ assert.match(styles,/height:800svh/,'experience should provide the extended plan
 console.log('ship-discovery-check: PASS');
 
 assert.match(html,/id="ship-callouts"/,'ship chapter labels should be present in the scene');
-assert.match(main,/shipProgress>=\.88&&!informationPanel\?\.isOpen/,'ship chapter labels should appear only in the final ship framing');
+assert.match(main,/engine\.shipProgress>=\.88&&!informationPanel\?\.isOpen/,'ship chapter labels should appear only in the final ship framing');
 assert.match(renderer,/projectShipPoint\(point\)/,'ship labels should use geometry-projected anchors');
 assert.match(styles,/\.ship-callouts[\s\S]*?pointer-events:none/,'ship labels must remain non-interactive');
 assert.match(engine,/this\.onFrame\?\.\(\)/,'the engine should update the passive ship overlay after rendering');
