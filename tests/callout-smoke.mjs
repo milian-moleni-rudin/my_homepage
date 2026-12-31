@@ -13,7 +13,8 @@ assert.doesNotMatch(main,/data-ship-section|shipCallouts\.querySelectorAll\('but
 assert.match(main,/getShipCalloutAnchors\(\)/);
 assert.match(main,/nav\.querySelector\(\`.ship-callout--\${name}\`\)/);
 assert.match(renderer,/this\.shipMvp=mat4Identity\(\)/);
-assert.match(renderer,/const matrix=this\.shipMvp/);
+assert.doesNotMatch(renderer,/getShipCalloutAnchors\(\)\{\s*if\(!this\.ship\)return null/,'callouts must not fall back to the viewport origin while the model is loading');
+assert.match(renderer,/const width=Math\.max\(1,this\.width\),height=Math\.max\(1,this\.height\)/,'callout anchors must always use finite viewport dimensions');
 assert.match(renderer,/mat4Multiply\(this\.shipMvp,this\.viewProjection,this\.model\)/);
 assert.match(styles,/\.ship-callouts\{[^}]*pointer-events:none/);
 assert.match(styles,/\.ship-callout\{[^}]*pointer-events:none/);
