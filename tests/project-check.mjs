@@ -337,11 +337,11 @@ assert.ok(renderer.includes("else if(t==='texture')gl.deleteTexture(r)"),'GLB te
 assert.match(styles,/height:800svh/,'experience should provide the extended planet and ship discovery runway');
 console.log('ship-discovery-check: PASS');
 
-assert.doesNotMatch(html,/ship-callout|ship-callouts|UTBILDNING|ERFARENHET/,'ship callout markup must be removed completely');
-assert.doesNotMatch(main,/shipCallout|ship-callout|is-ship-callouts-visible/,'ship callout logic must be removed completely');
-assert.doesNotMatch(styles,/ship-callout|ship-callouts/,'ship callout styles must be removed completely');
-assert.doesNotMatch(renderer,/getShipCalloutAnchors/,'ship callout anchor code must be removed completely');
-assert.doesNotMatch(engine,/getShipCalloutAnchors/,'ship callout engine hooks must be removed completely');
+assert.match(html,/id="ship-callouts"/,'ship chapter labels should be present in the scene');
+assert.match(main,/shipProgress>=\.88&&!informationPanel\?\.isOpen/,'ship chapter labels should appear only in the final ship framing');
+assert.match(renderer,/projectShipPoint\(point\)/,'ship labels should use geometry-projected anchors');
+assert.match(styles,/\.ship-callouts[\s\S]*?pointer-events:none/,'ship labels must remain non-interactive');
+assert.match(engine,/this\.onFrame\?\.\(\)/,'the engine should update the passive ship overlay after rendering');
 
 assert.match(renderer, /albedo\*\(\.27\+\.13\*rim\)/, 'ship hull lighting should have a natural ambient fill rather than crushed shadows');
 
