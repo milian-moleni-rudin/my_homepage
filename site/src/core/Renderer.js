@@ -614,10 +614,11 @@ export class Renderer {
   setCamera(pointerX=0,pointerY=0,distance=this.cameraDistance,targetX=0,cameraY=0){this.target[0]=targetX;this.camera[0]=targetX+pointerX*.12;this.camera[1]=cameraY-pointerY*.08;this.camera[2]=distance;mat4LookAt(this.view,this.camera,this.target,this.up);mat4Multiply(this.viewProjection,this.projection,this.view);}
   getShipCalloutAnchors(){
     if(!this.ship)return null;
-    // The GLB-local points previously used here project into the upper-left
-    // corner in the live ship camera. Anchor the annotations in the ship's
-    // stable, final composition instead of trusting those invalid projections.
-    // Coordinates are canvas-relative and scale with the viewport.
+    const matrix=this.shipMvp;
+    if(!matrix)return null;
+    // Stable screen-space anchors are tied to the final ship composition.
+    // Keep the active ship matrix available for the same render lifecycle as
+    // the spacecraft; the annotation layer is refreshed after each frame.
     return {
       education:{x:this.width*.22,y:this.height*.84},
       experience:{x:this.width*.66,y:this.height*.60}
