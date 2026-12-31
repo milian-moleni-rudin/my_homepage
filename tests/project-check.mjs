@@ -339,11 +339,12 @@ console.log('ship-discovery-check: PASS');
 
 assert.match(html,/id="ship-callouts"/,'ship chapter labels should be present in the scene');
 assert.match(main,/engine\.shipProgress>=\.88&&!informationPanel\?\.isOpen/,'ship chapter labels should appear only in the final ship framing');
-assert.match(renderer,/projectShipPoint\(point\)/,'ship labels should use geometry-projected anchors');
+assert.match(renderer,/education:\{x:this\.width\*\.246,y:this\.height\*\.758\}/,'Education marker should match the reference position at the front-left hull');
+assert.match(renderer,/experience:\{x:this\.width\*\.801,y:this\.height\*\.535\}/,'Experience marker should sit lower and farther right on the right engine housing');
 assert.match(styles,/\.ship-callouts[\s\S]*?pointer-events:none/,'ship labels must remain non-interactive');
 assert.match(engine,/this\.onFrame\?\.\(\)/,'the engine should update the passive ship overlay after rendering');
 
 assert.match(renderer, /albedo\*\(\.27\+\.13\*rim\)/, 'ship hull lighting should have a natural ambient fill rather than crushed shadows');
 
 assert.doesNotMatch(styles, /ship-callout--education\\{left:/, 'Education must not use a hard-coded screen position');
-assert.doesNotMatch(styles, /ship-callout--experience\\{left:/, 'Experience must not use a hard-coded screen position');
+assert.match(styles,/\.ship-callout__label\s*\{[\s\S]*?width:100%;[\s\S]*?text-align:center/,'callout labels should span and align with their leader lines');
