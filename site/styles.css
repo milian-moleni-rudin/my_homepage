@@ -806,21 +806,3 @@ html.is-help-open { overflow-y:hidden; }
 }
 
 
-/* Static ship annotations: the dots touch the hull; each leader continues outwards. */
-.ship-callouts{position:absolute;z-index:4;inset:0;pointer-events:none;opacity:0;visibility:hidden;transition:opacity 520ms ease,visibility 0s linear 520ms}
-.universe.is-ship-callouts-visible .ship-callouts{opacity:1;visibility:visible;transition:opacity 520ms ease}
-.ship-callout{position:absolute;display:block;height:48px;padding:0;margin:0;border:0;background:transparent;color:#f4f7ff;pointer-events:none;text-align:left;opacity:0;transform:translateY(5px);transition:opacity 420ms ease,transform 620ms cubic-bezier(.2,.75,.25,1);font:500 10px/1.2 "Avenir Next",system-ui,sans-serif;letter-spacing:.16em}
-.universe.is-ship-callouts-visible .ship-callout{opacity:1;transform:translateY(0)}
-.ship-callout--education{width:clamp(86px,10.8vw,140px)}
-.ship-callout--experience{width:clamp(100px,13.4vw,174px)}
-.ship-callout__label{position:absolute;bottom:29px;left:0;white-space:nowrap;text-shadow:0 1px 10px rgba(0,0,0,.85)}
-.ship-callout__leader{position:absolute;left:0;right:8px;top:30px;height:1px;background:rgba(235,243,255,.9);transform:scaleX(0);transform-origin:left center;transition:transform 760ms cubic-bezier(.2,.7,.2,1) 180ms;box-shadow:0 0 8px rgba(116,169,255,.22)}
-.universe.is-ship-callouts-visible .ship-callout__leader{transform:scaleX(1)}
-.ship-callout__dot{position:absolute;right:0;top:26px;width:8px;height:8px;border-radius:50%;background:#f4f7ff;box-shadow:0 0 10px rgba(210,230,255,.4);transform:scale(0);transition:transform 260ms ease 650ms}
-.universe.is-ship-callouts-visible .ship-callout__dot{transform:scale(1)}
-.ship-callout--experience .ship-callout__leader{transform-origin:right center}
-.ship-callout--experience .ship-callout__dot{left:-8px;right:auto}
-.ship-callout--experience .ship-callout__label{left:auto;right:0;text-align:right}
-.universe.is-panel-open .ship-callouts{opacity:0;visibility:hidden}
-@media(max-width:700px){.ship-callout{font-size:8px;letter-spacing:.1em}.ship-callout--education{width:clamp(72px,20vw,112px)}.ship-callout--experience{width:clamp(86px,19vw,128px)}.ship-callout__label{bottom:25px}.ship-callout__leader{top:27px}}
-@media(prefers-reduced-motion:reduce){.ship-callout,.ship-callout__leader,.ship-callout__dot,.ship-callouts{transition:none!important}}
