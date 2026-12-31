@@ -814,9 +814,9 @@ html.is-help-open { overflow-y:hidden; }
 .ship-callout--education{width:clamp(86px,10.8vw,140px)}
 .ship-callout--experience{width:clamp(100px,13.4vw,174px)}
 .ship-callout__label{position:absolute;bottom:29px;left:0;white-space:nowrap;text-shadow:0 1px 10px rgba(0,0,0,.85)}
-.ship-callout__leader{position:absolute;left:0;right:0;top:30px;height:1px;background:rgba(235,243,255,.9);transform:scaleX(0);transform-origin:left center;transition:transform 760ms cubic-bezier(.2,.7,.2,1) 180ms;box-shadow:0 0 8px rgba(116,169,255,.22)}
+.ship-callout__leader{position:absolute;left:0;right:8px;top:30px;height:1px;background:rgba(235,243,255,.9);transform:scaleX(0);transform-origin:left center;transition:transform 760ms cubic-bezier(.2,.7,.2,1) 180ms;box-shadow:0 0 8px rgba(116,169,255,.22)}
 .universe.is-ship-callouts-visible .ship-callout__leader{transform:scaleX(1)}
-.ship-callout__dot{position:absolute;right:-8px;top:26px;width:8px;height:8px;border-radius:50%;background:#f4f7ff;box-shadow:0 0 10px rgba(210,230,255,.4);transform:scale(0);transition:transform 260ms ease 650ms}
+.ship-callout__dot{position:absolute;right:0;top:26px;width:8px;height:8px;border-radius:50%;background:#f4f7ff;box-shadow:0 0 10px rgba(210,230,255,.4);transform:scale(0);transition:transform 260ms ease 650ms}
 .universe.is-ship-callouts-visible .ship-callout__dot{transform:scale(1)}
 .ship-callout--experience .ship-callout__leader{transform-origin:right center}
 .ship-callout--experience .ship-callout__dot{left:-8px;right:auto}
