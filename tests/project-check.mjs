@@ -338,9 +338,12 @@ assert.match(styles,/height:800svh/,'experience should provide the extended plan
 console.log('ship-discovery-check: PASS');
 
 assert.match(html, /id="ship-callouts"/, 'ship callouts should be present as a dedicated accessible navigation layer');
-assert.match(html, /data-ship-section="education"/, 'the nose marker should open Education');
-assert.match(html, /data-ship-section="experience"/, 'the lower engine marker should open Experience');
+assert.doesNotMatch(html, /data-ship-section|<button[^>]*ship-callout/, 'ship annotations must not be interactive controls');
 assert.ok(styles.includes('.ship-callout--education{width:clamp(86px,10.8vw,140px)}'), 'Education leader length should remain responsive without a guessed screen anchor');
+assert.match(styles, /\.ship-callout--education \.ship-callout__leader\{[^}]*right:8px/, 'the left leader must stop at the inner edge of its dot');
+assert.match(styles, /\.ship-callout--education \.ship-callout__dot\{right:0/, 'the left dot must end exactly at the hull anchor, fully inside the hull');
+assert.match(styles, /\.ship-callout--experience \.ship-callout__dot\{left:-8px;right:auto\}/, 'the right dot must end exactly at the hull anchor, fully inside the hull');
+assert.match(styles, /\.ship-callout\{[^}]*pointer-events:none/, 'ship annotations must never accept pointer input');
 assert.ok(styles.includes('.ship-callout--experience{width:clamp(100px,13.4vw,174px)}'), 'Experience leader length should remain responsive without a guessed screen anchor');
 assert.match(renderer,/getShipCalloutAnchors\(\)/,'ship callout anchors must be projected from the imported spacecraft model');
 assert.match(renderer,/education:project\(-5\.82,2\.615,\.44\)/,'Education must be attached to the actual GLB nose position');
@@ -350,7 +353,7 @@ assert.match(engine,/this\.onFrame\?\.\(\)/,'projected anchors must be refreshed
 assert.match(main,/engine\.onFrame=updateShipCalloutPositions/,'callout positions must update after the WebGL frame');
 assert.match(styles, /\.universe\.is-ship-callouts-visible \.ship-callout__leader\{transform:scaleX\(1\)\}/, 'leaders should animate into view only in the close-up state');
 assert.match(main, /shipProgress>=\.86/, 'ship callouts should wait until the close-up is complete');
-assert.match(main, /informationPanel\.open\(\)/, 'ship category buttons should open the existing information panel');
+assert.doesNotMatch(main, /data-ship-section|shipSectionCopy|ship-callout.*addEventListener/, 'ship annotations must not have interaction handlers');
 assert.match(renderer, /albedo\*\(\.27\+\.13\*rim\)/, 'ship hull lighting should have a natural ambient fill rather than crushed shadows');
 
 assert.doesNotMatch(styles, /ship-callout--education\\{left:/, 'Education must not use a hard-coded screen position');
