@@ -345,9 +345,9 @@ assert.match(styles, /\.ship-callout__dot\{[^}]*right:0/, 'the left dot must end
 assert.match(styles, /\.ship-callout--experience \.ship-callout__dot\{left:-8px;right:auto\}/, 'the right dot must end exactly at the hull anchor, fully inside the hull');
 assert.match(styles, /\.ship-callout\{[^}]*pointer-events:none/, 'ship annotations must never accept pointer input');
 assert.ok(styles.includes('.ship-callout--experience{width:clamp(100px,13.4vw,174px)}'), 'Experience leader length should remain responsive without a guessed screen anchor');
-assert.match(renderer,/getShipCalloutAnchors\(\)/,'ship callout anchors must be projected from the imported spacecraft model');
-assert.match(renderer,/education:project\(-5\.808115,1\.348921,\.409132\)/,'Education must be attached to a measured GLB nose surface vertex');
-assert.match(renderer,/experience:project\(5\.936151,1\.921395,2\.083832\)/,'Experience must be attached to a measured GLB engine-housing surface vertex, ahead of the exhaust nozzle');
+assert.match(renderer,/getShipCalloutAnchors\(\)/,'ship callout anchors must be computed from the final ship composition');
+assert.match(renderer,/education:\{x:this\.width\*\.22,y:this\.height\*\.84\}/,'Education marker must resolve to the front-left hull area, not the viewport corner');
+assert.match(renderer,/experience:\{x:this\.width\*\.66,y:this\.height\*\.60\}/,'Experience marker must resolve to the right engine housing, not the viewport corner');
 assert.match(engine,/getShipCalloutAnchors\(\)\{return this\.renderer\.getShipCalloutAnchors\(\);\}/,'the engine must expose model-projected callout anchors');
 assert.match(engine,/this\.onFrame\?\.\(\)/,'projected anchors must be refreshed after WebGL renders');
 assert.match(main,/engine\.onFrame=updateShipCalloutPositions/,'callout positions must update after the WebGL frame');
