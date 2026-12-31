@@ -21,4 +21,4 @@ assert.match(renderer,/experience:\{x:this\.width\*\.804,y:this\.height\*\.467\}
 assert.match(engine,/this\.onFrame\?\.\(\)/,'engine must refresh overlay positions after each rendered frame');
 assert.match(language,/educationLabel: 'Education'/,'education label must translate');
 assert.match(language,/experienceLabel: 'Experience'/,'experience label must translate');
-console.log('ship-callout-geometry-check: PASS');
+console.log('ship-callout-geometry-check: PASS'); // reference-aligned anchors
