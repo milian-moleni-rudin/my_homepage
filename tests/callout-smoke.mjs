@@ -14,7 +14,7 @@ assert.match(html,/data-i18n="experienceLabel"/,'experience label must be locali
 assert.match(styles,/\.universe\.is-ship-callouts-visible:not\(\.is-panel-open\) \.ship-callouts/,'callouts must appear only in the final ship scene and hide behind panels');
 assert.match(styles,/\.ship-callouts[\s\S]*?pointer-events:none/,'callouts must remain passive and non-interactive');
 assert.match(styles,/\.ship-callout--education\s*\{[^}]*transform:translate3d\(calc\(-100% \+ 97px\),-50%,0\)/,'education callout group must be shifted 3px left from its previous position');
-assert.match(styles,/\.ship-callout--experience\s*\{[^}]*transform:translate3d\(-109px,calc\(-50% \+ 55px\),0\)/,'experience callout group must be shifted 10px right and 20px down');
+assert.match(styles,/\.ship-callout--experience\s*\{[^}]*transform:translate3d\(-112px,calc\(-50% \+ 55px\),0\)/,'experience callout group must be shifted 10px right and 20px down');
 assert.match(main,/engine\.shipProgress>=\.88&&!informationPanel\?\.isOpen/,'callouts must wait until the final ship framing');
 assert.match(main,/engine\.onFrame=\(\)=>\{const anchors=engine\.renderer\.getShipCalloutAnchors\(\)/,'callout positions must refresh from the rendered 3D frame');
 assert.match(main,/window\.addEventListener\('scroll',requestScrollUpdate/,'scrolling must continue updating the scene and ship callout anchors');
