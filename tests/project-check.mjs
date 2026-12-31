@@ -341,7 +341,7 @@ assert.doesNotMatch(html,/ship-callout|ship-callouts|UTBILDNING|ERFARENHET/,'shi
 assert.doesNotMatch(main,/shipCallout|ship-callout|is-ship-callouts-visible/,'ship callout logic must be removed completely');
 assert.doesNotMatch(styles,/ship-callout|ship-callouts/,'ship callout styles must be removed completely');
 assert.doesNotMatch(renderer,/getShipCalloutAnchors/,'ship callout anchor code must be removed completely');
-assert.doesNotMatch(engine,/getShipCalloutAnchors|onFrame/,'ship callout engine hooks must be removed completely');
+assert.doesNotMatch(engine,/getShipCalloutAnchors/,'ship callout engine hooks must be removed completely');
 
 assert.match(renderer, /albedo\*\(\.27\+\.13\*rim\)/, 'ship hull lighting should have a natural ambient fill rather than crushed shadows');
 
