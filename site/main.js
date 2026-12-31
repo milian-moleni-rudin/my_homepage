@@ -43,17 +43,17 @@ function updateShipCalloutPositions(){
     shipCalloutWidthViewport=window.innerWidth;
   }
   for(const name of ['education','experience']){
-    const button=nav.querySelector(`[data-ship-section="${name}"]`),point=anchors[name];
-    if(!button)continue;
-    if(!point){button.style.visibility='hidden';continue;}
+    const marker=nav.querySelector(`.ship-callout--${name}`),point=anchors[name];
+    if(!marker)continue;
+    if(!point){marker.style.visibility='hidden';continue;}
     const width=shipCalloutWidths[name];
     const x=canvasRect.left-navRect.left+point.x-(name==='education'?width:0);
     const y=canvasRect.top-navRect.top+point.y-30;
     const px=Math.round(x*10)/10,py=Math.round(y*10)/10;
-    button.style.visibility='visible';
+    marker.style.visibility='visible';
     if(Math.abs(px-shipCalloutPositions[name][0])>.2||Math.abs(py-shipCalloutPositions[name][1])>.2){
-      button.style.left=`${px}px`;
-      button.style.top=`${py}px`;
+      marker.style.left=`${px}px`;
+      marker.style.top=`${py}px`;
       shipCalloutPositions[name][0]=px;
       shipCalloutPositions[name][1]=py;
     }
@@ -133,7 +133,7 @@ function updateScrollExperience(){
   const shipCalloutsReady=shipProgress>=.86;
   universe.classList.toggle('is-ship-callouts-visible',shipCalloutsReady&&!informationPanel?.isOpen);
   const shipCallouts=document.getElementById('ship-callouts');
-  if(shipCallouts){shipCallouts.setAttribute('aria-hidden',String(!shipCalloutsReady||Boolean(informationPanel?.isOpen)));shipCallouts.querySelectorAll('button').forEach(button=>{button.tabIndex=shipCalloutsReady&&!informationPanel?.isOpen?0:-1;});}
+  if(shipCallouts)shipCallouts.setAttribute('aria-hidden',String(!shipCalloutsReady||Boolean(informationPanel?.isOpen)));
   const introHidden=progress>=.50;
   if(introHidden!==lastIntroHidden){if(introLayer)introLayer.setAttribute('aria-hidden',String(introHidden));lastIntroHidden=introHidden;}
 }
@@ -187,17 +187,6 @@ try{
   const aboutHeading=document.querySelector('.info-panel__content h1');
   const aboutCopy=document.querySelector('.info-panel__content p');
   const originalAbout={heading:aboutHeading?.textContent||'Om mig',copy:aboutCopy?.textContent||''};
-  const shipSectionCopy={
-    education:'En översikt av min utbildningsbakgrund och det jag har lärt mig längs vägen.',
-    experience:'En samling erfarenheter och sammanhang som har bidragit till min utveckling.'
-  };
-  document.querySelectorAll('[data-ship-section]').forEach(button=>button.addEventListener('click',()=>{
-    if(!informationPanel||informationPanel.isOpen)return;
-    const section=button.dataset.shipSection;
-    if(aboutHeading)aboutHeading.textContent=section==='education'?'Utbildning':'Erfarenhet';
-    if(aboutCopy)aboutCopy.textContent=shipSectionCopy[section]||'';
-    informationPanel.open();
-  }));
   informationPanel.onOpen=()=>{engine.setAtmosphereOpen(true);universe.classList.add('is-panel-open');};
   informationPanel.onClose=()=>{engine.setAtmosphereOpen(false);universe.classList.remove('is-panel-open');if(aboutHeading)aboutHeading.textContent=originalAbout.heading;if(aboutCopy)aboutCopy.textContent=originalAbout.copy;requestScrollUpdate();};
   engine.input.onTap=(event)=>{
