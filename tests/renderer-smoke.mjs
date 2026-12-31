@@ -42,18 +42,19 @@ assert.equal(canvas.height, 1440);
 const topBefore=renderer.getPlanetTopAnchor();
 assert.ok(topBefore.x>0&&topBefore.x<1440,'projected top anchor should remain inside the viewport horizontally');
 assert.ok(topBefore.y>0&&topBefore.y<900,'projected top anchor should remain inside the viewport vertically');
+const initialElementDraws=calls.elements; // includes the hidden startup shader warm-up
 renderer.render(1.25, { rotation: 0.1, pointerX: 0.2, pointerY: -0.1, dragRotationX: .55 });
 const topAfter=renderer.getPlanetTopAnchor();
 assert.ok(Math.abs(topAfter.x-topBefore.x)<1e-6&&Math.abs(topAfter.y-topBefore.y)<1e-6,'top silhouette anchor must not drift when the planet rotates or tilts');
 assert.equal(calls.arrays, 2, 'background and star field should each use one draw call');
-assert.equal(calls.elements, 4, 'planet, atmosphere, cloud shell and rings should each use one draw call');
+assert.equal(calls.elements, initialElementDraws+4, 'planet, atmosphere, cloud shell and rings should each use one draw call after the startup warm-up');
 renderer.render(1.35, { rotation: 0.1, pointerX: 0, pointerY: 0, dragRotationX: 0, planetVisibility: 0 });
-assert.equal(calls.elements, 4, 'the planet, atmosphere, clouds and rings must not render during the title-only intro');
+assert.equal(calls.elements, initialElementDraws+4, 'the planet, atmosphere, clouds and rings must not render during the title-only intro');
 assert.equal(calls.arrays, 4, 'the same background and starfield must continue rendering during the intro');
 renderer.render(1.45, { rotation: 0.1, pointerX: 0, pointerY: 0, dragRotationX: 0, planetVisibility: 1 });
 const normalPlanetMarble=calls.uniforms.filter(entry=>entry.name==='uMarbleAmount').at(-1);
 assert.equal(normalPlanetMarble?.value,1,'the planet marble texture should remain fully visible in its normal exploration state');
-assert.equal(calls.elements, 8, 'all four original planet meshes should return after the intro');
+assert.equal(calls.elements, initialElementDraws+8, 'all four original planet meshes should return after the intro');
 
 renderer.render(1.50, { rotation: 0.1, pointerX: 0, pointerY: 0, dragRotationX: 0, planetVisibility: 1, atmosphereProgress: .6 });
 const enteringAboutMarble=calls.uniforms.filter(entry=>entry.name==='uMarbleAmount').at(-1);
