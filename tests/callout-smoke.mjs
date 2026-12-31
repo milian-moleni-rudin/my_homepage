@@ -11,6 +11,7 @@ assert.equal((html.match(/class="ship-callout ship-callout--/g)||[]).length,2);
 assert.doesNotMatch(html,/<button[^>]+ship-callout|data-ship-section/);
 assert.doesNotMatch(main,/data-ship-section|shipCallouts\.querySelectorAll\('button'\)|ship-callout.*addEventListener/);
 assert.match(main,/getShipCalloutAnchors\(\)/);
+assert.match(main,/nav\.querySelector\(\`.ship-callout--\${name}\`\)/);
 assert.match(renderer,/this\.shipMvp=mat4Identity\(\)/);
 assert.match(renderer,/const matrix=this\.shipMvp/);
 assert.match(renderer,/mat4Multiply\(this\.shipMvp,this\.viewProjection,this\.model\)/);
