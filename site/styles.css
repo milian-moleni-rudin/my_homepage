@@ -126,7 +126,7 @@ body { min-width: 320px; min-height:100svh; background: #030914; }
 }
 .ship-callout--experience {
   width:clamp(120px,11.5vw,156px);
-  transform:translate3d(-105px,calc(-50% + 45px),0);
+  transform:translate3d(-109px,calc(-50% + 55px),0);
 }
 .ship-callout__line {
   position:absolute; top:0; height:2px; background:rgba(248,250,255,.96);
