@@ -29,36 +29,6 @@ const mobileViewport=window.matchMedia('(max-width:620px) and (pointer:coarse)')
 let mobileTwoFingerScroll=false,lastTwoFingerCenterY=0;
 const clamp=(value,min=0,max=1)=>Math.max(min,Math.min(max,value));
 const smoothstep=(a,b,value)=>{const t=clamp((value-a)/(b-a));return t*t*(3-2*t);};
-const shipCalloutPositions={education:[NaN,NaN],experience:[NaN,NaN]};
-const shipCalloutWidths={education:0,experience:0};
-let shipCalloutWidthViewport=-1;
-function updateShipCalloutPositions(){
-  const nav=document.getElementById('ship-callouts');
-  if(!nav||!engine||!universe.classList.contains('is-ship-callouts-visible'))return;
-  const anchors=engine.getShipCalloutAnchors();
-  if(!anchors)return;
-  const navRect=nav.getBoundingClientRect(),canvasRect=canvas.getBoundingClientRect();
-  if(shipCalloutWidthViewport!==window.innerWidth){
-    for(const name of ['education','experience']){const marker=nav.querySelector(`.ship-callout--${name}`);shipCalloutWidths[name]=marker?.offsetWidth||0;}
-    shipCalloutWidthViewport=window.innerWidth;
-  }
-  for(const name of ['education','experience']){
-    const marker=nav.querySelector(`.ship-callout--${name}`),point=anchors[name];
-    if(!marker)continue;
-    if(!point){marker.style.visibility='hidden';continue;}
-    const width=shipCalloutWidths[name];
-    const x=canvasRect.left-navRect.left+point.x-(name==='education'?width:0);
-    const y=canvasRect.top-navRect.top+point.y-30;
-    const px=Math.round(x*10)/10,py=Math.round(y*10)/10;
-    marker.style.visibility='visible';
-    if(Math.abs(px-shipCalloutPositions[name][0])>.2||Math.abs(py-shipCalloutPositions[name][1])>.2){
-      marker.style.left=`${px}px`;
-      marker.style.top=`${py}px`;
-      shipCalloutPositions[name][0]=px;
-      shipCalloutPositions[name][1]=py;
-    }
-  }
-}
 function hideLoadingScreen(){if(!loadingScreen||loadingScreen.classList.contains('is-hidden'))return;loadingScreen.classList.add('is-hidden');loadingScreen.setAttribute('aria-hidden','true');if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){loadingScreen.hidden=true;return;}loadingScreen.addEventListener('transitionend',event=>{if(event.target===loadingScreen&&event.propertyName==='opacity')loadingScreen.hidden=true;},{once:true});}
 async function revealAfterFirstFrame(){await engine.whenReady();if(document.fonts?.ready)await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));hideLoadingScreen();}
 let engine,informationPanel,languageSwitcher,helpOverlay,scrollFrame=0,lastLanguageVisible=null,lastHudPercent=-1;
@@ -130,10 +100,6 @@ function updateScrollExperience(){
   }
   const shipReady=shipProgress>.025;
   universe.classList.toggle('is-ship-ready',shipReady);
-  const shipCalloutsReady=shipProgress>=.86;
-  universe.classList.toggle('is-ship-callouts-visible',shipCalloutsReady&&!informationPanel?.isOpen);
-  const shipCallouts=document.getElementById('ship-callouts');
-  if(shipCallouts)shipCallouts.setAttribute('aria-hidden',String(!shipCalloutsReady||Boolean(informationPanel?.isOpen)));
   const introHidden=progress>=.50;
   if(introHidden!==lastIntroHidden){if(introLayer)introLayer.setAttribute('aria-hidden',String(introHidden));lastIntroHidden=introHidden;}
 }
@@ -182,7 +148,6 @@ try{
   }
   const scrollController=new ScrollController();
   engine=new Engine(canvas,status,errorPanel,hint);
-  engine.onFrame=updateShipCalloutPositions;
   informationPanel=new InformationPanel(canvas.parentElement,canvas);
   const aboutHeading=document.querySelector('.info-panel__content h1');
   const aboutCopy=document.querySelector('.info-panel__content p');

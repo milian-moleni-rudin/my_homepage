@@ -612,16 +612,6 @@ export class Renderer {
     this.cameraDistance=(2.04*1.30)/(Math.tan(halfFov)*Math.max(.35,limitingAxis));
   }
   setCamera(pointerX=0,pointerY=0,distance=this.cameraDistance,targetX=0,cameraY=0){this.target[0]=targetX;this.camera[0]=targetX+pointerX*.12;this.camera[1]=cameraY-pointerY*.08;this.camera[2]=distance;mat4LookAt(this.view,this.camera,this.target,this.up);mat4Multiply(this.viewProjection,this.projection,this.view);}
-  getShipCalloutAnchors(){
-    // Always provide finite canvas-relative positions. The callout layer can
-    // become visible before the asynchronous GLB load finishes; returning null
-    // leaves its absolutely-positioned children at the top-left origin.
-    const width=Math.max(1,this.width),height=Math.max(1,this.height);
-    return {
-      education:{x:width*.22,y:height*.84},
-      experience:{x:width*.66,y:height*.60}
-    };
-  }
   isPlanetHit(clientX,clientY){
     const rect=this.canvas.getBoundingClientRect();
     const centerX=rect.left+rect.width*.5;
