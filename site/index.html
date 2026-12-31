@@ -19,14 +19,14 @@
   <main class="experience" id="experience" aria-label="Portfolio i rymden" data-i18n-aria="pageLabel">
     <section class="universe" aria-label="Interaktiv planetmiljö">
       <canvas id="universe-canvas" aria-label="Interagera med planeten" data-i18n-aria="canvasLabel" role="button" tabindex="-1"></canvas>
-      <nav class="ship-callouts" id="ship-callouts" aria-label="Utforska skeppet" aria-hidden="true">
-        <button class="ship-callout ship-callout--education" type="button" data-ship-section="education" tabindex="-1">
+      <div class="ship-callouts" id="ship-callouts" aria-hidden="true">
+        <div class="ship-callout ship-callout--education">
           <span class="ship-callout__label">UTBILDNING</span><span class="ship-callout__leader" aria-hidden="true"></span><span class="ship-callout__dot" aria-hidden="true"></span>
-        </button>
-        <button class="ship-callout ship-callout--experience" type="button" data-ship-section="experience" tabindex="-1">
+        </div>
+        <div class="ship-callout ship-callout--experience">
           <span class="ship-callout__label">ERFARENHET</span><span class="ship-callout__leader" aria-hidden="true"></span><span class="ship-callout__dot" aria-hidden="true"></span>
-        </button>
-      </nav>
+        </div>
+      </div>
       <div class="warp-field" id="warp-field" aria-hidden="true"></div>
       <div class="vignette" aria-hidden="true"></div>
       <aside class="experience-hud" aria-label="Navigationsinformation" data-i18n-aria="hudLabel">
