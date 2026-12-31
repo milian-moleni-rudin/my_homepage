@@ -454,7 +454,7 @@ export class Renderer {
     this.canvas=canvas;this.gl=canvas.getContext('webgl2',{alpha:false,antialias:true,depth:true,stencil:false,powerPreference:'high-performance'});
     if(!this.gl)throw new Error('WebGL 2 is unavailable.');
     this.width=1;this.height=1;this.pixelRatio=1;this.resources=[];this.frame=0;
-    this.view=mat4Identity();this.projection=mat4Identity();this.viewProjection=mat4Identity();this.model=mat4Identity();this.mvp=mat4Identity();this.shipMvp=mat4Identity();
+    this.view=mat4Identity();this.projection=mat4Identity();this.viewProjection=mat4Identity();this.model=mat4Identity();this.mvp=mat4Identity();this.shipMvp=mat4Identity();this.shipCalloutAnchors=null;
     this.rotationX=mat4Identity();this.rotationY=mat4Identity();this.rotationZ=mat4Identity();this.translation=mat4Identity();this.sceneScale=mat4Identity();
     this.atmosphereScale=mat4Identity();this.atmosphereModel=mat4Identity();this.atmosphereMvp=mat4Identity();this.atmosphereView=mat4Identity();
     this.camera=[0,0,8.2];this.cameraDistance=8.2;this.target=[0,0,0];this.up=[0,1,0];this.worldLight=[-.72,.42,.55];this.localLight=new Float32Array(3);this.viewLight=new Float32Array(3);
@@ -621,6 +621,19 @@ export class Renderer {
     const dx=clientX-centerX,dy=clientY-centerY;
     return dx*dx+dy*dy<=radius*radius;
   }
+  projectShipPoint(point){
+    const m=this.shipMvp,[x,y,z]=point;
+    const clipX=m[0]*x+m[4]*y+m[8]*z+m[12];
+    const clipY=m[1]*x+m[5]*y+m[9]*z+m[13];
+    const clipW=m[3]*x+m[7]*y+m[11]*z+m[15];
+    if(!Number.isFinite(clipW)||clipW<=1e-5)return null;
+    const ndcX=clipX/clipW,ndcY=clipY/clipW;
+    const screenX=(ndcX*.5+.5)*this.width;
+    const screenY=(.5-ndcY*.5)*this.height;
+    if(!Number.isFinite(screenX)||!Number.isFinite(screenY)||screenX<0||screenX>this.width||screenY<0||screenY>this.height)return null;
+    return {x:screenX,y:screenY};
+  }
+  getShipCalloutAnchors(){return this.shipCalloutAnchors;}
   getPlanetCenter(){
     const focal=this.height/(2*Math.tan(Math.PI/4.2*.5));
     return {x:this.width*.5,y:this.height*.5-focal*.12/this.cameraDistance};
@@ -645,6 +658,7 @@ export class Renderer {
   render(elapsed,sceneState){const gl=this.gl;gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,this.canvas.width,this.canvas.height);gl.clearColor(.003,.008,.02,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     gl.disable(gl.DEPTH_TEST);gl.useProgram(this.backgroundProgram);gl.bindVertexArray(this.backgroundVao);gl.uniform2f(this.locations.bg.resolution,this.canvas.width,this.canvas.height);gl.uniform1f(this.locations.bg.time,elapsed);gl.uniform1f(this.locations.bg.atmosphere,0);gl.uniform1f(this.locations.bg.clickAge,10);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);
     const shipProgress=Math.max(0,Math.min(1,sceneState.shipProgress??0));
+    this.shipCalloutAnchors=null;
     // Do not render the spacecraft until the planet has completely faded out.
     const planetExitComplete=.36;
     const shipDistance=(1.92*1.08)/Math.tan(Math.PI/4.2*.5);
@@ -665,7 +679,7 @@ export class Renderer {
      this.setCamera(0,0,baseCameraDistance,0);
     if(shipProgress>=planetExitComplete&&atmosphereProgress<.001){const reveal=Math.max(0,Math.min(1,(shipProgress-.40)/.48));const scale=.018+.982*reveal*reveal*(3-2*reveal);mat4RotationX(this.rotationX,.24);mat4RotationY(this.rotationY,.94);mat4RotationZ(this.rotationZ,-.08);mat4Translation(this.translation,-2.65,0,0);mat4Multiply(this.model,this.translation,this.rotationZ);mat4Multiply(this.model,this.model,this.rotationY);mat4Multiply(this.model,this.model,this.rotationX);mat4Scale(this.sceneScale,scale*.48,scale*.48,scale*.48);mat4Multiply(this.model,this.model,this.sceneScale);mat4Multiply(this.model,this.model,this.shipCenter);// Raise the ship camera above the hull so the broad top surfaces, cockpit and wing geometry read clearly.
     const shipCameraY=shipCameraDistance*.42;
-    this.setCamera(0,0,shipCameraDistance,shipTargetX,shipCameraY);if(this.ship){mat4Multiply(this.shipMvp,this.viewProjection,this.model);this.mvp.set(this.shipMvp);gl.useProgram(this.shipProgram);gl.bindVertexArray(this.ship.vao);gl.uniformMatrix4fv(this.locations.ship.mvp,false,this.mvp);gl.uniformMatrix4fv(this.locations.ship.model,false,this.model);gl.uniform3f(this.locations.ship.camera,this.camera[0],this.camera[1],this.camera[2]);gl.uniform3f(this.locations.ship.light,-.62,.76,.48);
+    this.setCamera(0,0,shipCameraDistance,shipTargetX,shipCameraY);if(this.ship){mat4Multiply(this.shipMvp,this.viewProjection,this.model);if(shipProgress>=.88){this.shipCalloutAnchors={education:this.projectShipPoint([-5.808115,1.348921,.409132]),experience:this.projectShipPoint([5.936151,1.921395,2.083832])};if(!this.shipCalloutAnchors.education||!this.shipCalloutAnchors.experience)this.shipCalloutAnchors=null;}this.mvp.set(this.shipMvp);gl.useProgram(this.shipProgram);gl.bindVertexArray(this.ship.vao);gl.uniformMatrix4fv(this.locations.ship.mvp,false,this.mvp);gl.uniformMatrix4fv(this.locations.ship.model,false,this.model);gl.uniform3f(this.locations.ship.camera,this.camera[0],this.camera[1],this.camera[2]);gl.uniform3f(this.locations.ship.light,-.62,.76,.48);
     const shipMaterial=this.shipMaterial;
     gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,shipMaterial?.baseColorTexture||null);gl.uniform1i(this.locations.ship.baseColorMap,0);
     gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,shipMaterial?.normalTexture||null);gl.uniform1i(this.locations.ship.normalMap,1);

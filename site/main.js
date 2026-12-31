@@ -25,6 +25,7 @@ const progressTrack=document.querySelector('#progress-track');
 const dateReadout=document.querySelector('#experience-date');
 const helpTrigger=document.querySelector('#help-trigger');
 const backgroundStar=document.querySelector('#background-star');
+const shipCallouts=document.querySelector('#ship-callouts');
 const mobileViewport=window.matchMedia('(max-width:620px) and (pointer:coarse)');
 let mobileTwoFingerScroll=false,lastTwoFingerCenterY=0;
 const clamp=(value,min=0,max=1)=>Math.max(min,Math.min(max,value));
@@ -148,6 +149,7 @@ try{
   }
   const scrollController=new ScrollController();
   engine=new Engine(canvas,status,errorPanel,hint);
+  engine.onFrame=()=>{const anchors=engine.renderer.getShipCalloutAnchors();const visible=Boolean(anchors)&&engine.shipProgress>=.88&&!informationPanel?.isOpen;universe.classList.toggle('is-ship-callouts-visible',visible);if(!visible||!shipCallouts)return;const education=shipCallouts.querySelector('.ship-callout--education');const experience=shipCallouts.querySelector('.ship-callout--experience');if(education){education.style.left=anchors.education.x.toFixed(2)+'px';education.style.top=anchors.education.y.toFixed(2)+'px';}if(experience){experience.style.left=anchors.experience.x.toFixed(2)+'px';experience.style.top=anchors.experience.y.toFixed(2)+'px';}};
   informationPanel=new InformationPanel(canvas.parentElement,canvas);
   const aboutHeading=document.querySelector('.info-panel__content h1');
   const aboutCopy=document.querySelector('.info-panel__content p');
