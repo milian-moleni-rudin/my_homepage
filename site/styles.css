@@ -122,11 +122,11 @@ body { min-width: 320px; min-height:100svh; background: #030914; }
 }
 .ship-callout--education {
   width:clamp(110px,10.3vw,142px);
-  transform:translate3d(-100%,-50%,0);
+  transform:translate3d(calc(-100% + 100px),-50%,0);
 }
 .ship-callout--experience {
   width:clamp(120px,11.5vw,156px);
-  transform:translate3d(0,-50%,0);
+  transform:translate3d(-100px,-50%,0);
 }
 .ship-callout__line {
   position:absolute; top:0; height:2px; background:rgba(248,250,255,.96);
