@@ -39,7 +39,7 @@ function updateShipCalloutPositions(){
   if(!anchors)return;
   const navRect=nav.getBoundingClientRect(),canvasRect=canvas.getBoundingClientRect();
   if(shipCalloutWidthViewport!==window.innerWidth){
-    for(const name of ['education','experience']){const button=nav.querySelector(`[data-ship-section="${name}"]`);shipCalloutWidths[name]=button?.offsetWidth||0;}
+    for(const name of ['education','experience']){const marker=nav.querySelector(`.ship-callout--${name}`);shipCalloutWidths[name]=marker?.offsetWidth||0;}
     shipCalloutWidthViewport=window.innerWidth;
   }
   for(const name of ['education','experience']){
