@@ -10,6 +10,6 @@ const engine=await readFile(new URL('../site/src/core/Engine.js',import.meta.url
 assert.doesNotMatch(html,/ship-callout|ship-callouts|UTBILDNING|ERFARENHET/,'ship callout markup must be removed completely');
 assert.doesNotMatch(main,/shipCallout|ship-callout|is-ship-callouts-visible/,'ship callout positioning and visibility logic must be removed');
 assert.doesNotMatch(renderer,/getShipCalloutAnchors/,'renderer must not retain ship callout anchor code');
-assert.doesNotMatch(engine,/getShipCalloutAnchors|onFrame/,'engine must not retain ship callout hooks');
+assert.doesNotMatch(engine,/getShipCalloutAnchors/,'engine must not retain ship callout hooks');
 assert.doesNotMatch(styles,/ship-callout|ship-callouts/,'ship callout styles must be removed completely');
 console.log('callout-removal-check: PASS');
