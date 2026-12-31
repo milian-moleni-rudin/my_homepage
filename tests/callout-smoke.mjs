@@ -13,8 +13,9 @@ assert.match(html,/data-i18n="educationLabel"/,'education label must be localiza
 assert.match(html,/data-i18n="experienceLabel"/,'experience label must be localizable');
 assert.match(styles,/\.universe\.is-ship-callouts-visible:not\(\.is-panel-open\) \.ship-callouts/,'callouts must appear only in the final ship scene and hide behind panels');
 assert.match(styles,/\.ship-callouts[\s\S]*?pointer-events:none/,'callouts must remain passive and non-interactive');
-assert.match(main,/shipProgress>=\.88&&!informationPanel\?\.isOpen/,'callouts must wait until the final ship framing');
+assert.match(main,/engine\.shipProgress>=\.88&&!informationPanel\?\.isOpen/,'callouts must wait until the final ship framing');
 assert.match(main,/engine\.onFrame=\(\)=>\{const anchors=engine\.renderer\.getShipCalloutAnchors\(\)/,'callout positions must refresh from the rendered 3D frame');
+assert.match(main,/const visible=Boolean\(anchors\)&&engine\.shipProgress>=\.88/,'callouts must remain hidden if an anchor cannot be projected');
 assert.match(renderer,/projectShipPoint\(point\)/,'callout anchors must be projected from actual ship geometry');
 assert.match(renderer,/education:this\.projectShipPoint\(\[-5\.808115,1\.348921,\.409132\]\)/,'education anchor must stay on the measured forward hull edge');
 assert.match(renderer,/experience:this\.projectShipPoint\(\[5\.936151,1\.921395,2\.083832\]\)/,'experience anchor must stay on the measured right engine housing');
