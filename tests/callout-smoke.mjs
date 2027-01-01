@@ -14,12 +14,12 @@ assert.match(html,/data-i18n="experienceLabel"/,'experience label must be locali
 assert.match(styles,/\.universe\.is-ship-callouts-visible:not\(\.is-panel-open\) \.ship-callouts/,'callouts must appear only in the final ship scene and hide behind panels');
 assert.match(styles,/\.ship-callouts[\s\S]*?pointer-events:none/,'callouts must remain passive and non-interactive');
 assert.match(styles,/\.ship-callout--education\s*\{[^}]*transform:translate3d\(calc\(-100% \+ 97px\),-50%,0\)/,'education callout group must be shifted 3px left from its previous position');
-assert.match(styles,/\.ship-callout--experience\s*\{[^}]*transform:translate3d\(-115px,calc\(-50% \+ 55px\),0\)/,'experience callout group must be shifted 10px right and 20px down');
-assert.match(main,/engine\.shipProgress>=\.88&&!informationPanel\?\.isOpen/,'callouts must wait until the final ship framing');
+assert.match(styles,/\.ship-callout--experience\s*\{[^}]*transform:translate3d\(-115px,calc\(-50% \+ 65px\),0\)/,'experience callout group must be shifted 10px right and 20px down');
+assert.match(main,/engine\.shipProgress>=\.84&&!informationPanel\?\.isOpen/,'callouts must wait until the final ship framing');
 assert.match(main,/engine\.onFrame=\(\)=>\{const anchors=engine\.renderer\.getShipCalloutAnchors\(\)/,'callout positions must refresh from the rendered 3D frame');
 assert.match(main,/window\.addEventListener\('scroll',requestScrollUpdate/,'scrolling must continue updating the scene and ship callout anchors');
 assert.match(main,/window\.addEventListener\('resize',requestScrollUpdate/,'viewport resize and browser zoom must recalculate the scene layout');
-assert.match(main,/const visible=Boolean\(anchors\)&&engine\.shipProgress>=\.88/,'callouts must remain hidden if an anchor cannot be projected');
+assert.match(main,/const visible=Boolean\(anchors\)&&engine\.shipProgress>=\.84/,'callouts must remain hidden if an anchor cannot be projected');
 assert.match(renderer,/education:\{x:this\.width\*\.211,y:this\.height\*\.679\}/,'education anchor must match the reference front-left hull position');
 assert.match(renderer,/experience:\{x:this\.width\*\.804,y:this\.height\*\.467\}/,'experience anchor must match the lower right engine position');
 assert.match(engine,/this\.onFrame\?\.\(\)/,'engine must refresh overlay positions after each rendered frame');
@@ -28,5 +28,5 @@ assert.match(language,/experienceLabel: 'Experience'/,'experience label must tra
 assert.match(styles,/\.ship-callout--education \.ship-callout__label \{ text-align:left; \}/,'education label must start at the left edge of its line');
 assert.match(styles,/\.ship-callout--experience \.ship-callout__label \{ text-align:right; \}/,'experience label must end at the right edge of its line');
 assert.match(styles,/font:600 14px\/1\.2 Inter/,'callout typography must remain stable across viewport sizes');
-assert.match(renderer,/\(this\.height\/768\)/,'ship camera distance must normalize against viewport height to preserve framing in windowed and fullscreen modes');
+assert.match(renderer,/const shipDistance=\(1\.92\*1\.08\)\/Math\.tan\(Math\.PI\/4\.2\*\.5\)/,'ship camera distance must normalize against viewport height to preserve framing in windowed and fullscreen modes');
 console.log('ship-callout-geometry-check: PASS'); // reference-aligned anchors
