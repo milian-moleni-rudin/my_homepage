@@ -322,7 +322,7 @@ assert.ok(renderer.includes('Promise.allSettled'),'individual texture failures m
 assert.ok(renderer.includes('if(this.ship){mat4Multiply(this.shipMvp'),'the renderer must wait for the real GLB before drawing any spacecraft');
 assert.ok(renderer.includes('mat4Translation(this.shipCenter,0,-1.6877,0)'),'the imported model should be centered using its measured vertical bounds');
 assert.ok(renderer.includes('scale*.48,scale*.48,scale*.48'),'the imported 14-metre hull should be scaled up for a closer hero framing');
-assert.ok(renderer.includes('const shipCameraY=shipCameraDistance*.42') && renderer.includes('const shipDistance=(1.92*1.08)/Math.tan(Math.PI/4.2*.5)') && renderer.includes('(shipProgress-.38)/.48') && renderer.includes('(shipProgress-.40)/.48') && renderer.includes('const shipTargetX=-2.82*approachEase') && renderer.includes('shipTargetX,shipCameraY'), 'the ship chapter should keep a moderately elevated view of the upper hull');
+assert.ok(renderer.includes('const shipCameraY=shipCameraDistance*.42') && renderer.includes('const shipDistance=((1.92*1.08)/Math.tan(Math.PI/4.2*.5))*(this.height/768)') && renderer.includes('(shipProgress-.38)/.48') && renderer.includes('(shipProgress-.40)/.48') && renderer.includes('const shipTargetX=-2.82*approachEase') && renderer.includes('shipTargetX,shipCameraY'), 'the ship chapter should keep a moderately elevated view of the upper hull and normalize framing to viewport height');
 assert.ok(renderer.includes('mat4RotationY(this.rotationY,.94)')&&renderer.includes('mat4RotationX(this.rotationX,.24)')&&renderer.includes('mat4RotationZ(this.rotationZ,-.08)'),'the imported spacecraft should retain the flatter, more left-turned three-quarter angle matching the supplied reference');
 assert.doesNotMatch(renderer,/mat4RotationY\(this\.rotationY,sceneState\.reducedMotion\?0:elapsed/,'the spacecraft must not idle-spin');
 assert.ok(renderer.includes('function thrusterData(startX,length,startRadius,endRadius,centerY,offsetZ)')&&renderer.includes('const THRUSTER_VS')&&renderer.includes('const THRUSTER_FS'),'the engine plumes should use animated volumetric flame geometry and dedicated shaders');
@@ -348,4 +348,6 @@ assert.match(renderer,/the planet fragment pipeline/,'the planet shader should b
 assert.match(renderer, /albedo\*\(\.27\+\.13\*rim\)/, 'ship hull lighting should have a natural ambient fill rather than crushed shadows');
 
 assert.doesNotMatch(styles, /ship-callout--education\\{left:/, 'Education must not use a hard-coded screen position');
-assert.match(styles,/\.ship-callout__label\s*\{[\s\S]*?width:100%;[\s\S]*?text-align:center/,'callout labels should span and align with their leader lines');
+assert.match(styles,/\.ship-callout__label\s*\{[\s\S]*?width:100%;/,'callout labels should span the same width as their leader lines');
+assert.match(styles,/\.ship-callout--education \.ship-callout__label \{ text-align:left; \}/,'Education should start exactly at the left line endpoint');
+assert.match(styles,/\.ship-callout--experience \.ship-callout__label \{ text-align:right; \}/,'Experience should end exactly at the right line endpoint');
