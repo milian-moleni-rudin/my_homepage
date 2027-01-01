@@ -673,7 +673,7 @@ export class Renderer {
     this.shipCalloutAnchors=null;
     // Do not render the spacecraft until the planet has completely faded out.
     const planetExitComplete=.36;
-    const shipDistance=(1.92*1.08)/Math.tan(Math.PI/4.2*.5);
+    const shipDistance=((1.92*1.08)/Math.tan(Math.PI/4.2*.5))*(this.height/768);
     // Three distinct beats: pull away from the planet, hold in open space,
     // then make a long, deliberate approach to the spacecraft.
     const pullAwayT=Math.max(0,Math.min(1,shipProgress/.22));
