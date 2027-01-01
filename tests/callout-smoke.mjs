@@ -18,11 +18,12 @@ assert.match(styles,/\.ship-callout--experience\s*\{[^}]*transform:translate3d\(
 assert.match(main,/engine\.shipProgress>=\.84&&!informationPanel\?\.isOpen/,'callouts must wait until the final ship framing');
 assert.match(main,/engine\.onFrame=\(\)=>\{const anchors=engine\.renderer\.getShipCalloutAnchors\(\)/,'callout positions must refresh from the rendered 3D frame');
 assert.match(main,/window\.addEventListener\('scroll',requestScrollUpdate/,'scrolling must continue updating the scene and ship callout anchors');
-assert.match(main,/window\.addEventListener\('resize',onViewportResize/,'viewport resize and browser zoom must preserve the current scene progress and recalculate the layout');
-assert.match(main,/let lastViewportHeight=Math\.max\(1,window\.innerHeight\),lastViewportScroll=window\.scrollY\/lastViewportHeight/,'the current logical scroll position should be retained across viewport mode changes');
-assert.match(main,/const onViewportResize=\(\)=>\{[\s\S]*?window\.scrollTo\(0,lastViewportScroll\*nextHeight\)/,'fullscreen and windowed transitions should preserve the same scene progress by scaling scroll position with viewport height');
-assert.match(main,/window\.addEventListener\('resize',onViewportResize/,'viewport changes should use the progress-preserving resize handler');
-assert.match(main,/window\.removeEventListener\('resize',onViewportResize\)/,'the resize handler should be removed on page teardown');
+assert.match(main,/const viewportScroll=clamp\(window\.scrollY\/maxScroll\)\*7/,'scene progress should use the same normalized whole-page progress as the HUD');
+assert.match(main,/const onViewportResize=\(\)=>\{requestScrollUpdate\(\);\}/,'viewport changes should recalculate layout without changing the user's scroll position');
+assert.match(main,/window\.addEventListener\('resize',onViewportResize/,'viewport changes should refresh the scene layout');
+assert.match(main,/window\.removeEventListener\('resize',onViewportResize/,'the resize handler should be removed on page teardown');
+assert.match(html,/data-i18n="experienceLabel">Erfarenhet<\/span>/,'the left ship marker should display Experience');
+assert.match(html,/data-i18n="educationLabel">Utbildning<\/span>/,'the right ship marker should display Education');
 
 assert.match(main,/const visible=Boolean\(anchors\)&&engine\.shipProgress>=\.84/,'callouts must remain hidden if an anchor cannot be projected');
 assert.match(renderer,/education:\{x:this\.width\*\.211,y:this\.height\*\.679\}/,'education anchor must match the reference front-left hull position');
