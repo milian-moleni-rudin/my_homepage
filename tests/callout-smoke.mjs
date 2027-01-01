@@ -18,7 +18,7 @@ assert.match(styles,/\.ship-callout--experience\s*\{[^}]*transform:translate3d\(
 assert.match(main,/engine\.shipProgress>=\.84&&!informationPanel\?\.isOpen/,'callouts must wait until the final ship framing');
 assert.match(main,/engine\.onFrame=\(\)=>\{const anchors=engine\.renderer\.getShipCalloutAnchors\(\)/,'callout positions must refresh from the rendered 3D frame');
 assert.match(main,/window\.addEventListener\('scroll',requestScrollUpdate/,'scrolling must continue updating the scene and ship callout anchors');
-assert.match(main,/window\.addEventListener\('resize',requestScrollUpdate/,'viewport resize and browser zoom must recalculate the scene layout');
+assert.match(main,/window\.addEventListener\('resize',onViewportResize/,'viewport resize and browser zoom must preserve the current scene progress and recalculate the layout');
 assert.match(main,/let lastViewportHeight=Math\.max\(1,window\.innerHeight\),lastViewportScroll=window\.scrollY\/lastViewportHeight/,'the current logical scroll position should be retained across viewport mode changes');
 assert.match(main,/const onViewportResize=\(\)=>\{[\s\S]*?window\.scrollTo\(0,lastViewportScroll\*nextHeight\)/,'fullscreen and windowed transitions should preserve the same scene progress by scaling scroll position with viewport height');
 assert.match(main,/window\.addEventListener\('resize',onViewportResize/,'viewport changes should use the progress-preserving resize handler');
