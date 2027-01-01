@@ -33,7 +33,6 @@ const smoothstep=(a,b,value)=>{const t=clamp((value-a)/(b-a));return t*t*(3-2*t)
 function hideLoadingScreen(){if(!loadingScreen||loadingScreen.classList.contains('is-hidden'))return;loadingScreen.classList.add('is-hidden');loadingScreen.setAttribute('aria-hidden','true');if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){loadingScreen.hidden=true;return;}loadingScreen.addEventListener('transitionend',event=>{if(event.target===loadingScreen&&event.propertyName==='opacity')loadingScreen.hidden=true;},{once:true});}
 async function revealAfterFirstFrame(){await engine.whenReady();if(document.fonts?.ready)await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));hideLoadingScreen();}
 let engine,informationPanel,languageSwitcher,helpOverlay,scrollFrame=0,lastLanguageVisible=null,lastHudPercent=-1;
-let lastViewportHeight=Math.max(1,window.innerHeight),lastViewportScroll=window.scrollY/lastViewportHeight;
 const ATMOSPHERE_PULSE_COOLDOWN_MS=1250;
 let lastAtmospherePulseAt=-Infinity;
 
@@ -56,10 +55,9 @@ function updateScrollExperience(){
   scrollFrame=0;
   updateHud();
   if(!engine)return;
-  const viewportHeight=Math.max(1,window.innerHeight);
-  const viewportScroll=window.scrollY/viewportHeight;
-  lastViewportHeight=viewportHeight;
-  lastViewportScroll=viewportScroll;
+  const maxScroll=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
+  // Share the HUD's normalized whole-page progress across every camera beat.
+  const viewportScroll=clamp(window.scrollY/maxScroll)*7;
   const progress=clamp(viewportScroll/3.8);
   const shipProgress=clamp((viewportScroll-3.8)/2.8);
   engine.setIntroProgress(progress);
@@ -195,15 +193,7 @@ try{
   canvas.addEventListener('pointermove',updatePlanetHover,{passive:true});
   canvas.addEventListener('pointerleave',clearPlanetHover,{passive:true});
   canvas.addEventListener('keydown',onCanvasKeyDown);
-  const onViewportResize=()=>{
-    const nextHeight=Math.max(1,window.innerHeight);
-    if(Math.abs(nextHeight-lastViewportHeight)>1){
-      // Keep the current scene position when browser chrome or fullscreen changes the viewport height.
-      window.scrollTo(0,lastViewportScroll*nextHeight);
-      lastViewportHeight=nextHeight;
-    }
-    requestScrollUpdate();
-  };
+  const onViewportResize=()=>{requestScrollUpdate();};
   window.addEventListener('scroll',requestScrollUpdate,{passive:true});
   window.addEventListener('resize',onViewportResize,{passive:true});
   engine.setScene(new PlanetScene());updateScrollExperience();engine.start();void revealAfterFirstFrame();
