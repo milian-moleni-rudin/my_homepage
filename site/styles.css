@@ -143,10 +143,12 @@ body { min-width: 320px; min-height:100svh; background: #030914; }
 .ship-callout--experience .ship-callout__dot { left:-4px; }
 .ship-callout__label {
   position:absolute; left:0; right:0; bottom:10px; width:100%;
-  color:#f8faff; text-align:center;
-  font:600 clamp(13px,1.12vw,15px)/1.2 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  color:#f8faff;
+  font:600 14px/1.2 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
   letter-spacing:.075em; white-space:nowrap;
 }
+.ship-callout--education .ship-callout__label { text-align:left; }
+.ship-callout--experience .ship-callout__label { text-align:right; }
 @media (max-width:620px) {
   .ship-callout--education { width:clamp(96px,28vw,124px); }
   .ship-callout--experience { width:clamp(108px,31vw,138px); }
