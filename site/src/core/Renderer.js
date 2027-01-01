@@ -508,16 +508,7 @@ export class Renderer {
     gl.uniform1f(this.locations.planet.marbleAmount,1);
     gl.drawElements(gl.TRIANGLES,this.planet.count,this.planet.indexType,0);
     gl.bindVertexArray(null);
-    // Compile every pipeline used by the first scroll-driven planet reveal while
-    // the loading screen still covers the canvas. The initial title-only frame
-    // intentionally skips these passes, so without this warm-up the first scroll
-    // would trigger several expensive shader compilations in the visible frame.
-    this.render(0,{rotation:0,pointerX:0,pointerY:0,dragRotationX:0,planetVisibility:1,atmosphereProgress:0,shipProgress:0});
-    gl.finish();
-    // The imported spacecraft is not needed during the opening planet sequence.
-    // Defer its large GPU buffer and 4K texture uploads until the user reaches the ship chapter.
-    this.shipLoadStarted=false;
-    this.shipLoadPromise=null;
+    if(typeof fetch==='function'){this.shipLoadPromise=this.loadShipModel().catch(error=>{this.shipLoadError=error;console.error('[Portfolio Engine] Required GLB ship model failed to load.',error);});}
   }
   async loadShipModel(){
     const modelUrl=new URL('../../assets/spaceship.glb',import.meta.url);
@@ -679,10 +670,6 @@ export class Renderer {
   render(elapsed,sceneState){const gl=this.gl;gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,this.canvas.width,this.canvas.height);gl.clearColor(.003,.008,.02,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     gl.disable(gl.DEPTH_TEST);gl.useProgram(this.backgroundProgram);gl.bindVertexArray(this.backgroundVao);gl.uniform2f(this.locations.bg.resolution,this.canvas.width,this.canvas.height);gl.uniform1f(this.locations.bg.time,elapsed);gl.uniform1f(this.locations.bg.atmosphere,0);gl.uniform1f(this.locations.bg.clickAge,10);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);
     const shipProgress=Math.max(0,Math.min(1,sceneState.shipProgress??0));
-    if(shipProgress>.01&&!this.shipLoadStarted&&typeof fetch==='function'){
-      this.shipLoadStarted=true;
-      this.shipLoadPromise=this.loadShipModel().catch(error=>{this.shipLoadError=error;console.error('[Portfolio Engine] Required GLB ship model failed to load.',error);});
-    }
     this.shipCalloutAnchors=null;
     // Do not render the spacecraft until the planet has completely faded out.
     const planetExitComplete=.36;
