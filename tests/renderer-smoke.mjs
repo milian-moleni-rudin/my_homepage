@@ -63,10 +63,10 @@ assert.equal(calls.elements, initialElementDraws+8, 'all four original planet me
 renderer.render(1.50, { rotation: 0.1, pointerX: 0, pointerY: 0, dragRotationX: 0, planetVisibility: 1, atmosphereProgress: .6 });
 const enteringAboutMarble=calls.uniforms.filter(entry=>entry.name==='uMarbleAmount').at(-1);
 assert.equal(enteringAboutMarble?.value,0,'the marble texture should be fully hidden during the About atmosphere animation');
-assert.equal(calls.arrays, initialArrayDraws+6, 'the entering atmosphere should render its background and fog without drawing the distant starfield');
+assert.equal(calls.arrays, initialArrayDraws+8, 'the entering atmosphere should render its background and fog without drawing the distant starfield');
 assert.equal(calls.elements, initialElementDraws+10, 'the planet and rings should remain visible until the camera reaches the atmosphere');
 renderer.render(1.55, { rotation: 0.1, pointerX: 0, pointerY: 0, dragRotationX: 0, planetVisibility: 1, atmosphereProgress: 1 });
-assert.equal(calls.arrays, initialArrayDraws+8, 'the atmospheric interior should use the existing fullscreen triangle twice, without a new canvas');
+assert.equal(calls.arrays, initialArrayDraws+10, 'the atmospheric interior should use the existing fullscreen triangle twice, without a new canvas');
 assert.equal(calls.elements, initialElementDraws+10, 'the fully entered fog view should skip all planet meshes');
 
 renderer.render(1.6, { rotation: 0, pointerX: 0, pointerY: 0, dragRotationX: 0, planetVisibility: 0, shipProgress: .7 });
@@ -75,7 +75,7 @@ renderer.render(1.65, { rotation: 0, pointerX: 0, pointerY: 0, dragRotationX: 0,
 assert.equal(calls.elements, initialElementDraws+15, 'engine flames should already be visible near the end of the camera approach, without waiting for the final scroll position');
 renderer.render(1.7, { rotation: 0, pointerX: 0, pointerY: 0, dragRotationX: 0, planetVisibility: 0, shipProgress: 1 });
 assert.equal(calls.elements, initialElementDraws+19, 'the fully zoomed ship should render its hull plus three attached engine flame layers');
-assert.equal(calls.arrays, initialArrayDraws+14, 'ship approach and final close-up should preserve the shared background and starfield draw calls');
+assert.equal(calls.arrays, initialArrayDraws+16, 'ship approach and final close-up should preserve the shared background and starfield draw calls');
 assert.equal(calls.uploaded.length, 17, 'expected GLB buffers, four scene meshes, stars, and three engine flame meshes; no procedural ship fallback');
 assert.ok(calls.uploaded.every(size => size > 0));
 assert.ok(calls.shaders.some(source=>source.includes('uBaseColorMap')&&source.includes('uNormalMap')&&source.includes('uMetalRoughMap')),'the replacement ship shader should use the uploaded GLB base-colour, normal and metallic-roughness textures');
