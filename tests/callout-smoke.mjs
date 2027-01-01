@@ -25,4 +25,8 @@ assert.match(renderer,/experience:\{x:this\.width\*\.804,y:this\.height\*\.467\}
 assert.match(engine,/this\.onFrame\?\.\(\)/,'engine must refresh overlay positions after each rendered frame');
 assert.match(language,/educationLabel: 'Education'/,'education label must translate');
 assert.match(language,/experienceLabel: 'Experience'/,'experience label must translate');
+assert.match(styles,/\.ship-callout--education \.ship-callout__label \{ text-align:left; \}/,'education label must start at the left edge of its line');
+assert.match(styles,/\.ship-callout--experience \.ship-callout__label \{ text-align:right; \}/,'experience label must end at the right edge of its line');
+assert.match(styles,/font:600 14px\/1\.2 Inter/,'callout typography must remain stable across viewport sizes');
+assert.match(renderer,/\(this\.height\/768\)/,'ship camera distance must normalize against viewport height to preserve framing in windowed and fullscreen modes');
 console.log('ship-callout-geometry-check: PASS'); // reference-aligned anchors
