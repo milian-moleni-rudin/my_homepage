@@ -19,7 +19,7 @@ assert.match(main,/engine\.shipProgress>=\.84&&!informationPanel\?\.isOpen/,'cal
 assert.match(main,/engine\.onFrame=\(\)=>\{const anchors=engine\.renderer\.getShipCalloutAnchors\(\)/,'callout positions must refresh from the rendered 3D frame');
 assert.match(main,/window\.addEventListener\('scroll',requestScrollUpdate/,'scrolling must continue updating the scene and ship callout anchors');
 assert.match(main,/const viewportScroll=clamp\(window\.scrollY\/maxScroll\)\*7/,'scene progress should use the same normalized whole-page progress as the HUD');
-assert.match(main,/const onViewportResize=\(\)=>\{requestScrollUpdate\(\);\}/,'viewport changes should recalculate layout without changing the user's scroll position');
+assert.match(main,/const onViewportResize=\(\)=>\{requestScrollUpdate\(\);\}/,"viewport changes should recalculate layout without changing the user's scroll position");
 assert.match(main,/window\.addEventListener\('resize',onViewportResize/,'viewport changes should refresh the scene layout');
 assert.match(main,/window\.removeEventListener\('resize',onViewportResize/,'the resize handler should be removed on page teardown');
 assert.match(html,/data-i18n="experienceLabel">Erfarenhet<\/span>/,'the left ship marker should display Experience');
