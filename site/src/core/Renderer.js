@@ -508,6 +508,12 @@ export class Renderer {
     gl.uniform1f(this.locations.planet.marbleAmount,1);
     gl.drawElements(gl.TRIANGLES,this.planet.count,this.planet.indexType,0);
     gl.bindVertexArray(null);
+    // Compile every pipeline used by the first scroll-driven planet reveal while
+    // the loading screen still covers the canvas. The initial title-only frame
+    // intentionally skips these passes, so without this warm-up the first scroll
+    // would trigger several expensive shader compilations in the visible frame.
+    this.render(0,{rotation:0,pointerX:0,pointerY:0,dragRotationX:0,planetVisibility:1,atmosphereProgress:0,shipProgress:0});
+    gl.finish();
     if(typeof fetch==='function'){this.shipLoadPromise=this.loadShipModel().catch(error=>{this.shipLoadError=error;console.error('[Portfolio Engine] Required GLB ship model failed to load.',error);});}
   }
   async loadShipModel(){
