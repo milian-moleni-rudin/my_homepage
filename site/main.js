@@ -149,7 +149,7 @@ try{
   }
   const scrollController=new ScrollController();
   engine=new Engine(canvas,status,errorPanel,hint);
-  engine.onFrame=()=>{const anchors=engine.renderer.getShipCalloutAnchors();const visible=Boolean(anchors)&&engine.shipProgress>=.88&&!informationPanel?.isOpen;universe.classList.toggle('is-ship-callouts-visible',visible);if(!visible||!shipCallouts)return;const education=shipCallouts.querySelector('.ship-callout--education');const experience=shipCallouts.querySelector('.ship-callout--experience');if(education){education.style.left=anchors.education.x.toFixed(2)+'px';education.style.top=anchors.education.y.toFixed(2)+'px';}if(experience){experience.style.left=anchors.experience.x.toFixed(2)+'px';experience.style.top=anchors.experience.y.toFixed(2)+'px';}};
+  engine.onFrame=()=>{const anchors=engine.renderer.getShipCalloutAnchors();const visible=Boolean(anchors)&&engine.shipProgress>=.84&&!informationPanel?.isOpen;universe.classList.toggle('is-ship-callouts-visible',visible);if(!visible||!shipCallouts)return;const education=shipCallouts.querySelector('.ship-callout--education');const experience=shipCallouts.querySelector('.ship-callout--experience');if(education){education.style.left=anchors.education.x.toFixed(2)+'px';education.style.top=anchors.education.y.toFixed(2)+'px';}if(experience){experience.style.left=anchors.experience.x.toFixed(2)+'px';experience.style.top=anchors.experience.y.toFixed(2)+'px';}};
   informationPanel=new InformationPanel(canvas.parentElement,canvas);
   const aboutHeading=document.querySelector('.info-panel__content h1');
   const aboutCopy=document.querySelector('.info-panel__content p');
