@@ -20,6 +20,8 @@ assert.match(main,/engine\.onFrame=\(\)=>\{const anchors=engine\.renderer\.getSh
 assert.match(main,/window\.addEventListener\('scroll',requestScrollUpdate/,'scrolling must continue updating the scene and ship callout anchors');
 assert.match(main,/const viewportScroll=clamp\(window\.scrollY\/maxScroll\)\*7/,'scene progress should use the same normalized whole-page progress as the HUD');
 assert.match(main,/if\(!restoringViewportProgress\)preservedPageProgress=clamp\(window\.scrollY\/maxScroll\)/,'the HUD percentage should be remembered before a viewport transition');
+assert.match(main,/const onScroll=\(\)=>\{[\s\S]*?preservedPageProgress=clamp\(window\.scrollY\/maxScroll\)[\s\S]*?requestScrollUpdate\(\);\};[\s\S]*?addEventListener\('scroll',onScroll/,'scroll progress must be captured synchronously before a fullscreen/windowed resize');
+assert.match(main,/removeEventListener\('scroll',onScroll\)/,'the synchronous scroll listener should be cleaned up on page teardown');
 assert.match(main,/const progress=preservedPageProgress;[\s\S]*?const nextScrollY=progress\*nextMaxScroll[\s\S]*?window\.scrollTo\(\{top:nextScrollY,behavior:'instant'\}\)/,'fullscreen and windowed changes should restore the exact previous page percentage');
 assert.match(main,/const onViewportResize=\(\)=>\{[\s\S]*?const nextScrollY=progress\*nextMaxScroll[\s\S]*?window\.scrollTo\(\{top:nextScrollY,behavior:'instant'\}\)/,'viewport changes should restore the exact progress percentage captured before fullscreen/windowed transition');
 assert.match(main,/window\.addEventListener\('resize',onViewportResize/,'viewport changes should refresh the scene layout');
