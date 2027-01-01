@@ -21,7 +21,7 @@ assert.match(main,/window\.addEventListener\('scroll',requestScrollUpdate/,'scro
 assert.match(main,/const viewportScroll=clamp\(window\.scrollY\/maxScroll\)\*7/,'scene progress should use the same normalized whole-page progress as the HUD');
 assert.match(main,/if\(!restoringViewportProgress\)preservedPageProgress=clamp\(window\.scrollY\/maxScroll\)/,'the HUD percentage should be remembered before a viewport transition');
 assert.match(main,/const progress=preservedPageProgress;[\s\S]*?const nextScrollY=progress\*nextMaxScroll[\s\S]*?window\.scrollTo\(\{top:nextScrollY,behavior:'instant'\}\)/,'fullscreen and windowed changes should restore the exact previous page percentage');
-assert.match(main,/const onViewportResize=\(\)=>\{requestScrollUpdate\(\);\}/,"viewport changes should recalculate layout without changing the user's scroll position");
+assert.match(main,/const onViewportResize=\(\)=>\{[\s\S]*?const nextScrollY=progress\*nextMaxScroll[\s\S]*?window\.scrollTo\(\{top:nextScrollY,behavior:'instant'\}\)/,'viewport changes should restore the exact progress percentage captured before fullscreen/windowed transition');
 assert.match(main,/window\.addEventListener\('resize',onViewportResize/,'viewport changes should refresh the scene layout');
 assert.match(main,/window\.removeEventListener\('resize',onViewportResize/,'the resize handler should be removed on page teardown');
 assert.match(html,/data-i18n="experienceLabel">Erfarenhet<\/span>/,'the left ship marker should display Experience');
