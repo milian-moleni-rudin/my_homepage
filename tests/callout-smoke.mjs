@@ -17,7 +17,7 @@ assert.match(styles,/\.ship-callout--education\s*\{[^}]*transform:translate3d\(c
 assert.match(styles,/\.ship-callout--experience\s*\{[^}]*transform:translate3d\(-115px,calc\(-50% \+ 65px\),0\)/,'experience callout group must be shifted 10px right and 20px down');
 assert.match(main,/engine\.shipProgress>=\.84&&!informationPanel\?\.isOpen/,'callouts must wait until the final ship framing');
 assert.match(main,/engine\.onFrame=\(\)=>\{const anchors=engine\.renderer\.getShipCalloutAnchors\(\)/,'callout positions must refresh from the rendered 3D frame');
-assert.match(main,/window\.addEventListener\('scroll',requestScrollUpdate/,'scrolling must continue updating the scene and ship callout anchors');
+assert.match(main,/window\.addEventListener\('scroll',onScroll/,'scrolling must continue updating the scene and ship callout anchors');
 assert.match(main,/const viewportScroll=clamp\(window\.scrollY\/maxScroll\)\*7/,'scene progress should use the same normalized whole-page progress as the HUD');
 assert.match(main,/if\(!restoringViewportProgress\)preservedPageProgress=clamp\(window\.scrollY\/maxScroll\)/,'the HUD percentage should be remembered before a viewport transition');
 assert.match(main,/const onScroll=\(\)=>\{[\s\S]*?preservedPageProgress=clamp\(window\.scrollY\/maxScroll\)[\s\S]*?requestScrollUpdate\(\);\};[\s\S]*?addEventListener\('scroll',onScroll/,'scroll progress must be captured synchronously before a fullscreen/windowed resize');
