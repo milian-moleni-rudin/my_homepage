@@ -28,9 +28,13 @@ globalThis.fetch=async()=>({ok:true,arrayBuffer:async()=>shipBytes.buffer.slice(
 globalThis.createImageBitmap=async()=>({width:4096,height:4096,close(){}});
 const canvas = { width: 0, height: 0, ownerDocument:{}, getContext: () => gl };
 const renderer = new Renderer(canvas);
+assert.equal(renderer.shipLoadStarted,false,'the large spacecraft GLB must not upload during the opening planet sequence');
+assert.equal(renderer.shipLoadPromise,null,'spacecraft loading should remain idle until the ship chapter begins');
 assert.equal(calls.elements,5,'all planet, atmosphere, cloud and ring pipelines should be drawn once during the hidden startup warm-up');
 assert.equal(calls.arrays,2,'the startup warm-up should also compile the background and star pipelines');
 assert.equal(calls.finished,1,'startup warm-up GPU work should complete before the loading screen is dismissed');
+renderer.render(.5,{rotation:0,pointerX:0,pointerY:0,dragRotationX:0,planetVisibility:0,shipProgress:.02});
+assert.equal(renderer.shipLoadStarted,true,'spacecraft loading should begin as soon as the user enters the ship chapter');
 await renderer.shipLoadPromise;
 assert.equal(renderer.shipLoaded,true,'the full GLB model should load before rendering');
 assert.ok(renderer.ship,'the imported GLB must be the only spacecraft geometry');
