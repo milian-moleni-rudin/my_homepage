@@ -207,14 +207,21 @@ try{
       requestAnimationFrame(()=>{restoringViewportProgress=false;requestScrollUpdate();});
     }else requestScrollUpdate();
   };
-  window.addEventListener('scroll',requestScrollUpdate,{passive:true});
+  const onScroll=()=>{
+    if(!restoringViewportProgress){
+      const maxScroll=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
+      preservedPageProgress=clamp(window.scrollY/maxScroll);
+    }
+    requestScrollUpdate();
+  };
+  window.addEventListener('scroll',onScroll,{passive:true});
   window.addEventListener('resize',onViewportResize,{passive:true});
   engine.setScene(new PlanetScene());updateScrollExperience();engine.start();void revealAfterFirstFrame();
   window.addEventListener('pagehide',()=>{
     languageSwitcher?.dispose();helpOverlay?.dispose();
     if(scrollFrame)cancelAnimationFrame(scrollFrame);
     scrollController.dispose();
-    window.removeEventListener('scroll',requestScrollUpdate);window.removeEventListener('resize',onViewportResize);
+    window.removeEventListener('scroll',onScroll);window.removeEventListener('resize',onViewportResize);
     canvas.removeEventListener('pointermove',updatePlanetHover);canvas.removeEventListener('pointerleave',clearPlanetHover);
     universe.removeEventListener('touchstart',onMultiTouchStart,true);universe.removeEventListener('touchmove',onMultiTouchMove,true);universe.removeEventListener('touchend',onMultiTouchEnd,true);universe.removeEventListener('touchcancel',onMultiTouchEnd,true);
     canvas.removeEventListener('keydown',onCanvasKeyDown);universe.removeEventListener('pointermove',onAtmospherePointerMove);universe.removeEventListener('pointerdown',onAtmospherePointerDown);informationPanel.dispose();engine.dispose();
